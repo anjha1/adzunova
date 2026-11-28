@@ -3,8 +3,6 @@ import { getSession } from '@/lib/auth';
 import { generateRequestId } from '@/lib/request-id';
 import { evaluateBrandBookingEligibility } from '@/lib/bookings/brand-eligibility';
 
-export const dynamic = 'force-dynamic';
-
 export async function GET(req: NextRequest) {
   const requestId = req.headers.get('x-request-id') ?? generateRequestId();
   try {
