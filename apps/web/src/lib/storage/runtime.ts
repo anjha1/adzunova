@@ -35,6 +35,13 @@ function getRoleCredentials(role: StorageRole, env: Record<string, string | unde
     const devSk = (env.R2_DEV_SECRET_ACCESS_KEY || '').trim();
     if (devAk && devSk) return { accessKeyId: devAk, secretAccessKey: devSk };
   }
+
+  // Generic fallback: R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY covers all roles
+  // when role-specific keys are not provisioned.
+  const genericAk = (env.R2_ACCESS_KEY_ID || '').trim();
+  const genericSk = (env.R2_SECRET_ACCESS_KEY || '').trim();
+  if (genericAk && genericSk) return { accessKeyId: genericAk, secretAccessKey: genericSk };
+
   return null;
 }
 

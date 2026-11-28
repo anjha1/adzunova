@@ -116,13 +116,31 @@ export function BookingAgreementPanel({
   /**
    * Open the agreement PDF through our secure streaming route.
    * No R2 presigned URL is ever sent to the browser.
+   * On error, shows a friendly message in the panel instead of a raw JSON tab.
    */
-  const handleViewPdf = (signed = false, download = false) => {
-    const params = new URLSearchParams();
-    if (signed) params.set('signed', '1');
-    if (download) params.set('download', '1');
-    const url = `/api/bookings/${encodeURIComponent(bookingId)}/agreement/pdf?${params.toString()}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+  const handleViewPdf = async (signed = false, download = false) => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const params = new URLSearchParams();
+      if (signed) params.set('signed', '1');
+      if (download) params.set('download', '1');
+      const url = `/api/bookings/${encodeURIComponent(bookingId)}/agreement/pdf?${params.toString()}`;
+      // HEAD-check first to catch errors before opening a tab
+      const probe = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+      if (!probe.ok) {
+        // Parse error body from a GET since HEAD may not return body
+        const errRes = await fetch(url, { cache: 'no-store' });
+        const errData = await errRes.json().catch(() => ({}));
+        setErrorMsg(errData.detail || errData.error || `PDF unavailable (${probe.status})`);
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch {
+      setErrorMsg('Network error loading agreement PDF');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleSign = async () => {
