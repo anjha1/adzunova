@@ -61,8 +61,13 @@ export async function GET(
     const sha256 = useSigned ? agr.signedPdfSha256! : agr.pdfSha256;
     const version = agr.version;
 
-    // Stream from R2 using server-side credentials — no presigned URL exposed
-    const adapter = getStorageAdapterForRole('reader');
+    // Stream from R2 using server-side credentials — no presigned URL exposed.
+    // Try 'reader' role first; fall back to 'processor' if reader keys are not configured.
+    const adapter = (() => {
+      const r = getStorageAdapterForRole('reader');
+      if (r.ok) return r;
+      return getStorageAdapterForRole('processor');
+    })();
     if (!adapter.ok) {
       throw new AppProblemError({
         status: 503,
@@ -72,14 +77,12 @@ export async function GET(
       });
     }
 
-    // Use the port's getObject method if available, otherwise fall back to a short presigned URL
-    // that is consumed server-side (never sent to the browser)
+    // Fetch via short presigned URL server-side — URL never reaches the browser
     const pdfBytes = await (async () => {
       const port = adapter.port as typeof adapter.port & { getObject?: (bucket: string, key: string) => Promise<Buffer> };
       if (typeof port.getObject === 'function') {
         return port.getObject(bucket, objectKey);
       }
-      // Fallback: fetch via presigned URL server-side — URL never reaches the browser
       const presignedUrl = await adapter.port.presignGet(bucket, objectKey, 60);
       const r = await fetch(presignedUrl, { cache: 'no-store' });
       if (!r.ok) {
@@ -108,7 +111,7 @@ export async function GET(
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
         'X-Robots-Tag': 'noindex',
-        'X-Agreement-Sha256': sha256.slice(0, 16) + '…',
+        'X-Agreement-Sha256': sha256.slice(0, 16),  // ASCII only — no ellipsis
       },
     });
   } catch (err) {
