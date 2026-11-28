@@ -794,6 +794,7 @@ export async function issueAuthorizedDownloadUrl(params: {
   actor: AuthActor;
   assetId: string;
   bookingId?: string;
+  assetVersion?: number;
   readerOverride?: Pick<ObjectStoragePort, 'presignGet'>;
 }) {
   if (!ObjectId.isValid(params.assetId)) {
@@ -850,7 +851,13 @@ export async function issueAuthorizedDownloadUrl(params: {
     });
   }
 
-  const version = await db.collection('storage_asset_versions').findOne({ _id: asset.currentVersionId });
+  const version =
+    typeof params.assetVersion === 'number'
+      ? await db.collection('storage_asset_versions').findOne({
+          assetId: assetOid,
+          versionNumber: params.assetVersion,
+        })
+      : await db.collection('storage_asset_versions').findOne({ _id: asset.currentVersionId });
   const blob = version ? await db.collection('storage_asset_blobs').findOne({ _id: version.blobId }) : null;
   if (!blob || !version) {
     throw new StoragePortError({
@@ -866,7 +873,7 @@ export async function issueAuthorizedDownloadUrl(params: {
   // M5 Centralized Release Gate: fail closed for any un-scanned, quarantined, rejected, or failed file
   const policy = getClassificationPolicy(String(asset.purpose) as StoragePurpose);
   if (policy.scanPolicy === 'REQUIRED_MALWARE_SCAN') {
-    const sStatus = String(asset.scanStatus || 'NOT_SCANNED');
+    const sStatus = String(version.scanStatus || asset.scanStatus || 'NOT_SCANNED');
     const rStatus = String(version.releaseStatus || asset.releaseStatus || 'BLOCKED');
     if (sStatus === 'REJECTED') {
       throw new StoragePortError({
@@ -1090,6 +1097,146 @@ export async function listBookingAttachmentsStatus(params: {
     });
   }
   return results;
+}
+
+export async function validateAndLinkBookingDraftAsset(params: {
+  actor: AuthActor;
+  bookingId: string;
+  assetId: string;
+}): Promise<{
+  assetId: string;
+  assetVersion: number;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  scanStatus: string;
+  releaseStatus: string;
+}> {
+  if (!ObjectId.isValid(params.assetId)) {
+    throw new StoragePortError({
+      type: 'urn:adzunova:problems:storage-invalid-attachment',
+      title: 'Invalid Draft Asset',
+      status: 400,
+      detail: `Draft asset ID ${params.assetId} is not valid.`,
+      code: 'INVALID_ATTACHMENT',
+      retryable: false,
+    });
+  }
+
+  const db = await getStorageMongoDb();
+  const assetOid = new ObjectId(params.assetId);
+  const asset = await db.collection('storage_media_assets').findOne({
+    _id: assetOid,
+    tenantId: params.actor.tenantId,
+    purpose: 'campaign_deliverable_draft',
+    deletedAt: null,
+  });
+  if (!asset) {
+    throw new StoragePortError({
+      type: 'urn:adzunova:problems:storage-forbidden',
+      title: 'Unauthorized Draft Asset',
+      status: 403,
+      detail: 'Draft asset not found, does not belong to you, or is not a deliverable draft.',
+      code: 'ATTACHMENT_OWNERSHIP_MISMATCH',
+      retryable: false,
+    });
+  }
+
+  const version = await db.collection('storage_asset_versions').findOne({
+    _id: asset.currentVersionId,
+  });
+  if (!version) {
+    throw new StoragePortError({
+      type: 'urn:adzunova:problems:storage-asset-not-found',
+      title: 'Draft Version Not Found',
+      status: 404,
+      detail: 'Draft asset version was not found.',
+      code: 'ASSET_NOT_FOUND',
+      retryable: false,
+    });
+  }
+
+  const existingOtherBookingLink = await db.collection('storage_asset_links').findOne({
+    assetId: assetOid,
+    entityType: 'booking',
+    entityId: { $ne: params.bookingId },
+  });
+  if (existingOtherBookingLink) {
+    throw new StoragePortError({
+      type: 'urn:adzunova:problems:storage-forbidden',
+      title: 'Draft Reuse Forbidden',
+      status: 403,
+      detail: 'This draft asset is already linked to another booking.',
+      code: 'ATTACHMENT_REUSE_FORBIDDEN',
+      retryable: false,
+    });
+  }
+
+  await db.collection('storage_asset_links').updateOne(
+    {
+      entityType: 'booking',
+      entityId: params.bookingId,
+      fieldRole: 'deliverable_draft',
+      assetId: assetOid,
+    },
+    {
+      $setOnInsert: {
+        assetId: assetOid,
+        blobId: version.blobId ?? assetOid,
+        entityType: 'booking',
+        entityId: params.bookingId,
+        fieldRole: 'deliverable_draft',
+        ownerType: params.actor.ownerType,
+        ownerId: params.actor.ownerId,
+        tenantId: params.actor.tenantId,
+        visibility: 'PRIVATE',
+        createdAt: new Date(),
+      },
+    },
+    { upsert: true }
+  );
+
+  return {
+    assetId: String(asset._id),
+    assetVersion: Number(version.versionNumber ?? asset.versionNumber ?? 1),
+    fileName: String(asset.originalFileName || 'deliverable.mp4'),
+    contentType: String(version.contentType || 'video/mp4'),
+    sizeBytes: Number(version.sizeBytes ?? 0),
+    scanStatus: String(version.scanStatus || asset.scanStatus || 'NOT_SCANNED'),
+    releaseStatus: String(version.releaseStatus || asset.releaseStatus || 'BLOCKED'),
+  };
+}
+
+export async function getBookingDraftAssetsStatus(params: {
+  items: Array<{ assetId: string; assetVersion: number | null }>;
+}): Promise<Record<string, { scanStatus: string; releaseStatus: string; canDownload: boolean }>> {
+  const out: Record<string, { scanStatus: string; releaseStatus: string; canDownload: boolean }> = {};
+  const valid = params.items.filter((i) => ObjectId.isValid(i.assetId));
+  if (valid.length === 0) return out;
+
+  const db = await getStorageMongoDb();
+  for (const item of valid) {
+    const assetOid = new ObjectId(item.assetId);
+    const asset = await db
+      .collection('storage_media_assets')
+      .findOne({ _id: assetOid, deletedAt: null });
+    if (!asset) continue;
+    const version =
+      typeof item.assetVersion === 'number'
+        ? await db
+            .collection('storage_asset_versions')
+            .findOne({ assetId: assetOid, versionNumber: item.assetVersion })
+        : await db.collection('storage_asset_versions').findOne({ _id: asset.currentVersionId });
+    const scanStatus = String(version?.scanStatus || asset.scanStatus || 'NOT_SCANNED');
+    const releaseStatus = String(version?.releaseStatus || asset.releaseStatus || 'BLOCKED');
+    const key = `${item.assetId}:v${item.assetVersion ?? 'latest'}`;
+    out[key] = {
+      scanStatus,
+      releaseStatus,
+      canDownload: scanStatus === 'CLEAN' && releaseStatus === 'RELEASED',
+    };
+  }
+  return out;
 }
 
 export function safeLogStorageError(context: string, err: unknown): void {

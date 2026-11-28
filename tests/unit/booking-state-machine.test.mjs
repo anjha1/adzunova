@@ -33,6 +33,19 @@ test('Booking State Machine: allows valid transitions and rejects illegal ones w
     () => assertValidBookingTransition('REQUESTED', 'AGREEMENT_PENDING'),
     (err) => err?.status === 409 && err?.code === 'ILLEGAL_BOOKING_TRANSITION'
   );
+
+  // M7 Delivery transitions
+  assert.equal(isValidBookingTransition('FUNDS_SECURED', 'IN_PRODUCTION'), true);
+  assert.equal(isValidBookingTransition('IN_PRODUCTION', 'SCRIPT_PENDING'), true);
+  assert.equal(isValidBookingTransition('SCRIPT_PENDING', 'IN_PRODUCTION'), true);
+  assert.equal(isValidBookingTransition('IN_PRODUCTION', 'DRAFT_SUBMITTED'), true);
+  assert.equal(isValidBookingTransition('DRAFT_SUBMITTED', 'REVISION_REQUESTED'), true);
+  assert.equal(isValidBookingTransition('REVISION_REQUESTED', 'DRAFT_SUBMITTED'), true);
+  assert.equal(isValidBookingTransition('DRAFT_SUBMITTED', 'DRAFT_APPROVED'), true);
+  assert.equal(isValidBookingTransition('DRAFT_APPROVED', 'LIVE_LINK_PENDING'), true);
+  assert.equal(isValidBookingTransition('DRAFT_APPROVED', 'COMPLETED'), true);
+  assert.equal(isValidBookingTransition('LIVE_LINK_PENDING', 'COMPLETED'), true);
+  assert.deepEqual(BOOKING_TRANSITIONS.COMPLETED, []);
 });
 
 test('Contact Masking: redacts emails, phone numbers, @handles, and WhatsApp/Telegram links', () => {

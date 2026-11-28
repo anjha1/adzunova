@@ -275,6 +275,11 @@ model PayBooking {
   counterRound        Int       @default(0)
   contactMaskedCount  Int       @default(0)
   rejectionReason     String?
+  revisionsUsed       Int       @default(0)
+  isFrozen            Boolean   @default(false)
+  freezeReason        String?
+  workStartedAt       DateTime?
+  completedAt         DateTime?
   expiresAt           DateTime
   version             Int       @default(1)
   createdAt           DateTime  @default(now())
@@ -436,4 +441,66 @@ model PayReconciliationItem {
 
   @@index([status, createdAt(sort: Desc)])
   @@map("pay_reconciliation_items")
+}
+
+model PayDeliverableSubmission {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  submissionId     String    @unique
+  bookingId        String
+  kind             String    // SCRIPT | DRAFT
+  version          Int
+  status           String    // SUBMITTED | APPROVED | REVISION_REQUESTED | SUPERSEDED
+  submittedBy      String
+  assetId          String?
+  assetVersion     Int?
+  fileName         String?
+  contentType      String?
+  sizeBytes        Int?
+  scriptText       String?
+  notes            String?
+  reviewDecision   String?   // APPROVED | REVISION_REQUESTED
+  reviewReason     String?
+  reviewedBy       String?
+  reviewedAt       DateTime?
+  reviewDeadlineAt DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([bookingId, kind, version])
+  @@index([bookingId, kind, createdAt(sort: Desc)])
+  @@map("pay_deliverable_submissions")
+}
+
+model PayDeliverableComment {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  commentId         String   @unique
+  bookingId         String
+  submissionId      String
+  submissionVersion Int
+  authorId          String
+  authorRole        String   // BRAND | CREATOR | SYSTEM
+  body              String
+  createdAt         DateTime @default(now())
+
+  @@index([bookingId, submissionId, createdAt(sort: Asc)])
+  @@map("pay_deliverable_comments")
+}
+
+model PayLiveLinkVerification {
+  id                 String    @id @default(auto()) @map("_id") @db.ObjectId
+  verificationId     String    @unique
+  bookingId          String
+  creatorId          String
+  platform           String    // YOUTUBE | INSTAGRAM | OTHER
+  submittedUrl       String
+  extractedMediaId   String?
+  status             String    // VERIFIED | MANUAL_REVIEW_REQUIRED | REJECTED
+  verificationSource String    // YOUTUBE_DATA_API | INSTAGRAM_GRAPH_API | UNAVAILABLE
+  evidenceJson       String
+  verifiedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([bookingId, createdAt(sort: Desc)])
+  @@map("pay_live_link_verifications")
 }

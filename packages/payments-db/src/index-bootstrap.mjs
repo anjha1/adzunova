@@ -245,6 +245,30 @@ export const PAY_RAW_INDEX_SPECS = [
     key: { reconId: 1 },
     unique: true,
   },
+  {
+    collection: 'pay_deliverable_submissions',
+    name: 'uniq_pay_submission_id',
+    key: { submissionId: 1 },
+    unique: true,
+  },
+  {
+    collection: 'pay_deliverable_submissions',
+    name: 'uniq_pay_submission_booking_kind_ver',
+    key: { bookingId: 1, kind: 1, version: 1 },
+    unique: true,
+  },
+  {
+    collection: 'pay_deliverable_comments',
+    name: 'uniq_pay_comment_id',
+    key: { commentId: 1 },
+    unique: true,
+  },
+  {
+    collection: 'pay_live_link_verifications',
+    name: 'uniq_pay_live_link_verif_id',
+    key: { verificationId: 1 },
+    unique: true,
+  },
 ];
 
 export async function runPaymentsIndexBootstrap(

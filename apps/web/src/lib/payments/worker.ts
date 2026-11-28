@@ -6,6 +6,7 @@ import {
   MongoQueueAdapter,
   checkPaymentsHealth,
   closePaymentsDb,
+  processDeliverableReviewSlaJob,
 } from '@adzunova/payments-db';
 import { scrubSecrets } from '@adzunova/problem-details';
 
@@ -50,6 +51,18 @@ export class PaymentsWorker {
       try {
         if (handlers?.onQueueJob) {
           await handlers.onQueueJob(job.jobType, job.payloadJson);
+        } else if (job.jobType === 'DELIVERABLE_REVIEW_SLA') {
+          const payload = JSON.parse(job.payloadJson) as {
+            bookingId: string;
+            submissionId: string;
+            version: number;
+          };
+          await processDeliverableReviewSlaJob({
+            bookingId: payload.bookingId,
+            submissionId: payload.submissionId,
+            version: payload.version,
+            workerId: this.workerId,
+          });
         }
         await this.queue.ack(job.dedupKey, this.workerId);
         queueJobsProcessed += 1;

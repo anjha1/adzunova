@@ -45,6 +45,11 @@ export function buildAgreementTermsSnapshot(
       ? 'Commercial usage & paid promotion rights as selected in add-ons (exact term pending legal sign-off)'
       : 'Organic brand reposting rights on owned channels (exact term pending legal sign-off)');
 
+  const snapshotRevisions =
+    typeof booking.quoteSnapshot?.includedRevisions === 'number'
+      ? booking.quoteSnapshot.includedRevisions
+      : null;
+
   return {
     bookingId: booking.bookingId,
     bookingVersion: booking.version,
@@ -60,7 +65,7 @@ export function buildAgreementTermsSnapshot(
     quantity: booking.quantity,
     selectedAddons: addons,
     deliveryDate: booking.deliveryDate,
-    revisionLimit: opts?.revisionLimit ?? null,
+    revisionLimit: opts?.revisionLimit ?? snapshotRevisions,
     usageRights,
     feeConfigVersion: booking.feeConfigVersion,
     rateCardItemVersion: booking.rateCardItemVersion,

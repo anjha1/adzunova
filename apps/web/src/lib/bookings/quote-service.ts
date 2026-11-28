@@ -84,6 +84,13 @@ export async function resolveServerBookingQuote(params: {
         gstAmount: Number(quote.gstPaise) / 100,
         totalBrandPayable: Number(quote.brandTotalPayablePaise) / 100,
         exactPaise,
+        deliverableType: 'PACKAGE_DELIVERABLE',
+        platform: 'INSTAGRAM',
+        contentFormat: 'REEL',
+        publishOnMyChannel: true,
+        scriptApprovalRequired: false,
+        includedRevisions: 1,
+        deliveryDays: pkg.turnaroundDays ?? 7,
       },
     };
   }
@@ -135,6 +142,15 @@ export async function resolveServerBookingQuote(params: {
     selectedAddons: breakdown.selectedAddons.map((a) => a.type),
     quantity,
     feeConfigVersion: breakdown.configVersion,
-    breakdown: breakdown as unknown as Record<string, unknown>,
+    breakdown: {
+      ...(breakdown as unknown as Record<string, unknown>),
+      deliverableType: item.deliverableType,
+      platform: item.platform,
+      contentFormat: item.contentFormat,
+      publishOnMyChannel: item.deliverableType === 'AD_CREATIVE' ? false : Boolean(item.publishOnMyChannel),
+      scriptApprovalRequired: Boolean(item.scriptApprovalRequired),
+      includedRevisions: Number.isFinite(item.freeRevisions) ? item.freeRevisions : 0,
+      deliveryDays: Number.isFinite(item.deliveryDays) ? item.deliveryDays : 7,
+    },
   };
 }

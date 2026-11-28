@@ -6,6 +6,7 @@ import { ShellIcon } from '@/components/creator/shell/shell-icons';
 import { BookingAgreementPanel } from '@/components/bookings/booking-agreement-panel';
 import { BookingAttachmentsPanel } from '@/components/bookings/booking-attachments-panel';
 import { BookingPaymentPanel } from '@/components/bookings/booking-payment-panel';
+import { BookingDeliveryPanel } from '@/components/bookings/booking-delivery-panel';
 
 const REJECTION_REASONS = [
   'Budget too low',
@@ -257,6 +258,13 @@ export default function OffersPage() {
                 />
 
                 <BookingPaymentPanel
+                  bookingId={offer.bookingId}
+                  bookingStatus={offer.status}
+                  viewerRole="CREATOR"
+                  onStatusUpdated={() => void loadInbox()}
+                />
+
+                <BookingDeliveryPanel
                   bookingId={offer.bookingId}
                   bookingStatus={offer.status}
                   viewerRole="CREATOR"

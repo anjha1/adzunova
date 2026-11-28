@@ -73,6 +73,18 @@ let mongoClient: MongoClient | null = null;
 let mongoDbPromise: Promise<Db | null> | null = null;
 let mongoIndexesEnsured = false;
 
+export async function closeSocialMongoClient(): Promise<void> {
+  if (mongoClient) {
+    try {
+      await mongoClient.close();
+    } catch {
+      // ignore
+    }
+    mongoClient = null;
+    mongoDbPromise = null;
+  }
+}
+
 async function getMongoDb(): Promise<Db | null> {
   const uri = process.env.MONGODB_URI;
   if (!uri || uri.includes('USER:PASSWORD')) return null;

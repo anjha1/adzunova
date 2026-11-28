@@ -6,6 +6,7 @@ import { BrandPageContainer, BrandEmptyState } from '@/components/brand/shell/br
 import { BookingAgreementPanel } from '@/components/bookings/booking-agreement-panel';
 import { BookingAttachmentsPanel } from '@/components/bookings/booking-attachments-panel';
 import { BookingPaymentPanel } from '@/components/bookings/booking-payment-panel';
+import { BookingDeliveryPanel } from '@/components/bookings/booking-delivery-panel';
 
 interface BookingItem {
   bookingId: string;
@@ -191,6 +192,13 @@ export default function BrandOffersPage() {
                 />
 
                 <BookingPaymentPanel
+                  bookingId={b.bookingId}
+                  bookingStatus={b.status}
+                  viewerRole="BRAND"
+                  onStatusUpdated={() => void loadBookings()}
+                />
+
+                <BookingDeliveryPanel
                   bookingId={b.bookingId}
                   bookingStatus={b.status}
                   viewerRole="BRAND"

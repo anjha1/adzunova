@@ -15,6 +15,13 @@ export const BOOKING_STATUSES = [
   'SIGNED',
   'PAYMENT_PENDING',
   'FUNDS_SECURED',
+  'IN_PRODUCTION',
+  'SCRIPT_PENDING',
+  'DRAFT_SUBMITTED',
+  'REVISION_REQUESTED',
+  'DRAFT_APPROVED',
+  'LIVE_LINK_PENDING',
+  'COMPLETED',
 ] as const;
 
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
@@ -29,7 +36,14 @@ export const BOOKING_TRANSITIONS: Record<BookingStatus, readonly BookingStatus[]
   AGREEMENT_PENDING: ['SIGNED', 'EXPIRED'],
   SIGNED: ['PAYMENT_PENDING', 'FUNDS_SECURED'],
   PAYMENT_PENDING: ['FUNDS_SECURED', 'EXPIRED'],
-  FUNDS_SECURED: [],
+  FUNDS_SECURED: ['IN_PRODUCTION'],
+  IN_PRODUCTION: ['SCRIPT_PENDING', 'DRAFT_SUBMITTED'],
+  SCRIPT_PENDING: ['IN_PRODUCTION'],
+  DRAFT_SUBMITTED: ['REVISION_REQUESTED', 'DRAFT_APPROVED'],
+  REVISION_REQUESTED: ['DRAFT_SUBMITTED'],
+  DRAFT_APPROVED: ['LIVE_LINK_PENDING', 'COMPLETED'],
+  LIVE_LINK_PENDING: ['COMPLETED'],
+  COMPLETED: [],
 };
 
 export const OPEN_BOOKING_STATUSES: readonly BookingStatus[] = ['REQUESTED', 'COUNTERED'];
@@ -125,6 +139,11 @@ export interface BookingRecord {
   counterRound: number;
   contactMaskedCount: number;
   rejectionReason: string | null;
+  revisionsUsed: number;
+  isFrozen: boolean;
+  freezeReason: string | null;
+  workStartedAt: string | null;
+  completedAt: string | null;
   expiresAt: string;
   version: number;
   createdAt: string;
@@ -173,6 +192,19 @@ function docToBooking(doc: Record<string, unknown>): BookingRecord {
     counterRound: Number(doc.counterRound ?? 0),
     contactMaskedCount: Number(doc.contactMaskedCount ?? 0),
     rejectionReason: doc.rejectionReason ? String(doc.rejectionReason) : null,
+    revisionsUsed: Number(doc.revisionsUsed ?? 0),
+    isFrozen: Boolean(doc.isFrozen ?? false),
+    freezeReason: doc.freezeReason ? String(doc.freezeReason) : null,
+    workStartedAt: doc.workStartedAt
+      ? doc.workStartedAt instanceof Date
+        ? doc.workStartedAt.toISOString()
+        : String(doc.workStartedAt)
+      : null,
+    completedAt: doc.completedAt
+      ? doc.completedAt instanceof Date
+        ? doc.completedAt.toISOString()
+        : String(doc.completedAt)
+      : null,
     expiresAt:
       doc.expiresAt instanceof Date
         ? doc.expiresAt.toISOString()
