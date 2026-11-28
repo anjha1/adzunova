@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useTransition } from 'react';
 import Link from 'next/link';
 import { BrandPageContainer } from '@/components/brand/shell/brand-page-container';
+import { SocialPlatformIcon } from '@/components/creator/ui/social-platform-icon';
 import { CreatorCardData, SearchFacets } from '@/lib/discovery/search-types';
 import { buildComparisonMatrix, ComparisonMatrix } from '@/lib/discovery/shortlist-service';
 import { formatRatioToPercent } from '@/lib/public-profile/formatters';
@@ -418,9 +419,7 @@ export default function BrandDiscoverPage() {
                               key={`${cp.platform}:${cp.handle}`}
                               className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-border bg-muted/30 text-[10px] font-mono text-muted-foreground"
                             >
-                              <span className="font-bold uppercase text-foreground">
-                                {cp.platform === 'youtube' ? 'YT' : 'IG'}
-                              </span>
+                              <SocialPlatformIcon platform={cp.platform.toUpperCase()} size={14} />
                               <span>{cp.handle}</span>
                               <span className="text-foreground font-semibold">
                                 {countLabel} {unitLabel}
