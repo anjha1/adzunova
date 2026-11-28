@@ -122,7 +122,7 @@ export class CreatorSearchEngine implements SearchPort {
       };
     }
 
-    // 1. Fetch real active accounts from social repository
+    // 1. Fetch real active accounts from social repository and group by creator_id
     const accounts = await getAllActiveSocialAccounts(200);
 
     const candidateCards: CreatorCardData[] = [];
@@ -141,40 +141,98 @@ export class CreatorSearchEngine implements SearchPort {
       audienceCountries: {},
     };
 
+    const accountsByCreator = new Map<string, typeof accounts>();
     for (const acc of accounts) {
       if (acc.status !== 'ACTIVE') continue;
+      const list = accountsByCreator.get(acc.creator_id) || [];
+      list.push(acc);
+      accountsByCreator.set(acc.creator_id, list);
+    }
 
-      // Platform check
-      if (query.platform && query.platform !== 'all' && acc.provider !== query.platform) {
+    for (const [creatorId, creatorAccounts] of accountsByCreator.entries()) {
+      // System-created, fixture or demo creators are strictly ineligible for discovery
+      if (
+        creatorId.startsWith('creator_') ||
+        creatorId.startsWith('seed_') ||
+        creatorId.startsWith('demo_') ||
+        creatorId.startsWith('test_')
+      ) {
         continue;
       }
 
-      // Track platform facet
-      facets.platforms[acc.provider] = (facets.platforms[acc.provider] || 0) + 1;
+      // Self-dealing guard: Brand workspace members cannot discover or contract their own creator identity
+      if (query.requestingUserId) {
+        const selfCheck = await checkSelfDealing({
+          requestingUserId: query.requestingUserId,
+          creatorId,
+        });
+        if (!selfCheck.allowed) {
+          continue;
+        }
+      }
 
-      const isHiddenSubs = acc.provider === 'youtube' && Boolean(acc.capabilities?.hiddenSubscriberCount);
-      const followers = Number(acc.followers_count || 0);
+      // Platform filter
+      const matchingAccounts =
+        query.platform && query.platform !== 'all'
+          ? creatorAccounts.filter((a) => a.provider === query.platform)
+          : creatorAccounts;
+
+      if (matchingAccounts.length === 0) continue;
+
+      // Track platform facets (once per provider connected by this creator)
+      for (const acc of creatorAccounts) {
+        facets.platforms[acc.provider] = (facets.platforms[acc.provider] || 0) + 1;
+      }
+
+      // Public profile lookup by authentic creatorId
+      const profile = await getPublicProfileByCreatorId(creatorId).catch(() => null);
+
+      // Only published creator profiles are discoverable to brands
+      if (!profile || !profile.isPublished) {
+        continue;
+      }
+
+      // Sort accounts so the highest-reach account is primary
+      const sortedAccounts = [...matchingAccounts].sort(
+        (a, b) => Number(b.followers_count || 0) - Number(a.followers_count || 0)
+      );
+      const primaryAcc = sortedAccounts[0];
+
+      const allHiddenSubs = sortedAccounts.every(
+        (a) => a.provider === 'youtube' && Boolean(a.capabilities?.hiddenSubscriberCount)
+      );
+      const totalFollowers = sortedAccounts.reduce(
+        (sum, a) => sum + Number(a.followers_count || 0),
+        0
+      );
 
       // Hidden subscriber counts are excluded from subscriber-range filters, never guessed
-      if (isHiddenSubs && (query.minFollowers !== undefined || query.maxFollowers !== undefined)) {
+      if (allHiddenSubs && (query.minFollowers !== undefined || query.maxFollowers !== undefined)) {
         continue;
       }
 
       // Track follower/subscriber band facet (exclude hidden counts)
-      if (!isHiddenSubs) {
-        if (followers < 10000) facets.followerBands.under10k++;
-        else if (followers < 50000) facets.followerBands.k10to50k++;
-        else if (followers < 200000) facets.followerBands.k50to200k++;
-        else if (followers < 1000000) facets.followerBands.k200kto1m++;
+      if (!allHiddenSubs) {
+        if (totalFollowers < 10000) facets.followerBands.under10k++;
+        else if (totalFollowers < 50000) facets.followerBands.k10to50k++;
+        else if (totalFollowers < 200000) facets.followerBands.k50to200k++;
+        else if (totalFollowers < 1000000) facets.followerBands.k200kto1m++;
         else facets.followerBands.over1m++;
       }
 
       // Filter by followers / subscribers
-      if (query.minFollowers !== undefined && followers < query.minFollowers) continue;
-      if (query.maxFollowers !== undefined && followers > query.maxFollowers) continue;
+      if (query.minFollowers !== undefined && totalFollowers < query.minFollowers) continue;
+      if (query.maxFollowers !== undefined && totalFollowers > query.maxFollowers) continue;
 
-      // Demographic snapshot
-      const snapshot = await getLatestAudienceSnapshot(acc.id);
+      // Demographic snapshot: prefer the first account with a real snapshot (usually Instagram)
+      let snapshot = null;
+      for (const acc of sortedAccounts) {
+        const snap = await getLatestAudienceSnapshot(acc.id);
+        if (snap) {
+          snapshot = snap;
+          break;
+        }
+      }
 
       // EXCLUSION RULE: If demographic filters are set, creators without real snapshots are excluded
       if (query.min18PlusShare !== undefined) {
@@ -192,35 +250,6 @@ export class CreatorSearchEngine implements SearchPort {
           (facets.audienceCountries[snapshot.top_country] || 0) + 1;
       }
 
-      // System-created, fixture or demo creators are strictly ineligible for discovery
-      if (
-        acc.creator_id.startsWith('creator_') ||
-        acc.creator_id.startsWith('seed_') ||
-        acc.creator_id.startsWith('demo_') ||
-        acc.creator_id.startsWith('test_')
-      ) {
-        continue;
-      }
-
-      // Self-dealing guard: Brand workspace members cannot discover or contract their own creator identity
-      if (query.requestingUserId) {
-        const selfCheck = await checkSelfDealing({
-          requestingUserId: query.requestingUserId,
-          creatorId: acc.creator_id,
-        });
-        if (!selfCheck.allowed) {
-          continue;
-        }
-      }
-
-      // Public profile lookup by authentic creatorId
-      const profile = await getPublicProfileByCreatorId(acc.creator_id).catch(() => null);
-
-      // Only published creator profiles are discoverable to brands
-      if (!profile || !profile.isPublished) {
-        continue;
-      }
-
       const category = profile.tags?.[0] || 'Uncategorized';
       facets.categories[category] = (facets.categories[category] || 0) + 1;
 
@@ -228,11 +257,13 @@ export class CreatorSearchEngine implements SearchPort {
         continue;
       }
 
-      // Free text search
+      // Free text search across all connected handles + profile
       if (query.query && query.query.trim()) {
         const q = query.query.trim().toLowerCase();
+        const handleMatch = sortedAccounts.some((a) => a.username.toLowerCase().includes(q));
         const textMatch =
-          acc.username.toLowerCase().includes(q) ||
+          handleMatch ||
+          (profile.slug || '').toLowerCase().includes(q) ||
           (profile.displayName || '').toLowerCase().includes(q) ||
           (profile.bio || '').toLowerCase().includes(q) ||
           category.toLowerCase().includes(q);
@@ -241,7 +272,7 @@ export class CreatorSearchEngine implements SearchPort {
       }
 
       // Rate card & pricing (authentic only - zero synthetic items)
-      const rateItems = await getRateCardItems(acc.creator_id, { status: 'ACTIVE' }).catch(() => []);
+      const rateItems = await getRateCardItems(creatorId, { status: 'ACTIVE' }).catch(() => []);
       const visibleItems = rateItems.filter((i) => i.visibleToBrands);
 
       let startingPriceMinor: number | null = null;
@@ -283,19 +314,40 @@ export class CreatorSearchEngine implements SearchPort {
       }
 
       // Authentic engagement calculation (null if insufficient metrics)
-      const engagementRate: number | null = (acc as any).engagement_rate ?? (acc as any).engagementRate ?? null;
+      const engagementRate: number | null =
+        sortedAccounts
+          .map((a) => (a as any).engagement_rate ?? (a as any).engagementRate ?? null)
+          .find((val) => val !== null) ?? null;
 
       if (query.minEngagementRate !== undefined) {
         if (engagementRate === null || engagementRate < query.minEngagementRate) continue;
       }
 
+      const hasInstagram = sortedAccounts.some((a) => a.provider === 'instagram');
+      const hasYouTube = sortedAccounts.some((a) => a.provider === 'youtube');
+
+      const verifiedBadgeText =
+        hasInstagram && hasYouTube
+          ? 'Verified via Instagram & YouTube API'
+          : hasYouTube
+            ? 'Verified via YouTube API'
+            : 'Verified via Instagram API';
+
       // Format date honest string
-      const dateStr = acc.last_synced_at
-        ? new Date(acc.last_synced_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      const latestSyncDate = sortedAccounts
+        .map((a) => (a.last_synced_at ? new Date(a.last_synced_at).getTime() : 0))
+        .reduce((max, t) => Math.max(max, t), 0);
+      const dateStr = latestSyncDate > 0
+        ? new Date(latestSyncDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
         : null;
+      const sourceNote = hasInstagram && hasYouTube
+        ? 'Meta & YouTube API'
+        : hasYouTube
+          ? 'YouTube API'
+          : 'Meta estimate';
       const dataAsOfText = dateStr
-        ? `Data as of ${dateStr} (Meta estimate)`
-        : 'Meta OAuth Connected';
+        ? `Data as of ${dateStr} (${sourceNote})`
+        : `${sourceNote} Connected`;
 
       const matchInfo = calculateBestMatchScore(
         {
@@ -311,23 +363,41 @@ export class CreatorSearchEngine implements SearchPort {
       const city = locationStr.includes(',') ? locationStr.split(',')[0].trim() : (locationStr || undefined);
       const country = locationStr.includes(',') ? locationStr.split(',')[1].trim() : (locationStr || 'India');
 
+      const cleanHandle = (u: string) => `@${String(u || '').trim().replace(/^@+/, '')}`;
+      const connectedPlatforms = sortedAccounts.map((acc) => ({
+        platform: acc.provider,
+        handle: cleanHandle(acc.username),
+        followersCount: Number(acc.followers_count || 0),
+        views24h:
+          (acc as any).views_sample !== undefined && (acc as any).views_sample !== null
+            ? Number((acc as any).views_sample)
+            : undefined,
+        mediaCount: Number(acc.media_count || 0),
+      }));
+
+      const totalMediaCount = sortedAccounts.reduce((sum, a) => sum + Number(a.media_count || 0), 0);
+      const primaryViews24h = sortedAccounts
+        .map((a) => (a as any).views_sample)
+        .find((v) => v !== undefined && v !== null);
+
       candidateCards.push({
-        creatorId: acc.creator_id,
+        creatorId,
         slug: profile.slug,
-        displayName: profile.displayName || acc.username,
-        avatarUrl: isStockPhotoUrl(profile.avatarUrl) ? null : (profile.avatarUrl || acc.profile_picture_url || null),
+        displayName: profile.displayName || primaryAcc.username,
+        avatarUrl: isStockPhotoUrl(profile.avatarUrl) ? null : (profile.avatarUrl || primaryAcc.profile_picture_url || null),
         bio: profile.bio || undefined,
         category,
         country,
         city,
-        primaryPlatform: acc.provider,
-        handle: `@${acc.username}`,
-        followersCount: followers,
-        views24h: (acc as any).views_sample !== undefined && (acc as any).views_sample !== null ? Number((acc as any).views_sample) : undefined,
-        mediaCount: Number(acc.media_count || 0),
+        primaryPlatform: primaryAcc.provider,
+        handle: cleanHandle(primaryAcc.username),
+        followersCount: totalFollowers,
+        views24h: primaryViews24h !== undefined ? Number(primaryViews24h) : undefined,
+        mediaCount: totalMediaCount,
+        connectedPlatforms,
         engagementRate,
         verifiedStatus: 'VERIFIED',
-        verifiedBadgeText: 'Verified via Instagram API',
+        verifiedBadgeText,
         dataAsOfText,
         audienceMetrics: snapshot
           ? {

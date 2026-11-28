@@ -42,6 +42,13 @@ export interface CreatorCardData {
   followersCount: number;
   views24h?: number;
   mediaCount: number;
+  connectedPlatforms?: Array<{
+    platform: 'instagram' | 'youtube';
+    handle: string;
+    followersCount: number;
+    views24h?: number;
+    mediaCount: number;
+  }>;
   engagementRate: number | null; // Percentage e.g. 3.8, or null if insufficient sample data
   verifiedStatus: 'VERIFIED' | 'SOCIAL_VERIFIED';
   verifiedBadgeText: string;

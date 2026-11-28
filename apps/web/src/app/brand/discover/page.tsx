@@ -395,7 +395,7 @@ export default function BrandDiscoverPage() {
                     </div>
 
                     {/* Category & Verified Badge */}
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="px-2 py-0.5 rounded-md bg-muted text-muted-foreground text-[10px] font-semibold uppercase tracking-wider">
                         {c.category}
                       </span>
@@ -404,10 +404,43 @@ export default function BrandDiscoverPage() {
                       </span>
                     </div>
 
+                    {/* Connected Platforms Breakdown (Instagram, YouTube, etc.) */}
+                    {c.connectedPlatforms && c.connectedPlatforms.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {c.connectedPlatforms.map((cp) => {
+                          const countLabel =
+                            cp.followersCount >= 1000
+                              ? `${(cp.followersCount / 1000).toFixed(2)}K`
+                              : String(cp.followersCount);
+                          const unitLabel = cp.platform === 'youtube' ? 'subs' : 'followers';
+                          return (
+                            <span
+                              key={`${cp.platform}:${cp.handle}`}
+                              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-border bg-muted/30 text-[10px] font-mono text-muted-foreground"
+                            >
+                              <span className="font-bold uppercase text-foreground">
+                                {cp.platform === 'youtube' ? 'YT' : 'IG'}
+                              </span>
+                              <span>{cp.handle}</span>
+                              <span className="text-foreground font-semibold">
+                                {countLabel} {unitLabel}
+                              </span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+
                     {/* Stats Metrics Grid */}
                     <div className="grid grid-cols-3 gap-2 py-2 px-3 rounded-xl border border-border bg-muted/20 text-center">
                       <div>
-                        <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Followers</div>
+                        <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                          {c.connectedPlatforms && c.connectedPlatforms.length > 1
+                            ? 'Total Reach'
+                            : c.primaryPlatform === 'youtube'
+                              ? 'Subscribers'
+                              : 'Followers'}
+                        </div>
                         <div className="text-xs font-bold text-foreground font-mono mt-0.5">
                           {c.followersCount >= 1000
                             ? `${(c.followersCount / 1000).toFixed(2)}K`
