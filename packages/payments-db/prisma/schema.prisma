@@ -504,3 +504,112 @@ model PayLiveLinkVerification {
   @@index([bookingId, createdAt(sort: Desc)])
   @@map("pay_live_link_verifications")
 }
+
+model PayCreatorKyc {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  kycId           String    @unique
+  creatorId       String    @unique
+  panStatus       String    @default("UNVERIFIED") // UNVERIFIED | PENDING | VERIFIED | FAILED
+  panMasked       String?
+  panHash         String?
+  panCiphertext   String?
+  panNonce        String?
+  panProvider     String    @default("UNCONFIGURED")
+  panProviderRef  String?
+  panVerifiedAt   DateTime?
+  idProofAssetId  String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@map("pay_creator_kyc")
+}
+
+model PayCreatorBankAccount {
+  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
+  bankAccountId         String    @unique
+  creatorId             String
+  version               Int       @default(1)
+  isActive              Boolean   @default(true)
+  accountHolderName     String
+  ifsc                  String
+  accountNumberMasked   String
+  accountFingerprintHash String
+  accountCiphertext     String
+  accountNonce          String
+  validationStatus      String    @default("UNVERIFIED") // UNVERIFIED | PENDING | VERIFIED | FAILED
+  validationProvider    String    @default("UNCONFIGURED")
+  validationProviderRef String?
+  pennyDropVerifiedAt   DateTime?
+  coolingOffEndsAt      DateTime
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([creatorId, isActive, version(sort: Desc)])
+  @@map("pay_creator_bank_accounts")
+}
+
+model PayCreatorEarning {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  earningId        String    @unique
+  bookingId        String    @unique
+  creatorId        String
+  brandId          String
+  disbursementPath String    @default("RAZORPAYX_WALLET") // RAZORPAYX_WALLET | RAZORPAY_ROUTE
+  netPayoutPaise   BigInt
+  creatorFeePaise  BigInt
+  tdsPaise         BigInt    @default(0)
+  status           String    @default("PENDING_HOLD") // PENDING_HOLD | RELEASED_TO_WALLET | FROZEN | SETTLED_VIA_ROUTE
+  holdStartsAt     DateTime
+  holdEndsAt       DateTime
+  releasedAt       DateTime?
+  ledgerEntryId    String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([creatorId, status, createdAt(sort: Desc)])
+  @@map("pay_creator_earnings")
+}
+
+model PayWithdrawal {
+  id                   String    @id @default(auto()) @map("_id") @db.ObjectId
+  withdrawalId         String    @unique
+  creatorId            String
+  bankAccountId        String
+  bankAccountVersion   Int
+  amountPaise          BigInt
+  currency             String    @default("INR")
+  idempotencyKey       String    @unique
+  provider             String    @default("UNCONFIGURED") // RAZORPAYX | TEST_ADAPTER | UNCONFIGURED
+  providerPayoutId     String?
+  status               String    @default("QUEUED") // QUEUED | SUBMITTED | PENDING | PAID | FAILED | RECONCILE_REQUIRED
+  failureReason        String?
+  reserveLedgerEntryId String
+  reversalLedgerEntryId String?
+  stepUpVerifiedAt     DateTime
+  requestedAt          DateTime  @default(now())
+  submittedAt          DateTime?
+  completedAt          DateTime?
+  version              Int       @default(1)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@index([creatorId, createdAt(sort: Desc)])
+  @@index([providerPayoutId])
+  @@map("pay_withdrawals")
+}
+
+model PayPayoutWebhookEvent {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  eventId      String    @unique
+  provider     String    @default("RAZORPAYX")
+  eventType    String
+  payoutId     String?
+  withdrawalId String?
+  status       String    // PROCESSED | IGNORED | RECONCILIATION_REQUIRED
+  payloadHash  String
+  processedAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([payoutId])
+  @@map("pay_payout_webhook_events")
+}

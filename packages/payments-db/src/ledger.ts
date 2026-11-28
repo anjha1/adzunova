@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { Long } from 'mongodb';
+import { Long, type ClientSession } from 'mongodb';
 import { getPaymentsMongoClient, getPaymentsMongoDb } from './client';
 import { appendPaymentAuditEvent } from './audit';
 import { AppProblemError } from '@adzunova/problem-details';
@@ -12,6 +12,8 @@ export const LEDGER_ACCOUNT_CODES = [
   'TDS_PAYABLE',
   'CREATOR_PAYABLE',
   'CREATOR_WALLET',
+  'WITHDRAWAL_PENDING',
+  'PAYOUT_CLEARING',
   'REFUND_PAYABLE',
   'DISPUTE_FROZEN',
 ] as const;
@@ -28,6 +30,8 @@ const NORMAL_SIDE: Record<LedgerAccountCode, LedgerDirection> = {
   TDS_PAYABLE: 'CREDIT',
   CREATOR_PAYABLE: 'CREDIT',
   CREATOR_WALLET: 'CREDIT',
+  WITHDRAWAL_PENDING: 'CREDIT',
+  PAYOUT_CLEARING: 'CREDIT',
   REFUND_PAYABLE: 'CREDIT',
   DISPUTE_FROZEN: 'CREDIT',
 };
@@ -80,7 +84,8 @@ function fromBsonInt64(val: unknown): bigint {
 }
 
 export async function postLedgerEntry(
-  input: PostLedgerEntryInput
+  input: PostLedgerEntryInput,
+  externalSession?: ClientSession
 ): Promise<PostLedgerEntryResult> {
   if (!input.idempotencyKey || input.idempotencyKey.trim().length < 4) {
     throw new AppProblemError({
@@ -140,111 +145,119 @@ export async function postLedgerEntry(
   const now = new Date();
   let replayResult: PostLedgerEntryResult | null = null;
 
-  const session = client.startSession();
-  try {
-    await session.withTransaction(async () => {
-      const entriesCol = db.collection('pay_ledger_entries');
-      const linesCol = db.collection('pay_ledger_lines');
-      const accountsCol = db.collection('pay_ledger_accounts');
+  const executePosting = async (session: ClientSession) => {
+    const entriesCol = db.collection('pay_ledger_entries');
+    const linesCol = db.collection('pay_ledger_lines');
+    const accountsCol = db.collection('pay_ledger_accounts');
 
-      const already = await entriesCol.findOne(
-        { idempotencyKey: input.idempotencyKey },
-        { session }
-      );
-      if (already) {
-        replayResult = {
-          entryId: String(already.entryId),
-          idempotentReplay: true,
-          totalPaise: fromBsonInt64(already.totalPaise),
-        };
-        return;
-      }
+    const already = await entriesCol.findOne(
+      { idempotencyKey: input.idempotencyKey },
+      { session }
+    );
+    if (already) {
+      replayResult = {
+        entryId: String(already.entryId),
+        idempotentReplay: true,
+        totalPaise: fromBsonInt64(already.totalPaise),
+      };
+      return;
+    }
 
-      await entriesCol.insertOne(
+    await entriesCol.insertOne(
+      {
+        entryId,
+        idempotencyKey: input.idempotencyKey,
+        bookingId: input.bookingId ?? null,
+        eventType: input.eventType,
+        actorId: input.actorId,
+        actorRole: input.actorRole,
+        reason: input.reason,
+        totalPaise: toBsonInt64(totalDebit),
+        createdAt: now,
+      },
+      { session }
+    );
+
+    for (let i = 0; i < input.lines.length; i++) {
+      const line = input.lines[i];
+      const currency = line.currency ?? 'INR';
+      const accountKey = makeAccountKey(line.accountCode, line.ownerType, line.ownerId, currency);
+      const normalSide = NORMAL_SIDE[line.accountCode];
+
+      await linesCol.insertOne(
         {
           entryId,
-          idempotencyKey: input.idempotencyKey,
+          lineIndex: i,
+          accountKey,
+          accountCode: line.accountCode,
+          ownerType: line.ownerType,
+          ownerId: line.ownerId,
+          direction: line.direction,
+          amountPaise: toBsonInt64(line.amountPaise),
           bookingId: input.bookingId ?? null,
-          eventType: input.eventType,
-          actorId: input.actorId,
-          actorRole: input.actorRole,
-          reason: input.reason,
-          totalPaise: toBsonInt64(totalDebit),
           createdAt: now,
         },
         { session }
       );
 
-      for (let i = 0; i < input.lines.length; i++) {
-        const line = input.lines[i];
-        const currency = line.currency ?? 'INR';
-        const accountKey = makeAccountKey(line.accountCode, line.ownerType, line.ownerId, currency);
-        const normalSide = NORMAL_SIDE[line.accountCode];
+      const debitDelta = line.direction === 'DEBIT' ? line.amountPaise : BigInt(0);
+      const creditDelta = line.direction === 'CREDIT' ? line.amountPaise : BigInt(0);
+      const balanceDelta =
+        line.direction === normalSide ? line.amountPaise : -line.amountPaise;
 
-        await linesCol.insertOne(
-          {
-            entryId,
-            lineIndex: i,
+      await accountsCol.updateOne(
+        { accountKey },
+        {
+          $setOnInsert: {
             accountKey,
             accountCode: line.accountCode,
             ownerType: line.ownerType,
             ownerId: line.ownerId,
-            direction: line.direction,
-            amountPaise: toBsonInt64(line.amountPaise),
-            bookingId: input.bookingId ?? null,
+            currency,
+            normalSide,
             createdAt: now,
           },
-          { session }
-        );
-
-        const debitDelta = line.direction === 'DEBIT' ? line.amountPaise : BigInt(0);
-        const creditDelta = line.direction === 'CREDIT' ? line.amountPaise : BigInt(0);
-        const balanceDelta =
-          line.direction === normalSide ? line.amountPaise : -line.amountPaise;
-
-        await accountsCol.updateOne(
-          { accountKey },
-          {
-            $setOnInsert: {
-              accountKey,
-              accountCode: line.accountCode,
-              ownerType: line.ownerType,
-              ownerId: line.ownerId,
-              currency,
-              normalSide,
-              createdAt: now,
-            },
-            $inc: {
-              debitTotalPaise: toBsonInt64(debitDelta),
-              creditTotalPaise: toBsonInt64(creditDelta),
-              balancePaise: toBsonInt64(balanceDelta),
-              version: 1,
-            },
-            $set: { updatedAt: now },
+          $inc: {
+            debitTotalPaise: toBsonInt64(debitDelta),
+            creditTotalPaise: toBsonInt64(creditDelta),
+            balancePaise: toBsonInt64(balanceDelta),
+            version: 1,
           },
-          { upsert: true, session }
-        );
-      }
-
-      await appendPaymentAuditEvent(
-        {
-          actorId: input.actorId,
-          actorRole: input.actorRole,
-          action: `LEDGER_${input.eventType}`,
-          resourceType: 'LEDGER_ENTRY',
-          resourceId: entryId,
-          reason: input.reason,
-          payload: {
-            bookingId: input.bookingId ?? null,
-            totalPaise: totalDebit.toString(10),
-            lineCount: input.lines.length,
-          },
+          $set: { updatedAt: now },
         },
-        session
+        { upsert: true, session }
       );
-    });
-  } finally {
-    await session.endSession();
+    }
+
+    await appendPaymentAuditEvent(
+      {
+        actorId: input.actorId,
+        actorRole: input.actorRole,
+        action: `LEDGER_${input.eventType}`,
+        resourceType: 'LEDGER_ENTRY',
+        resourceId: entryId,
+        reason: input.reason,
+        payload: {
+          bookingId: input.bookingId ?? null,
+          totalPaise: totalDebit.toString(10),
+          lineCount: input.lines.length,
+        },
+      },
+      session
+    );
+  };
+
+  if (externalSession) {
+    await executePosting(externalSession);
+  } else {
+    const session = client.startSession();
+    try {
+      await session.withTransaction(async () => {
+        await executePosting(session);
+      });
+    } finally {
+      await session.endSession();
+    }
   }
 
   if (replayResult) return replayResult;

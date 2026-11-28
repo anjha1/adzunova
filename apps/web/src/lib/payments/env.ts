@@ -7,6 +7,12 @@ export type RazorpayMode = z.infer<typeof RazorpayModeSchema>;
 export const ESignProviderSchema = z.enum(['off', 'leegality', 'digio', 'docusign']);
 export type ESignProvider = z.infer<typeof ESignProviderSchema>;
 
+export const PayoutProviderSchema = z.enum(['off', 'razorpayx']);
+export type PayoutProvider = z.infer<typeof PayoutProviderSchema>;
+
+export const KycProviderSchema = z.enum(['off', 'setu', 'cashfree', 'karza']);
+export type KycProvider = z.infer<typeof KycProviderSchema>;
+
 const PaymentsEnvSchema = z.object({
   MONGODB_URI: z.string().min(1).optional(),
   PAYMENTS_MONGODB_DB_NAME: z.string().min(1).default('adzunova_payments'),
@@ -22,6 +28,15 @@ const PaymentsEnvSchema = z.object({
   RAZORPAY_API_SECRET: z.string().min(1).optional(),
   NEXT_PUBLIC_RAZORPAY_KEY_ID: z.string().min(1).optional(),
   RAZORPAY_WEBHOOK_SECRET: z.string().min(1).optional(),
+  PAYOUT_PROVIDER: PayoutProviderSchema.default('off'),
+  RAZORPAYX_KEY_ID: z.string().min(1).optional(),
+  RAZORPAYX_KEY_SECRET: z.string().min(1).optional(),
+  RAZORPAYX_ACCOUNT_NUMBER: z.string().min(1).optional(),
+  RAZORPAYX_WEBHOOK_SECRET: z.string().min(1).optional(),
+  KYC_PROVIDER: KycProviderSchema.default('off'),
+  KYC_PROVIDER_API_KEY: z.string().min(1).optional(),
+  BANK_COOLING_OFF_HOURS: z.coerce.number().int().min(0).max(168).default(24),
+  FIRST_PAYOUT_HOLD_HOURS: z.coerce.number().int().min(0).max(720).default(168),
   ESIGN_PROVIDER: ESignProviderSchema.default('off'),
   ESIGN_API_KEY: z.string().min(1).optional(),
   ESIGN_WEBHOOK_SECRET: z.string().min(1).optional(),
@@ -44,8 +59,21 @@ export interface ValidatedPaymentsEnv {
   esignProvider: ESignProvider;
   esignConfigured: boolean;
   agreementSignWindowHours: number;
+  payoutProvider: PayoutProvider;
+  payoutConfigured: boolean;
+  razorpayxWebhookConfigured: boolean;
+  kycProvider: KycProvider;
+  kycConfigured: boolean;
+  bankCoolingOffHours: number;
+  firstPayoutHoldHours: number;
   // Never expose raw key/secret in public status objects
   getRazorpayCredentials(): { keyId: string; keySecret: string; webhookSecret?: string } | null;
+  getRazorpayXCredentials(): {
+    keyId: string;
+    keySecret: string;
+    accountNumber: string;
+    webhookSecret?: string;
+  } | null;
 }
 
 export function loadPaymentsEnv(
@@ -67,6 +95,15 @@ export function loadPaymentsEnv(
     RAZORPAY_API_SECRET: rawEnv.RAZORPAY_API_SECRET || undefined,
     NEXT_PUBLIC_RAZORPAY_KEY_ID: rawEnv.NEXT_PUBLIC_RAZORPAY_KEY_ID || undefined,
     RAZORPAY_WEBHOOK_SECRET: rawEnv.RAZORPAY_WEBHOOK_SECRET || undefined,
+    PAYOUT_PROVIDER: rawEnv.PAYOUT_PROVIDER || undefined,
+    RAZORPAYX_KEY_ID: rawEnv.RAZORPAYX_KEY_ID || undefined,
+    RAZORPAYX_KEY_SECRET: rawEnv.RAZORPAYX_KEY_SECRET || undefined,
+    RAZORPAYX_ACCOUNT_NUMBER: rawEnv.RAZORPAYX_ACCOUNT_NUMBER || undefined,
+    RAZORPAYX_WEBHOOK_SECRET: rawEnv.RAZORPAYX_WEBHOOK_SECRET || undefined,
+    KYC_PROVIDER: rawEnv.KYC_PROVIDER || undefined,
+    KYC_PROVIDER_API_KEY: rawEnv.KYC_PROVIDER_API_KEY || undefined,
+    BANK_COOLING_OFF_HOURS: rawEnv.BANK_COOLING_OFF_HOURS || undefined,
+    FIRST_PAYOUT_HOLD_HOURS: rawEnv.FIRST_PAYOUT_HOLD_HOURS || undefined,
     ESIGN_PROVIDER: rawEnv.ESIGN_PROVIDER || undefined,
     ESIGN_API_KEY: rawEnv.ESIGN_API_KEY || undefined,
     ESIGN_WEBHOOK_SECRET: rawEnv.ESIGN_WEBHOOK_SECRET || undefined,
@@ -133,6 +170,12 @@ export function loadPaymentsEnv(
   const esignConfigured =
     data.ESIGN_PROVIDER !== 'off' &&
     Boolean(data.ESIGN_API_KEY && data.ESIGN_WEBHOOK_SECRET);
+  const payoutConfigured =
+    data.PAYOUT_PROVIDER === 'razorpayx' &&
+    Boolean(data.RAZORPAYX_KEY_ID && data.RAZORPAYX_KEY_SECRET && data.RAZORPAYX_ACCOUNT_NUMBER);
+  const razorpayxWebhookConfigured = Boolean(data.RAZORPAYX_WEBHOOK_SECRET);
+  const kycConfigured =
+    data.KYC_PROVIDER !== 'off' && Boolean(data.KYC_PROVIDER_API_KEY);
 
   return {
     dbConfigured: Boolean(data.MONGODB_URI),
@@ -150,12 +193,35 @@ export function loadPaymentsEnv(
     esignProvider: data.ESIGN_PROVIDER,
     esignConfigured,
     agreementSignWindowHours: data.AGREEMENT_SIGN_WINDOW_HOURS,
+    payoutProvider: data.PAYOUT_PROVIDER,
+    payoutConfigured,
+    razorpayxWebhookConfigured,
+    kycProvider: data.KYC_PROVIDER,
+    kycConfigured,
+    bankCoolingOffHours: data.BANK_COOLING_OFF_HOURS,
+    firstPayoutHoldHours: data.FIRST_PAYOUT_HOLD_HOURS,
     getRazorpayCredentials() {
       if (!keyId || !keySecret) return null;
       return {
         keyId,
         keySecret,
         webhookSecret: data.RAZORPAY_WEBHOOK_SECRET,
+      };
+    },
+    getRazorpayXCredentials() {
+      if (
+        data.PAYOUT_PROVIDER !== 'razorpayx' ||
+        !data.RAZORPAYX_KEY_ID ||
+        !data.RAZORPAYX_KEY_SECRET ||
+        !data.RAZORPAYX_ACCOUNT_NUMBER
+      ) {
+        return null;
+      }
+      return {
+        keyId: data.RAZORPAYX_KEY_ID,
+        keySecret: data.RAZORPAYX_KEY_SECRET,
+        accountNumber: data.RAZORPAYX_ACCOUNT_NUMBER,
+        webhookSecret: data.RAZORPAYX_WEBHOOK_SECRET,
       };
     },
   };

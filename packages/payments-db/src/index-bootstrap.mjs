@@ -269,6 +269,49 @@ export const PAY_RAW_INDEX_SPECS = [
     key: { verificationId: 1 },
     unique: true,
   },
+  {
+    collection: 'pay_creator_kyc',
+    name: 'uniq_pay_kyc_creator_id',
+    key: { creatorId: 1 },
+    unique: true,
+  },
+  {
+    collection: 'pay_creator_bank_accounts',
+    name: 'uniq_pay_bank_account_id',
+    key: { bankAccountId: 1 },
+    unique: true,
+  },
+  {
+    collection: 'pay_creator_bank_accounts',
+    name: 'uniq_pay_active_bank_fingerprint',
+    key: { accountFingerprintHash: 1 },
+    unique: true,
+    partialFilterExpression: { isActive: true },
+  },
+  {
+    collection: 'pay_creator_earnings',
+    name: 'uniq_pay_earning_booking_id',
+    key: { bookingId: 1 },
+    unique: true,
+  },
+  {
+    collection: 'pay_withdrawals',
+    name: 'uniq_pay_withdrawal_id',
+    key: { withdrawalId: 1 },
+    unique: true,
+  },
+  {
+    collection: 'pay_withdrawals',
+    name: 'uniq_pay_withdrawal_idem_key',
+    key: { idempotencyKey: 1 },
+    unique: true,
+  },
+  {
+    collection: 'pay_payout_webhook_events',
+    name: 'uniq_pay_payout_webhook_event_id',
+    key: { eventId: 1 },
+    unique: true,
+  },
 ];
 
 export async function runPaymentsIndexBootstrap(
