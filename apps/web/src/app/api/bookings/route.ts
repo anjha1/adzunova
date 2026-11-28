@@ -115,6 +115,7 @@ export async function POST(req: NextRequest) {
         },
         bookingId: `pending:${session.user.id}`,
         assetIds,
+        validateOnly: true,
       });
     }
 

@@ -854,9 +854,9 @@ export async function issueAuthorizedDownloadUrl(params: {
   const version =
     typeof params.assetVersion === 'number'
       ? await db.collection('storage_asset_versions').findOne({
-          assetId: assetOid,
-          versionNumber: params.assetVersion,
-        })
+        assetId: assetOid,
+        versionNumber: params.assetVersion,
+      })
       : await db.collection('storage_asset_versions').findOne({ _id: asset.currentVersionId });
   const blob = version ? await db.collection('storage_asset_blobs').findOne({ _id: version.blobId }) : null;
   if (!blob || !version) {
@@ -967,9 +967,11 @@ export async function validateAndLinkBookingAttachments(params: {
   actor: AuthActor;
   bookingId: string;
   assetIds: string[];
+  validateOnly?: boolean;
 }): Promise<void> {
   if (params.assetIds.length === 0) return;
   const db = await getStorageMongoDb();
+  const pendingEntityId = `pending:${params.actor.ownerId}`;
 
   for (const assetId of params.assetIds) {
     if (!ObjectId.isValid(assetId)) {
@@ -1016,7 +1018,7 @@ export async function validateAndLinkBookingAttachments(params: {
     const existingOtherLink = await db.collection('storage_asset_links').findOne({
       assetId: assetOid,
       entityType: 'booking',
-      entityId: { $ne: params.bookingId },
+      entityId: { $nin: [params.bookingId, pendingEntityId] },
     });
 
     if (existingOtherLink) {
@@ -1029,6 +1031,17 @@ export async function validateAndLinkBookingAttachments(params: {
         retryable: false,
       });
     }
+
+    if (params.validateOnly) {
+      continue;
+    }
+
+    // Remove any stale pending link left over from an earlier pre-check
+    await db.collection('storage_asset_links').deleteMany({
+      assetId: assetOid,
+      entityType: 'booking',
+      entityId: pendingEntityId,
+    });
 
     const version = await db.collection('storage_asset_versions').findOne({ _id: asset.currentVersionId });
     await db.collection('storage_asset_links').updateOne(
@@ -1224,8 +1237,8 @@ export async function getBookingDraftAssetsStatus(params: {
     const version =
       typeof item.assetVersion === 'number'
         ? await db
-            .collection('storage_asset_versions')
-            .findOne({ assetId: assetOid, versionNumber: item.assetVersion })
+          .collection('storage_asset_versions')
+          .findOne({ assetId: assetOid, versionNumber: item.assetVersion })
         : await db.collection('storage_asset_versions').findOne({ _id: asset.currentVersionId });
     const scanStatus = String(version?.scanStatus || asset.scanStatus || 'NOT_SCANNED');
     const releaseStatus = String(version?.releaseStatus || asset.releaseStatus || 'BLOCKED');
