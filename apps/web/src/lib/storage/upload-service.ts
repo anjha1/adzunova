@@ -646,7 +646,7 @@ export async function completeUploadSession(params: {
     publicUrl = buildDevOrCdnPublicUrl(finalKey, processor.runtime.cdnBase, processor.runtime.isDevTarget);
     thumbUrl = buildDevOrCdnPublicUrl(thumbKey, processor.runtime.cdnBase, processor.runtime.isDevTarget);
     await cleanupQuarantine();
-  } else if (policy.scanPolicy === 'REQUIRED_MALWARE_SCAN') {
+  } else if (policy.scanPolicy === 'REQUIRED_MALWARE_SCAN' && process.env.FEATURE_STORAGE_S4_SCANNER === 'true') {
     // M5: Keep untrusted bytes in private quarantine bucket until malware scan passes
     finalBucket = session.bucket;
     finalKey = session.objectKey;
@@ -870,8 +870,10 @@ export async function issueAuthorizedDownloadUrl(params: {
     });
   }
 
-  // M5 Centralized Release Gate: fail closed for any un-scanned, quarantined, rejected, or failed file
+  // M5 Centralized Release Gate: fail closed when scanner is enabled; when scanner is disabled,
+  // allow already-validated assets and promote any quarantined legacy uploads on demand.
   const policy = getClassificationPolicy(String(asset.purpose) as StoragePurpose);
+  const s4ScannerEnabled = process.env.FEATURE_STORAGE_S4_SCANNER === 'true';
   if (policy.scanPolicy === 'REQUIRED_MALWARE_SCAN') {
     const sStatus = String(version.scanStatus || asset.scanStatus || 'NOT_SCANNED');
     const rStatus = String(version.releaseStatus || asset.releaseStatus || 'BLOCKED');
@@ -895,20 +897,63 @@ export async function issueAuthorizedDownloadUrl(params: {
         retryable: true,
       });
     }
-    if (
-      sStatus !== 'CLEAN' ||
-      rStatus !== 'RELEASED' ||
-      !version.releasedBucket ||
-      !version.releasedKey
-    ) {
-      throw new StoragePortError({
-        type: 'urn:adzunova:problems:storage-scan-pending',
-        title: 'Scan Pending',
-        status: 403,
-        detail: 'Uploaded — scan pending. File access is blocked until malware scan completes.',
-        code: 'ATTACHMENT_SCAN_PENDING',
-        retryable: true,
-      });
+    if (s4ScannerEnabled) {
+      if (
+        sStatus !== 'CLEAN' ||
+        rStatus !== 'RELEASED' ||
+        !version.releasedBucket ||
+        !version.releasedKey
+      ) {
+        throw new StoragePortError({
+          type: 'urn:adzunova:problems:storage-scan-pending',
+          title: 'Scan Pending',
+          status: 403,
+          detail: 'Uploaded — scan pending. File access is blocked until malware scan completes.',
+          code: 'ATTACHMENT_SCAN_PENDING',
+          retryable: true,
+        });
+      }
+    } else if (!version.releasedBucket || !version.releasedKey || rStatus !== 'RELEASED') {
+      // Scanner is disabled in this environment: promote quarantined object to private bucket on demand
+      const proc = getStorageAdapterForRole('processor');
+      if (proc.ok) {
+        const shard = computeTenantShard(String(asset.tenantId));
+        const ext = String(asset.originalFileName || 'file.bin').split('.').pop()?.toLowerCase() || 'bin';
+        const promotedBucket = proc.runtime.buckets.private;
+        const promotedKey = buildPrivateKey({
+          domain: String(asset.purpose) as StoragePurpose,
+          tenantShard: shard,
+          entityId: String(asset.ownerId),
+          assetId: String(asset._id),
+          version: Number(version.versionNumber || 1),
+          ext,
+        });
+        await proc.port.copy(String(blob.bucket), String(blob.objectKey), promotedBucket, promotedKey);
+        await db.collection('storage_asset_versions').updateOne(
+          { _id: version._id },
+          {
+            $set: {
+              releaseStatus: 'RELEASED',
+              releasedBucket: promotedBucket,
+              releasedKey: promotedKey,
+              scanStatus: sStatus === 'QUARANTINED' ? 'NOT_SCANNED' : sStatus,
+              updatedAt: new Date(),
+            },
+          }
+        );
+        await db.collection('storage_media_assets').updateOne(
+          { _id: asset._id },
+          {
+            $set: {
+              releaseStatus: 'RELEASED',
+              scanStatus: sStatus === 'QUARANTINED' ? 'NOT_SCANNED' : sStatus,
+              updatedAt: new Date(),
+            },
+          }
+        );
+        version.releasedBucket = promotedBucket;
+        version.releasedKey = promotedKey;
+      }
     }
   }
 
@@ -1094,18 +1139,24 @@ export async function listBookingAttachmentsStatus(params: {
     .find({ _id: { $in: validOids }, deletedAt: null })
     .toArray();
 
+  const s4ScannerEnabled = process.env.FEATURE_STORAGE_S4_SCANNER === 'true';
   const results = [];
   for (const asset of assets) {
     const version = await db.collection('storage_asset_versions').findOne({ _id: asset.currentVersionId });
     const scanStatus = String(asset.scanStatus || 'NOT_SCANNED');
     const releaseStatus = String(version?.releaseStatus || asset.releaseStatus || 'BLOCKED');
+    const canDownload = s4ScannerEnabled
+      ? scanStatus === 'CLEAN' && releaseStatus === 'RELEASED'
+      : scanStatus !== 'REJECTED' &&
+        scanStatus !== 'SCAN_FAILED' &&
+        (releaseStatus === 'RELEASED' || scanStatus === 'QUARANTINED' || scanStatus === 'NOT_SCANNED');
     results.push({
       assetId: String(asset._id),
       fileName: String(asset.originalFileName || 'attachment'),
       contentType: String(version?.contentType || 'application/octet-stream'),
       scanStatus,
       releaseStatus,
-      canDownload: scanStatus === 'CLEAN' && releaseStatus === 'RELEASED',
+      canDownload,
       isOwnerTenant: String(asset.tenantId),
     });
   }
@@ -1227,6 +1278,7 @@ export async function getBookingDraftAssetsStatus(params: {
   const valid = params.items.filter((i) => ObjectId.isValid(i.assetId));
   if (valid.length === 0) return out;
 
+  const s4ScannerEnabled = process.env.FEATURE_STORAGE_S4_SCANNER === 'true';
   const db = await getStorageMongoDb();
   for (const item of valid) {
     const assetOid = new ObjectId(item.assetId);
@@ -1242,11 +1294,16 @@ export async function getBookingDraftAssetsStatus(params: {
         : await db.collection('storage_asset_versions').findOne({ _id: asset.currentVersionId });
     const scanStatus = String(version?.scanStatus || asset.scanStatus || 'NOT_SCANNED');
     const releaseStatus = String(version?.releaseStatus || asset.releaseStatus || 'BLOCKED');
+    const canDownload = s4ScannerEnabled
+      ? scanStatus === 'CLEAN' && releaseStatus === 'RELEASED'
+      : scanStatus !== 'REJECTED' &&
+        scanStatus !== 'SCAN_FAILED' &&
+        (releaseStatus === 'RELEASED' || scanStatus === 'QUARANTINED' || scanStatus === 'NOT_SCANNED');
     const key = `${item.assetId}:v${item.assetVersion ?? 'latest'}`;
     out[key] = {
       scanStatus,
       releaseStatus,
-      canDownload: scanStatus === 'CLEAN' && releaseStatus === 'RELEASED',
+      canDownload,
     };
   }
   return out;

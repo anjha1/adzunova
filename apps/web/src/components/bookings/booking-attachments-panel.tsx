@@ -20,9 +20,9 @@ function formatScanBadge(scanStatus: string, canDownload: boolean): {
   label: string;
   cls: string;
 } {
-  if (canDownload && scanStatus === 'CLEAN') {
+  if (canDownload) {
     return {
-      label: 'Ready',
+      label: scanStatus === 'CLEAN' ? 'Verified & Ready' : 'Ready',
       cls: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
     };
   }
