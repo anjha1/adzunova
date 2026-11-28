@@ -70,7 +70,7 @@ export function buildAgreementTermsSnapshot(
     feeConfigVersion: booking.feeConfigVersion,
     rateCardItemVersion: booking.rateCardItemVersion,
     quoteSnapshot: booking.quoteSnapshot,
-    briefExcerpt: (booking.brief || '').slice(0, 280),
+    briefExcerpt: booking.brief || '',  // full brief — never truncated
     legalApprovalPendingClauses: [...LEGAL_APPROVAL_PENDING_CLAUSES],
   };
 }

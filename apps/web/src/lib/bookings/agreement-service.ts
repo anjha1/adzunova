@@ -16,8 +16,8 @@ import { issueBoundedPresignedGet } from '../storage/delivery';
 import type { ObjectStoragePort } from '../storage/port';
 import {
   buildAgreementTermsSnapshot,
-  generateAgreementPdfBuffer,
 } from './agreement-pdf';
+import { generatePremiumAgreementPdf } from './agreement-pdf-premium';
 import { getESignAdapter, type ESignPort } from './esign-port';
 
 export async function generateOrGetBookingAgreement(params: {
@@ -53,7 +53,7 @@ export async function generateOrGetBookingAgreement(params: {
   }
 
   const terms = buildAgreementTermsSnapshot(booking, begun.agreement.version);
-  const { pdfBuffer, sha256, sizeBytes } = generateAgreementPdfBuffer({
+  const { pdfBuffer, sha256, sizeBytes } = await generatePremiumAgreementPdf({
     agreementId: begun.agreement.agreementId,
     terms,
     generatedAtIso: begun.agreement.createdAt,
@@ -154,7 +154,7 @@ export async function issueReplacementBookingAgreement(params: {
     reason: params.reason,
   });
 
-  const { pdfBuffer, sha256, sizeBytes } = generateAgreementPdfBuffer({
+  const { pdfBuffer, sha256, sizeBytes } = await generatePremiumAgreementPdf({
     agreementId: agr.agreementId,
     terms,
     generatedAtIso: agr.createdAt,
