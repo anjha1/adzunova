@@ -7,6 +7,8 @@ import {
 } from '../../services/identity-service/src/domain/services/company-email-domain.ts';
 import { computeBrandVerificationBadge } from '../../services/identity-service/src/domain/services/business-verification-service.ts';
 import { OtpService } from '../../services/identity-service/src/application/services/otp-service.ts';
+import { evaluateBrandBookingEligibility } from '../../apps/web/src/lib/bookings/brand-eligibility.ts';
+import { getPaymentsMongoDb, closePaymentsDb } from '../../packages/payments-db/src/index.ts';
 
 test('Company Domain Matching: exact normalized match, lookalikes, and hosted URLs', () => {
   assert.equal(normalizeWebsiteHostname('https://www.techseva.in/about'), 'techseva.in');
@@ -135,4 +137,67 @@ test('OtpService: resend invalidation, workspace/website binding, replay, expiry
       }),
     /expired or was not requested/i
   );
+});
+
+test('Booking Eligibility: verified brand with DNS pending passes; unverified & mismatched workspace blocked', async (t) => {
+  if (!process.env.MONGODB_URI || process.env.MONGODB_URI.includes('USER:PASSWORD')) {
+    t.skip('MONGODB_URI not configured');
+    return;
+  }
+
+  const db = await getPaymentsMongoDb();
+  const prev = await db.collection('pay_feature_flags').findOne({ key: 'FEATURE_BOOKINGS' });
+  await db
+    .collection('pay_feature_flags')
+    .updateOne({ key: 'FEATURE_BOOKINGS' }, { $set: { key: 'FEATURE_BOOKINGS', enabled: true } }, { upsert: true });
+
+  try {
+    // 1. Verified brand via company email OTP, DNS pending
+    const eligible = await evaluateBrandBookingEligibility({
+      user: { id: 'u1', email: 'owner@techseva.in', role: 'BRAND', emailVerified: true },
+      profile: {
+        website: 'https://www.techseva.in',
+        companyEmailVerified: true,
+        domainVerified: false,
+        verificationStatus: 'PENDING',
+      },
+    });
+    assert.equal(eligible.eligible, true);
+    assert.equal(eligible.code, 'ELIGIBLE');
+    assert.equal(eligible.verificationMethod, 'COMPANY_EMAIL_OTP');
+
+    // 2. Unverified brand gets BRAND_EMAIL_VERIFICATION_REQUIRED + Complete Verification CTA
+    const unverified = await evaluateBrandBookingEligibility({
+      user: { id: 'u2', email: 'owner@techseva.in', role: 'BRAND', emailVerified: false },
+      profile: {
+        website: 'https://www.techseva.in',
+        companyEmailVerified: false,
+        domainVerified: true,
+        verificationStatus: 'PENDING',
+      },
+    });
+    assert.equal(unverified.eligible, false);
+    assert.equal(unverified.code, 'BRAND_EMAIL_VERIFICATION_REQUIRED');
+    assert.equal(unverified.nextActionLabel, 'Complete Verification');
+
+    // 3. Switched workspace with different website domain -> blocked
+    const switchedWorkspace = await evaluateBrandBookingEligibility({
+      user: { id: 'u1', email: 'owner@techseva.in', role: 'BRAND', emailVerified: true },
+      profile: {
+        website: 'https://otherbrand.com',
+        companyEmailVerified: true,
+        domainVerified: false,
+        verificationStatus: 'PENDING',
+      },
+    });
+    assert.equal(switchedWorkspace.eligible, false);
+    assert.equal(switchedWorkspace.code, 'BRAND_EMAIL_VERIFICATION_REQUIRED');
+  } finally {
+    if (prev) {
+      await db.collection('pay_feature_flags').replaceOne({ key: 'FEATURE_BOOKINGS' }, prev);
+    } else {
+      await db.collection('pay_feature_flags').deleteOne({ key: 'FEATURE_BOOKINGS' });
+    }
+    await closePaymentsDb();
+  }
 });

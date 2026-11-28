@@ -333,6 +333,11 @@ exports.Prisma.PayBookingScalarFieldEnum = {
   counterRound: 'counterRound',
   contactMaskedCount: 'contactMaskedCount',
   rejectionReason: 'rejectionReason',
+  revisionsUsed: 'revisionsUsed',
+  isFrozen: 'isFrozen',
+  freezeReason: 'freezeReason',
+  workStartedAt: 'workStartedAt',
+  completedAt: 'completedAt',
   expiresAt: 'expiresAt',
   version: 'version',
   createdAt: 'createdAt',
@@ -366,6 +371,160 @@ exports.Prisma.PayNotificationScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.PayAgreementScalarFieldEnum = {
+  id: 'id',
+  agreementId: 'agreementId',
+  bookingId: 'bookingId',
+  bookingVersion: 'bookingVersion',
+  version: 'version',
+  isActive: 'isActive',
+  idempotencyKey: 'idempotencyKey',
+  templateVersion: 'templateVersion',
+  status: 'status',
+  termsSnapshotJson: 'termsSnapshotJson',
+  pdfBucket: 'pdfBucket',
+  pdfObjectKey: 'pdfObjectKey',
+  pdfSha256: 'pdfSha256',
+  pdfSizeBytes: 'pdfSizeBytes',
+  signedPdfBucket: 'signedPdfBucket',
+  signedPdfObjectKey: 'signedPdfObjectKey',
+  signedPdfSha256: 'signedPdfSha256',
+  provider: 'provider',
+  providerEnvelopeId: 'providerEnvelopeId',
+  brandSignedAt: 'brandSignedAt',
+  brandSignerId: 'brandSignerId',
+  brandSignatureEvidenceJson: 'brandSignatureEvidenceJson',
+  creatorSignedAt: 'creatorSignedAt',
+  creatorSignerId: 'creatorSignerId',
+  creatorSignatureEvidenceJson: 'creatorSignatureEvidenceJson',
+  expiresAt: 'expiresAt',
+  signedAt: 'signedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PayAgreementCallbackScalarFieldEnum = {
+  id: 'id',
+  callbackId: 'callbackId',
+  agreementId: 'agreementId',
+  provider: 'provider',
+  signerRole: 'signerRole',
+  payloadHash: 'payloadHash',
+  processedAt: 'processedAt'
+};
+
+exports.Prisma.PayPaymentAttemptScalarFieldEnum = {
+  id: 'id',
+  attemptId: 'attemptId',
+  bookingId: 'bookingId',
+  agreementId: 'agreementId',
+  agreementVersion: 'agreementVersion',
+  brandId: 'brandId',
+  creatorId: 'creatorId',
+  idempotencyKey: 'idempotencyKey',
+  provider: 'provider',
+  providerOrderId: 'providerOrderId',
+  providerPaymentId: 'providerPaymentId',
+  amountPaise: 'amountPaise',
+  currency: 'currency',
+  status: 'status',
+  isActive: 'isActive',
+  holdOrSettlementStatus: 'holdOrSettlementStatus',
+  receiptNumber: 'receiptNumber',
+  lastError: 'lastError',
+  capturedAt: 'capturedAt',
+  expiresAt: 'expiresAt',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PayWebhookEventScalarFieldEnum = {
+  id: 'id',
+  eventId: 'eventId',
+  provider: 'provider',
+  eventType: 'eventType',
+  orderId: 'orderId',
+  paymentId: 'paymentId',
+  amountPaise: 'amountPaise',
+  currency: 'currency',
+  payloadHash: 'payloadHash',
+  status: 'status',
+  businessOpId: 'businessOpId',
+  errorDetail: 'errorDetail',
+  processedAt: 'processedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PayReconciliationItemScalarFieldEnum = {
+  id: 'id',
+  reconId: 'reconId',
+  bookingId: 'bookingId',
+  attemptId: 'attemptId',
+  orderId: 'orderId',
+  paymentId: 'paymentId',
+  kind: 'kind',
+  severity: 'severity',
+  status: 'status',
+  expectedAmountPaise: 'expectedAmountPaise',
+  actualAmountPaise: 'actualAmountPaise',
+  detail: 'detail',
+  createdAt: 'createdAt',
+  resolvedAt: 'resolvedAt'
+};
+
+exports.Prisma.PayDeliverableSubmissionScalarFieldEnum = {
+  id: 'id',
+  submissionId: 'submissionId',
+  bookingId: 'bookingId',
+  kind: 'kind',
+  version: 'version',
+  status: 'status',
+  submittedBy: 'submittedBy',
+  assetId: 'assetId',
+  assetVersion: 'assetVersion',
+  fileName: 'fileName',
+  contentType: 'contentType',
+  sizeBytes: 'sizeBytes',
+  scriptText: 'scriptText',
+  notes: 'notes',
+  reviewDecision: 'reviewDecision',
+  reviewReason: 'reviewReason',
+  reviewedBy: 'reviewedBy',
+  reviewedAt: 'reviewedAt',
+  reviewDeadlineAt: 'reviewDeadlineAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PayDeliverableCommentScalarFieldEnum = {
+  id: 'id',
+  commentId: 'commentId',
+  bookingId: 'bookingId',
+  submissionId: 'submissionId',
+  submissionVersion: 'submissionVersion',
+  authorId: 'authorId',
+  authorRole: 'authorRole',
+  body: 'body',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PayLiveLinkVerificationScalarFieldEnum = {
+  id: 'id',
+  verificationId: 'verificationId',
+  bookingId: 'bookingId',
+  creatorId: 'creatorId',
+  platform: 'platform',
+  submittedUrl: 'submittedUrl',
+  extractedMediaId: 'extractedMediaId',
+  status: 'status',
+  verificationSource: 'verificationSource',
+  evidenceJson: 'evidenceJson',
+  verifiedAt: 'verifiedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -395,7 +554,15 @@ exports.Prisma.ModelName = {
   PayLedgerLine: 'PayLedgerLine',
   PayBooking: 'PayBooking',
   PayBookingEvent: 'PayBookingEvent',
-  PayNotification: 'PayNotification'
+  PayNotification: 'PayNotification',
+  PayAgreement: 'PayAgreement',
+  PayAgreementCallback: 'PayAgreementCallback',
+  PayPaymentAttempt: 'PayPaymentAttempt',
+  PayWebhookEvent: 'PayWebhookEvent',
+  PayReconciliationItem: 'PayReconciliationItem',
+  PayDeliverableSubmission: 'PayDeliverableSubmission',
+  PayDeliverableComment: 'PayDeliverableComment',
+  PayLiveLinkVerification: 'PayLiveLinkVerification'
 };
 
 /**

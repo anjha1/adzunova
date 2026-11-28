@@ -214,6 +214,34 @@ exports.Prisma.UploadSessionScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.StorageScanJobScalarFieldEnum = {
+  id: 'id',
+  jobId: 'jobId',
+  dedupKey: 'dedupKey',
+  assetId: 'assetId',
+  versionId: 'versionId',
+  versionNumber: 'versionNumber',
+  tenantId: 'tenantId',
+  purpose: 'purpose',
+  quarantineBucket: 'quarantineBucket',
+  quarantineKey: 'quarantineKey',
+  sha256Hex: 'sha256Hex',
+  sizeBytes: 'sizeBytes',
+  contentType: 'contentType',
+  status: 'status',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  runAt: 'runAt',
+  lockedBy: 'lockedBy',
+  lockedUntil: 'lockedUntil',
+  lastError: 'lastError',
+  verdictSignature: 'verdictSignature',
+  scannerProvider: 'scannerProvider',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -231,7 +259,8 @@ exports.Prisma.ModelName = {
   AssetBlob: 'AssetBlob',
   AssetLink: 'AssetLink',
   AssetEvent: 'AssetEvent',
-  UploadSession: 'UploadSession'
+  UploadSession: 'UploadSession',
+  StorageScanJob: 'StorageScanJob'
 };
 
 /**

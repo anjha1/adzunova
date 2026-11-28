@@ -360,6 +360,18 @@ export default function BrandOnboardingPage() {
         setVerificationDetails(result.profile.verificationDetails);
       }
 
+      // Propagate any name/logo changes to the brand workspace switcher immediately
+      if (result.profile?.logoUrl !== undefined || result.profile?.companyName !== undefined) {
+        window.dispatchEvent(
+          new CustomEvent('adzunova:brand-workspace-updated', {
+            detail: {
+              companyName: result.profile?.companyName || formData.companyLegalName,
+              logoUrl: result.profile?.logoUrl ?? formData.logoUrl ?? null,
+            },
+          })
+        );
+      }
+
       if (isFinal) {
         setSuccessNotice('Onboarding successfully completed! Redirecting to dashboard...');
         setTimeout(() => {
@@ -615,7 +627,14 @@ export default function BrandOnboardingPage() {
                   currentUrl={formData.logoUrl}
                   onUploaded={(res) => {
                     if (res.publicUrl) {
-                      setFormData((prev) => ({ ...prev, logoUrl: res.publicUrl || '' }));
+                      const newLogoUrl = res.publicUrl || '';
+                      setFormData((prev) => ({ ...prev, logoUrl: newLogoUrl }));
+                      // Live-update the brand workspace switcher without requiring a reload
+                      window.dispatchEvent(
+                        new CustomEvent('adzunova:brand-workspace-updated', {
+                          detail: { companyName: formData.companyLegalName, logoUrl: newLogoUrl },
+                        })
+                      );
                     }
                   }}
                 />

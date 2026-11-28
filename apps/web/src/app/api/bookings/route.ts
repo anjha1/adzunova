@@ -1,16 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
-import type { BrandProfileData } from '@/lib/auth-types';
 import { AppProblemError, toProblemDetails } from '@adzunova/problem-details';
 import {
   createBookingRequest,
-  isBookingFeatureEnabled,
   listBookingsForUser,
 } from '@adzunova/payments-db';
 import { resolveServerBookingQuote } from '@/lib/bookings/quote-service';
 import { isCreatorDateBlackout } from '@/lib/creator/availability-repository';
 import { validateAndLinkBookingAttachments } from '@/lib/storage/upload-service';
-import { isSameCompanyDomain } from '../../../../../../services/identity-service/src/domain/services/company-email-domain';
+import { evaluateBrandBookingEligibility } from '@/lib/bookings/brand-eligibility';
 
 export async function GET(req: NextRequest) {
   const session = await getSession();
@@ -48,33 +46,19 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const enabled = await isBookingFeatureEnabled();
-    if (!enabled) {
+    const eligibility = await evaluateBrandBookingEligibility(session);
+    if (!eligibility.eligible) {
+      const status =
+        eligibility.code === 'FEATURE_BOOKINGS_DISABLED'
+          ? 503
+          : eligibility.code === 'BRAND_SIGN_IN_REQUIRED'
+            ? 401
+            : 403;
       throw new AppProblemError({
-        status: 503,
-        code: 'FEATURE_BOOKINGS_DISABLED',
-        title: 'Bookings Disabled',
-        detail: 'Collaboration booking requests are not enabled yet.',
-      });
-    }
-
-    const brandProfile = session.profile as BrandProfileData | undefined;
-    const isBlockedStatus =
-      brandProfile?.verificationStatus === 'SUSPENDED' ||
-      brandProfile?.verificationStatus === 'RESTRICTED';
-    const isLegacyOrKycVerified = brandProfile?.verificationStatus === 'VERIFIED';
-    const isCompanyEmailVerified =
-      Boolean(brandProfile?.companyEmailVerified) &&
-      Boolean(session.user.emailVerified) &&
-      isSameCompanyDomain(session.user.email, brandProfile?.website).matches;
-
-    if (isBlockedStatus || (!isLegacyOrKycVerified && !isCompanyEmailVerified)) {
-      throw new AppProblemError({
-        status: 403,
-        code: 'BRAND_NOT_VERIFIED',
-        title: 'Brand Verification Required',
-        detail:
-          'Verify your registered same-domain company email (or complete business verification) before sending collaboration requests.',
+        status,
+        code: eligibility.code === 'FEATURE_BOOKINGS_DISABLED' ? 'FEATURE_BOOKINGS_DISABLED' : 'BRAND_NOT_VERIFIED',
+        title: eligibility.title,
+        detail: eligibility.reason,
       });
     }
 
@@ -134,6 +118,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const brandProfile = session.profile as Record<string, string | undefined> | undefined;
     const brandName =
       brandProfile?.brandName ||
       brandProfile?.companyName ||

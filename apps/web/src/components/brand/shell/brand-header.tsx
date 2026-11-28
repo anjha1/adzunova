@@ -11,6 +11,7 @@ import { BrandUserRole } from './brand-nav-config';
 interface BrandHeaderProps {
   userEmail?: string;
   companyName?: string;
+  logoUrl?: string | null;
   contactName?: string;
   role?: BrandUserRole;
   verificationLabel?: string;
@@ -24,6 +25,7 @@ interface BrandHeaderProps {
 export function BrandHeader({
   userEmail,
   companyName,
+  logoUrl = null,
   contactName,
   role = 'OWNER',
   verificationLabel,
@@ -67,6 +69,7 @@ export function BrandHeader({
 
         <BrandWorkspaceSwitcher
           currentBrandName={companyName || userEmail?.split('@')[0] || 'Workspace'}
+          currentLogoUrl={logoUrl}
           entities={entities}
           isAgency={isAgency}
         />

@@ -247,15 +247,15 @@ model PayLedgerLine {
 }
 
 model PayBooking {
-  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
-  bookingId           String   @unique
+  id                  String    @id @default(auto()) @map("_id") @db.ObjectId
+  bookingId           String    @unique
   brandId             String
   brandName           String
   creatorId           String
   creatorName         String
   creatorSlug         String?
   status              String // REQUESTED | COUNTERED | ACCEPTED | REJECTED | EXPIRED | CANCELLED | AGREEMENT_PENDING
-  isOpen              Boolean  @default(true)
+  isOpen              Boolean   @default(true)
   itemKind            String // RATE_CARD_ITEM | PACKAGE
   itemKey             String // rateCardItemId or packageId
   rateCardItemId      String?
@@ -263,7 +263,7 @@ model PayBooking {
   itemTitle           String
   pricingType         String // FIXED | NEGOTIABLE
   selectedAddonsJson  String // JSON array of addon types
-  quantity            Int      @default(1)
+  quantity            Int       @default(1)
   deliveryDate        String
   brief               String
   referenceLinksJson  String // JSON array of URLs
@@ -271,14 +271,19 @@ model PayBooking {
   budgetNote          String?
   quoteSnapshotJson   String // SerializedBookingQuote + breakdown
   feeConfigVersion    String
-  rateCardItemVersion Int      @default(1)
-  counterRound        Int      @default(0)
-  contactMaskedCount  Int      @default(0)
+  rateCardItemVersion Int       @default(1)
+  counterRound        Int       @default(0)
+  contactMaskedCount  Int       @default(0)
   rejectionReason     String?
+  revisionsUsed       Int       @default(0)
+  isFrozen            Boolean   @default(false)
+  freezeReason        String?
+  workStartedAt       DateTime?
+  completedAt         DateTime?
   expiresAt           DateTime
-  version             Int      @default(1)
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  version             Int       @default(1)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
   @@index([brandId, createdAt(sort: Desc)])
   @@index([creatorId, createdAt(sort: Desc)])
@@ -317,4 +322,185 @@ model PayNotification {
 
   @@index([userId, readAt, createdAt(sort: Desc)])
   @@map("pay_notifications")
+}
+
+model PayAgreement {
+  id                           String    @id @default(auto()) @map("_id") @db.ObjectId
+  agreementId                  String    @unique
+  bookingId                    String
+  bookingVersion               Int
+  version                      Int       @default(1)
+  isActive                     Boolean   @default(true)
+  idempotencyKey               String    @unique
+  templateVersion              String
+  status                       String // GENERATING | PENDING_SIGNATURES | SIGNED | EXPIRED | SUPERSEDED
+  termsSnapshotJson            String
+  pdfBucket                    String?
+  pdfObjectKey                 String?
+  pdfSha256                    String?
+  pdfSizeBytes                 Int?
+  signedPdfBucket              String?
+  signedPdfObjectKey           String?
+  signedPdfSha256              String?
+  provider                     String    @default("UNCONFIGURED")
+  providerEnvelopeId           String?
+  brandSignedAt                DateTime?
+  brandSignerId                String?
+  brandSignatureEvidenceJson   String?
+  creatorSignedAt              DateTime?
+  creatorSignerId              String?
+  creatorSignatureEvidenceJson String?
+  expiresAt                    DateTime
+  signedAt                     DateTime?
+  createdAt                    DateTime  @default(now())
+  updatedAt                    DateTime  @updatedAt
+
+  @@index([bookingId, version(sort: Desc)])
+  @@index([status, expiresAt])
+  @@map("pay_agreements")
+}
+
+model PayAgreementCallback {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  callbackId  String   @unique
+  agreementId String
+  provider    String
+  signerRole  String
+  payloadHash String
+  processedAt DateTime @default(now())
+
+  @@index([agreementId, processedAt(sort: Desc)])
+  @@map("pay_agreement_callbacks")
+}
+
+model PayPaymentAttempt {
+  id                     String    @id @default(auto()) @map("_id") @db.ObjectId
+  attemptId              String    @unique
+  bookingId              String
+  agreementId            String
+  agreementVersion       Int
+  brandId                String
+  creatorId              String
+  idempotencyKey         String    @unique
+  provider               String    @default("RAZORPAY")
+  providerOrderId        String?
+  providerPaymentId      String?
+  amountPaise            BigInt
+  currency               String    @default("INR")
+  status                 String // CREATING_ORDER | ORDER_CREATED | VERIFICATION_PENDING | CAPTURED | FAILED | CANCELLED | EXPIRED | RECONCILE_REQUIRED
+  isActive               Boolean   @default(true)
+  holdOrSettlementStatus String    @default("NONE") // NONE | CAPTURED_NO_ROUTE | ROUTE_HELD | SETTLED
+  receiptNumber          String?
+  lastError              String?
+  capturedAt             DateTime?
+  expiresAt              DateTime
+  version                Int       @default(1)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  @@index([bookingId, createdAt(sort: Desc)])
+  @@index([providerOrderId])
+  @@map("pay_payment_attempts")
+}
+
+model PayWebhookEvent {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  eventId      String    @unique
+  provider     String    @default("RAZORPAY")
+  eventType    String
+  orderId      String?
+  paymentId    String?
+  amountPaise  BigInt?
+  currency     String?
+  payloadHash  String
+  status       String // RECEIVED | PROCESSED | RECONCILIATION_REQUIRED | IGNORED
+  businessOpId String?
+  errorDetail  String?
+  processedAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([orderId, paymentId])
+  @@map("pay_webhook_events")
+}
+
+model PayReconciliationItem {
+  id                  String    @id @default(auto()) @map("_id") @db.ObjectId
+  reconId             String    @unique
+  bookingId           String?
+  attemptId           String?
+  orderId             String?
+  paymentId           String?
+  kind                String // MISSING_LEDGER | AMOUNT_MISMATCH | CURRENCY_MISMATCH | LATE_PAYMENT | STALE_ATTEMPT | ROUTE_HOLD_UNAVAILABLE
+  severity            String    @default("WARN") // WARN | CRITICAL
+  status              String    @default("OPEN") // OPEN | RESOLVED
+  expectedAmountPaise BigInt?
+  actualAmountPaise   BigInt?
+  detail              String
+  createdAt           DateTime  @default(now())
+  resolvedAt          DateTime?
+
+  @@index([status, createdAt(sort: Desc)])
+  @@map("pay_reconciliation_items")
+}
+
+model PayDeliverableSubmission {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  submissionId     String    @unique
+  bookingId        String
+  kind             String // SCRIPT | DRAFT
+  version          Int
+  status           String // SUBMITTED | APPROVED | REVISION_REQUESTED | SUPERSEDED
+  submittedBy      String
+  assetId          String?
+  assetVersion     Int?
+  fileName         String?
+  contentType      String?
+  sizeBytes        Int?
+  scriptText       String?
+  notes            String?
+  reviewDecision   String? // APPROVED | REVISION_REQUESTED
+  reviewReason     String?
+  reviewedBy       String?
+  reviewedAt       DateTime?
+  reviewDeadlineAt DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([bookingId, kind, version])
+  @@index([bookingId, kind, createdAt(sort: Desc)])
+  @@map("pay_deliverable_submissions")
+}
+
+model PayDeliverableComment {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  commentId         String   @unique
+  bookingId         String
+  submissionId      String
+  submissionVersion Int
+  authorId          String
+  authorRole        String // BRAND | CREATOR | SYSTEM
+  body              String
+  createdAt         DateTime @default(now())
+
+  @@index([bookingId, submissionId, createdAt(sort: Asc)])
+  @@map("pay_deliverable_comments")
+}
+
+model PayLiveLinkVerification {
+  id                 String    @id @default(auto()) @map("_id") @db.ObjectId
+  verificationId     String    @unique
+  bookingId          String
+  creatorId          String
+  platform           String // YOUTUBE | INSTAGRAM | OTHER
+  submittedUrl       String
+  extractedMediaId   String?
+  status             String // VERIFIED | MANUAL_REVIEW_REQUIRED | REJECTED
+  verificationSource String // YOUTUBE_DATA_API | INSTAGRAM_GRAPH_API | UNAVAILABLE
+  evidenceJson       String
+  verifiedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([bookingId, createdAt(sort: Desc)])
+  @@map("pay_live_link_verifications")
 }

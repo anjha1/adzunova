@@ -63,8 +63,15 @@ export function RequestCollaborationModal({
 }: RequestCollaborationModalProps) {
   const router = useRouter();
   const [authLoading, setAuthLoading] = useState(true);
-  const [isBrand, setIsBrand] = useState(false);
-  const [isVerifiedBrand, setIsVerifiedBrand] = useState(false);
+  const [eligibilityError, setEligibilityError] = useState<string | null>(null);
+  const [eligibility, setEligibility] = useState<{
+    eligible: boolean;
+    code: string;
+    title: string;
+    reason: string;
+    nextActionHref?: string;
+    nextActionLabel?: string;
+  } | null>(null);
 
   const [itemKind, setItemKind] = useState<'RATE_CARD_ITEM' | 'PACKAGE'>(
     initialPackageId ? 'PACKAGE' : 'RATE_CARD_ITEM'
@@ -103,25 +110,32 @@ export function RequestCollaborationModal({
     }
   }, [isOpen, initialItemId, initialPackageId]);
 
+  const checkEligibility = React.useCallback(async () => {
+    setAuthLoading(true);
+    setEligibilityError(null);
+    try {
+      const res = await fetch('/api/bookings/eligibility', { cache: 'no-store' });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data) {
+        setEligibility(null);
+        setEligibilityError(
+          data?.error || 'Unable to verify brand eligibility right now. Please try again.'
+        );
+        return;
+      }
+      setEligibility(data);
+    } catch {
+      setEligibility(null);
+      setEligibilityError('Network error while checking brand eligibility. Please try again.');
+    } finally {
+      setAuthLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (!isOpen) return;
-    setAuthLoading(true);
-    fetch('/api/auth/me', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.authenticated && data?.user?.role === 'BRAND') {
-          setIsBrand(true);
-          setIsVerifiedBrand(data?.profile?.verificationStatus === 'VERIFIED');
-        } else {
-          setIsBrand(false);
-          setIsVerifiedBrand(false);
-        }
-      })
-      .catch(() => {
-        setIsBrand(false);
-      })
-      .finally(() => setAuthLoading(false));
-  }, [isOpen]);
+    void checkEligibility();
+  }, [isOpen, checkEligibility]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -230,8 +244,20 @@ export function RequestCollaborationModal({
         </div>
 
         {authLoading ? (
-          <div className="py-8 text-center text-xs text-muted-foreground">Checking brand session...</div>
-        ) : !isBrand ? (
+          <div className="py-8 text-center text-xs text-muted-foreground">Checking brand eligibility...</div>
+        ) : eligibilityError ? (
+          <div className="p-5 rounded-xl border border-rose-500/30 bg-rose-500/10 space-y-3">
+            <p className="text-sm font-semibold text-foreground">Eligibility Check Unavailable</p>
+            <p className="text-xs text-muted-foreground">{eligibilityError}</p>
+            <button
+              type="button"
+              onClick={() => void checkEligibility()}
+              className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold"
+            >
+              Retry
+            </button>
+          </div>
+        ) : !eligibility || eligibility.code === 'BRAND_SIGN_IN_REQUIRED' ? (
           <div className="p-5 rounded-xl border border-border bg-muted/40 space-y-3 text-center">
             <p className="text-sm font-semibold text-foreground">Sign in as a Brand to request collaboration</p>
             <p className="text-xs text-muted-foreground">
@@ -247,18 +273,18 @@ export function RequestCollaborationModal({
               Brand Sign In
             </button>
           </div>
-        ) : !isVerifiedBrand ? (
+        ) : !eligibility.eligible ? (
           <div className="p-5 rounded-xl border border-amber-500/30 bg-amber-500/10 space-y-3">
-            <p className="text-sm font-semibold text-foreground">Business Verification Required</p>
-            <p className="text-xs text-muted-foreground">
-              Only verified brand accounts can send booking requests. Complete business verification in onboarding first.
-            </p>
-            <Link
-              href="/brand/onboarding"
-              className="inline-block px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
-            >
-              Complete Verification
-            </Link>
+            <p className="text-sm font-semibold text-foreground">{eligibility.title}</p>
+            <p className="text-xs text-muted-foreground">{eligibility.reason}</p>
+            {eligibility.nextActionHref && eligibility.nextActionLabel && (
+              <Link
+                href={eligibility.nextActionHref}
+                className="inline-block px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
+              >
+                {eligibility.nextActionLabel}
+              </Link>
+            )}
           </div>
         ) : createdBookingId ? (
           <div className="p-5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 space-y-3">

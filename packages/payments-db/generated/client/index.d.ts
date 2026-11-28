@@ -103,6 +103,46 @@ export type PayBookingEvent = $Result.DefaultSelection<Prisma.$PayBookingEventPa
  * 
  */
 export type PayNotification = $Result.DefaultSelection<Prisma.$PayNotificationPayload>
+/**
+ * Model PayAgreement
+ * 
+ */
+export type PayAgreement = $Result.DefaultSelection<Prisma.$PayAgreementPayload>
+/**
+ * Model PayAgreementCallback
+ * 
+ */
+export type PayAgreementCallback = $Result.DefaultSelection<Prisma.$PayAgreementCallbackPayload>
+/**
+ * Model PayPaymentAttempt
+ * 
+ */
+export type PayPaymentAttempt = $Result.DefaultSelection<Prisma.$PayPaymentAttemptPayload>
+/**
+ * Model PayWebhookEvent
+ * 
+ */
+export type PayWebhookEvent = $Result.DefaultSelection<Prisma.$PayWebhookEventPayload>
+/**
+ * Model PayReconciliationItem
+ * 
+ */
+export type PayReconciliationItem = $Result.DefaultSelection<Prisma.$PayReconciliationItemPayload>
+/**
+ * Model PayDeliverableSubmission
+ * 
+ */
+export type PayDeliverableSubmission = $Result.DefaultSelection<Prisma.$PayDeliverableSubmissionPayload>
+/**
+ * Model PayDeliverableComment
+ * 
+ */
+export type PayDeliverableComment = $Result.DefaultSelection<Prisma.$PayDeliverableCommentPayload>
+/**
+ * Model PayLiveLinkVerification
+ * 
+ */
+export type PayLiveLinkVerification = $Result.DefaultSelection<Prisma.$PayLiveLinkVerificationPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -368,6 +408,86 @@ export class PrismaClient<
     * ```
     */
   get payNotification(): Prisma.PayNotificationDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.payAgreement`: Exposes CRUD operations for the **PayAgreement** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PayAgreements
+    * const payAgreements = await prisma.payAgreement.findMany()
+    * ```
+    */
+  get payAgreement(): Prisma.PayAgreementDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.payAgreementCallback`: Exposes CRUD operations for the **PayAgreementCallback** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PayAgreementCallbacks
+    * const payAgreementCallbacks = await prisma.payAgreementCallback.findMany()
+    * ```
+    */
+  get payAgreementCallback(): Prisma.PayAgreementCallbackDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.payPaymentAttempt`: Exposes CRUD operations for the **PayPaymentAttempt** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PayPaymentAttempts
+    * const payPaymentAttempts = await prisma.payPaymentAttempt.findMany()
+    * ```
+    */
+  get payPaymentAttempt(): Prisma.PayPaymentAttemptDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.payWebhookEvent`: Exposes CRUD operations for the **PayWebhookEvent** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PayWebhookEvents
+    * const payWebhookEvents = await prisma.payWebhookEvent.findMany()
+    * ```
+    */
+  get payWebhookEvent(): Prisma.PayWebhookEventDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.payReconciliationItem`: Exposes CRUD operations for the **PayReconciliationItem** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PayReconciliationItems
+    * const payReconciliationItems = await prisma.payReconciliationItem.findMany()
+    * ```
+    */
+  get payReconciliationItem(): Prisma.PayReconciliationItemDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.payDeliverableSubmission`: Exposes CRUD operations for the **PayDeliverableSubmission** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PayDeliverableSubmissions
+    * const payDeliverableSubmissions = await prisma.payDeliverableSubmission.findMany()
+    * ```
+    */
+  get payDeliverableSubmission(): Prisma.PayDeliverableSubmissionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.payDeliverableComment`: Exposes CRUD operations for the **PayDeliverableComment** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PayDeliverableComments
+    * const payDeliverableComments = await prisma.payDeliverableComment.findMany()
+    * ```
+    */
+  get payDeliverableComment(): Prisma.PayDeliverableCommentDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.payLiveLinkVerification`: Exposes CRUD operations for the **PayLiveLinkVerification** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PayLiveLinkVerifications
+    * const payLiveLinkVerifications = await prisma.payLiveLinkVerification.findMany()
+    * ```
+    */
+  get payLiveLinkVerification(): Prisma.PayLiveLinkVerificationDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -826,7 +946,15 @@ export namespace Prisma {
     PayLedgerLine: 'PayLedgerLine',
     PayBooking: 'PayBooking',
     PayBookingEvent: 'PayBookingEvent',
-    PayNotification: 'PayNotification'
+    PayNotification: 'PayNotification',
+    PayAgreement: 'PayAgreement',
+    PayAgreementCallback: 'PayAgreementCallback',
+    PayPaymentAttempt: 'PayPaymentAttempt',
+    PayWebhookEvent: 'PayWebhookEvent',
+    PayReconciliationItem: 'PayReconciliationItem',
+    PayDeliverableSubmission: 'PayDeliverableSubmission',
+    PayDeliverableComment: 'PayDeliverableComment',
+    PayLiveLinkVerification: 'PayLiveLinkVerification'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -845,7 +973,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "payConfigVersion" | "payFeatureFlag" | "payConfigApproval" | "payIdempotencyRecord" | "payOutboxEvent" | "payConsumedEvent" | "payDlqEvent" | "payAuditEvent" | "payQueueJob" | "payRateLimitBucket" | "payDailyProbeCounter" | "payMigration" | "payLedgerAccount" | "payLedgerEntry" | "payLedgerLine" | "payBooking" | "payBookingEvent" | "payNotification"
+      modelProps: "payConfigVersion" | "payFeatureFlag" | "payConfigApproval" | "payIdempotencyRecord" | "payOutboxEvent" | "payConsumedEvent" | "payDlqEvent" | "payAuditEvent" | "payQueueJob" | "payRateLimitBucket" | "payDailyProbeCounter" | "payMigration" | "payLedgerAccount" | "payLedgerEntry" | "payLedgerLine" | "payBooking" | "payBookingEvent" | "payNotification" | "payAgreement" | "payAgreementCallback" | "payPaymentAttempt" | "payWebhookEvent" | "payReconciliationItem" | "payDeliverableSubmission" | "payDeliverableComment" | "payLiveLinkVerification"
       txIsolationLevel: never
     }
     model: {
@@ -2181,6 +2309,598 @@ export namespace Prisma {
           }
         }
       }
+      PayAgreement: {
+        payload: Prisma.$PayAgreementPayload<ExtArgs>
+        fields: Prisma.PayAgreementFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PayAgreementFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PayAgreementFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementPayload>
+          }
+          findFirst: {
+            args: Prisma.PayAgreementFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PayAgreementFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementPayload>
+          }
+          findMany: {
+            args: Prisma.PayAgreementFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementPayload>[]
+          }
+          create: {
+            args: Prisma.PayAgreementCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementPayload>
+          }
+          createMany: {
+            args: Prisma.PayAgreementCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.PayAgreementDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementPayload>
+          }
+          update: {
+            args: Prisma.PayAgreementUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementPayload>
+          }
+          deleteMany: {
+            args: Prisma.PayAgreementDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PayAgreementUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PayAgreementUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementPayload>
+          }
+          aggregate: {
+            args: Prisma.PayAgreementAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePayAgreement>
+          }
+          groupBy: {
+            args: Prisma.PayAgreementGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PayAgreementGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.PayAgreementFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.PayAgreementAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.PayAgreementCountArgs<ExtArgs>
+            result: $Utils.Optional<PayAgreementCountAggregateOutputType> | number
+          }
+        }
+      }
+      PayAgreementCallback: {
+        payload: Prisma.$PayAgreementCallbackPayload<ExtArgs>
+        fields: Prisma.PayAgreementCallbackFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PayAgreementCallbackFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementCallbackPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PayAgreementCallbackFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementCallbackPayload>
+          }
+          findFirst: {
+            args: Prisma.PayAgreementCallbackFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementCallbackPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PayAgreementCallbackFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementCallbackPayload>
+          }
+          findMany: {
+            args: Prisma.PayAgreementCallbackFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementCallbackPayload>[]
+          }
+          create: {
+            args: Prisma.PayAgreementCallbackCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementCallbackPayload>
+          }
+          createMany: {
+            args: Prisma.PayAgreementCallbackCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.PayAgreementCallbackDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementCallbackPayload>
+          }
+          update: {
+            args: Prisma.PayAgreementCallbackUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementCallbackPayload>
+          }
+          deleteMany: {
+            args: Prisma.PayAgreementCallbackDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PayAgreementCallbackUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PayAgreementCallbackUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayAgreementCallbackPayload>
+          }
+          aggregate: {
+            args: Prisma.PayAgreementCallbackAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePayAgreementCallback>
+          }
+          groupBy: {
+            args: Prisma.PayAgreementCallbackGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PayAgreementCallbackGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.PayAgreementCallbackFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.PayAgreementCallbackAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.PayAgreementCallbackCountArgs<ExtArgs>
+            result: $Utils.Optional<PayAgreementCallbackCountAggregateOutputType> | number
+          }
+        }
+      }
+      PayPaymentAttempt: {
+        payload: Prisma.$PayPaymentAttemptPayload<ExtArgs>
+        fields: Prisma.PayPaymentAttemptFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PayPaymentAttemptFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayPaymentAttemptPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PayPaymentAttemptFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayPaymentAttemptPayload>
+          }
+          findFirst: {
+            args: Prisma.PayPaymentAttemptFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayPaymentAttemptPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PayPaymentAttemptFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayPaymentAttemptPayload>
+          }
+          findMany: {
+            args: Prisma.PayPaymentAttemptFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayPaymentAttemptPayload>[]
+          }
+          create: {
+            args: Prisma.PayPaymentAttemptCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayPaymentAttemptPayload>
+          }
+          createMany: {
+            args: Prisma.PayPaymentAttemptCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.PayPaymentAttemptDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayPaymentAttemptPayload>
+          }
+          update: {
+            args: Prisma.PayPaymentAttemptUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayPaymentAttemptPayload>
+          }
+          deleteMany: {
+            args: Prisma.PayPaymentAttemptDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PayPaymentAttemptUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PayPaymentAttemptUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayPaymentAttemptPayload>
+          }
+          aggregate: {
+            args: Prisma.PayPaymentAttemptAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePayPaymentAttempt>
+          }
+          groupBy: {
+            args: Prisma.PayPaymentAttemptGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PayPaymentAttemptGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.PayPaymentAttemptFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.PayPaymentAttemptAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.PayPaymentAttemptCountArgs<ExtArgs>
+            result: $Utils.Optional<PayPaymentAttemptCountAggregateOutputType> | number
+          }
+        }
+      }
+      PayWebhookEvent: {
+        payload: Prisma.$PayWebhookEventPayload<ExtArgs>
+        fields: Prisma.PayWebhookEventFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PayWebhookEventFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayWebhookEventPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PayWebhookEventFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayWebhookEventPayload>
+          }
+          findFirst: {
+            args: Prisma.PayWebhookEventFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayWebhookEventPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PayWebhookEventFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayWebhookEventPayload>
+          }
+          findMany: {
+            args: Prisma.PayWebhookEventFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayWebhookEventPayload>[]
+          }
+          create: {
+            args: Prisma.PayWebhookEventCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayWebhookEventPayload>
+          }
+          createMany: {
+            args: Prisma.PayWebhookEventCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.PayWebhookEventDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayWebhookEventPayload>
+          }
+          update: {
+            args: Prisma.PayWebhookEventUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayWebhookEventPayload>
+          }
+          deleteMany: {
+            args: Prisma.PayWebhookEventDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PayWebhookEventUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PayWebhookEventUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayWebhookEventPayload>
+          }
+          aggregate: {
+            args: Prisma.PayWebhookEventAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePayWebhookEvent>
+          }
+          groupBy: {
+            args: Prisma.PayWebhookEventGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PayWebhookEventGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.PayWebhookEventFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.PayWebhookEventAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.PayWebhookEventCountArgs<ExtArgs>
+            result: $Utils.Optional<PayWebhookEventCountAggregateOutputType> | number
+          }
+        }
+      }
+      PayReconciliationItem: {
+        payload: Prisma.$PayReconciliationItemPayload<ExtArgs>
+        fields: Prisma.PayReconciliationItemFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PayReconciliationItemFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayReconciliationItemPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PayReconciliationItemFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayReconciliationItemPayload>
+          }
+          findFirst: {
+            args: Prisma.PayReconciliationItemFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayReconciliationItemPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PayReconciliationItemFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayReconciliationItemPayload>
+          }
+          findMany: {
+            args: Prisma.PayReconciliationItemFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayReconciliationItemPayload>[]
+          }
+          create: {
+            args: Prisma.PayReconciliationItemCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayReconciliationItemPayload>
+          }
+          createMany: {
+            args: Prisma.PayReconciliationItemCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.PayReconciliationItemDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayReconciliationItemPayload>
+          }
+          update: {
+            args: Prisma.PayReconciliationItemUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayReconciliationItemPayload>
+          }
+          deleteMany: {
+            args: Prisma.PayReconciliationItemDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PayReconciliationItemUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PayReconciliationItemUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayReconciliationItemPayload>
+          }
+          aggregate: {
+            args: Prisma.PayReconciliationItemAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePayReconciliationItem>
+          }
+          groupBy: {
+            args: Prisma.PayReconciliationItemGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PayReconciliationItemGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.PayReconciliationItemFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.PayReconciliationItemAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.PayReconciliationItemCountArgs<ExtArgs>
+            result: $Utils.Optional<PayReconciliationItemCountAggregateOutputType> | number
+          }
+        }
+      }
+      PayDeliverableSubmission: {
+        payload: Prisma.$PayDeliverableSubmissionPayload<ExtArgs>
+        fields: Prisma.PayDeliverableSubmissionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PayDeliverableSubmissionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableSubmissionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PayDeliverableSubmissionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableSubmissionPayload>
+          }
+          findFirst: {
+            args: Prisma.PayDeliverableSubmissionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableSubmissionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PayDeliverableSubmissionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableSubmissionPayload>
+          }
+          findMany: {
+            args: Prisma.PayDeliverableSubmissionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableSubmissionPayload>[]
+          }
+          create: {
+            args: Prisma.PayDeliverableSubmissionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableSubmissionPayload>
+          }
+          createMany: {
+            args: Prisma.PayDeliverableSubmissionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.PayDeliverableSubmissionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableSubmissionPayload>
+          }
+          update: {
+            args: Prisma.PayDeliverableSubmissionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableSubmissionPayload>
+          }
+          deleteMany: {
+            args: Prisma.PayDeliverableSubmissionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PayDeliverableSubmissionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PayDeliverableSubmissionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableSubmissionPayload>
+          }
+          aggregate: {
+            args: Prisma.PayDeliverableSubmissionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePayDeliverableSubmission>
+          }
+          groupBy: {
+            args: Prisma.PayDeliverableSubmissionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PayDeliverableSubmissionGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.PayDeliverableSubmissionFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.PayDeliverableSubmissionAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.PayDeliverableSubmissionCountArgs<ExtArgs>
+            result: $Utils.Optional<PayDeliverableSubmissionCountAggregateOutputType> | number
+          }
+        }
+      }
+      PayDeliverableComment: {
+        payload: Prisma.$PayDeliverableCommentPayload<ExtArgs>
+        fields: Prisma.PayDeliverableCommentFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PayDeliverableCommentFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableCommentPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PayDeliverableCommentFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableCommentPayload>
+          }
+          findFirst: {
+            args: Prisma.PayDeliverableCommentFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableCommentPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PayDeliverableCommentFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableCommentPayload>
+          }
+          findMany: {
+            args: Prisma.PayDeliverableCommentFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableCommentPayload>[]
+          }
+          create: {
+            args: Prisma.PayDeliverableCommentCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableCommentPayload>
+          }
+          createMany: {
+            args: Prisma.PayDeliverableCommentCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.PayDeliverableCommentDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableCommentPayload>
+          }
+          update: {
+            args: Prisma.PayDeliverableCommentUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableCommentPayload>
+          }
+          deleteMany: {
+            args: Prisma.PayDeliverableCommentDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PayDeliverableCommentUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PayDeliverableCommentUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayDeliverableCommentPayload>
+          }
+          aggregate: {
+            args: Prisma.PayDeliverableCommentAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePayDeliverableComment>
+          }
+          groupBy: {
+            args: Prisma.PayDeliverableCommentGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PayDeliverableCommentGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.PayDeliverableCommentFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.PayDeliverableCommentAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.PayDeliverableCommentCountArgs<ExtArgs>
+            result: $Utils.Optional<PayDeliverableCommentCountAggregateOutputType> | number
+          }
+        }
+      }
+      PayLiveLinkVerification: {
+        payload: Prisma.$PayLiveLinkVerificationPayload<ExtArgs>
+        fields: Prisma.PayLiveLinkVerificationFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PayLiveLinkVerificationFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayLiveLinkVerificationPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PayLiveLinkVerificationFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayLiveLinkVerificationPayload>
+          }
+          findFirst: {
+            args: Prisma.PayLiveLinkVerificationFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayLiveLinkVerificationPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PayLiveLinkVerificationFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayLiveLinkVerificationPayload>
+          }
+          findMany: {
+            args: Prisma.PayLiveLinkVerificationFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayLiveLinkVerificationPayload>[]
+          }
+          create: {
+            args: Prisma.PayLiveLinkVerificationCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayLiveLinkVerificationPayload>
+          }
+          createMany: {
+            args: Prisma.PayLiveLinkVerificationCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.PayLiveLinkVerificationDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayLiveLinkVerificationPayload>
+          }
+          update: {
+            args: Prisma.PayLiveLinkVerificationUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayLiveLinkVerificationPayload>
+          }
+          deleteMany: {
+            args: Prisma.PayLiveLinkVerificationDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PayLiveLinkVerificationUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PayLiveLinkVerificationUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayLiveLinkVerificationPayload>
+          }
+          aggregate: {
+            args: Prisma.PayLiveLinkVerificationAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePayLiveLinkVerification>
+          }
+          groupBy: {
+            args: Prisma.PayLiveLinkVerificationGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PayLiveLinkVerificationGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.PayLiveLinkVerificationFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.PayLiveLinkVerificationAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.PayLiveLinkVerificationCountArgs<ExtArgs>
+            result: $Utils.Optional<PayLiveLinkVerificationCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -2278,6 +2998,14 @@ export namespace Prisma {
     payBooking?: PayBookingOmit
     payBookingEvent?: PayBookingEventOmit
     payNotification?: PayNotificationOmit
+    payAgreement?: PayAgreementOmit
+    payAgreementCallback?: PayAgreementCallbackOmit
+    payPaymentAttempt?: PayPaymentAttemptOmit
+    payWebhookEvent?: PayWebhookEventOmit
+    payReconciliationItem?: PayReconciliationItemOmit
+    payDeliverableSubmission?: PayDeliverableSubmissionOmit
+    payDeliverableComment?: PayDeliverableCommentOmit
+    payLiveLinkVerification?: PayLiveLinkVerificationOmit
   }
 
   /* Types for Logging */
@@ -17563,6 +18291,7 @@ export namespace Prisma {
     rateCardItemVersion: number | null
     counterRound: number | null
     contactMaskedCount: number | null
+    revisionsUsed: number | null
     version: number | null
   }
 
@@ -17571,6 +18300,7 @@ export namespace Prisma {
     rateCardItemVersion: number | null
     counterRound: number | null
     contactMaskedCount: number | null
+    revisionsUsed: number | null
     version: number | null
   }
 
@@ -17603,6 +18333,11 @@ export namespace Prisma {
     counterRound: number | null
     contactMaskedCount: number | null
     rejectionReason: string | null
+    revisionsUsed: number | null
+    isFrozen: boolean | null
+    freezeReason: string | null
+    workStartedAt: Date | null
+    completedAt: Date | null
     expiresAt: Date | null
     version: number | null
     createdAt: Date | null
@@ -17638,6 +18373,11 @@ export namespace Prisma {
     counterRound: number | null
     contactMaskedCount: number | null
     rejectionReason: string | null
+    revisionsUsed: number | null
+    isFrozen: boolean | null
+    freezeReason: string | null
+    workStartedAt: Date | null
+    completedAt: Date | null
     expiresAt: Date | null
     version: number | null
     createdAt: Date | null
@@ -17673,6 +18413,11 @@ export namespace Prisma {
     counterRound: number
     contactMaskedCount: number
     rejectionReason: number
+    revisionsUsed: number
+    isFrozen: number
+    freezeReason: number
+    workStartedAt: number
+    completedAt: number
     expiresAt: number
     version: number
     createdAt: number
@@ -17686,6 +18431,7 @@ export namespace Prisma {
     rateCardItemVersion?: true
     counterRound?: true
     contactMaskedCount?: true
+    revisionsUsed?: true
     version?: true
   }
 
@@ -17694,6 +18440,7 @@ export namespace Prisma {
     rateCardItemVersion?: true
     counterRound?: true
     contactMaskedCount?: true
+    revisionsUsed?: true
     version?: true
   }
 
@@ -17726,6 +18473,11 @@ export namespace Prisma {
     counterRound?: true
     contactMaskedCount?: true
     rejectionReason?: true
+    revisionsUsed?: true
+    isFrozen?: true
+    freezeReason?: true
+    workStartedAt?: true
+    completedAt?: true
     expiresAt?: true
     version?: true
     createdAt?: true
@@ -17761,6 +18513,11 @@ export namespace Prisma {
     counterRound?: true
     contactMaskedCount?: true
     rejectionReason?: true
+    revisionsUsed?: true
+    isFrozen?: true
+    freezeReason?: true
+    workStartedAt?: true
+    completedAt?: true
     expiresAt?: true
     version?: true
     createdAt?: true
@@ -17796,6 +18553,11 @@ export namespace Prisma {
     counterRound?: true
     contactMaskedCount?: true
     rejectionReason?: true
+    revisionsUsed?: true
+    isFrozen?: true
+    freezeReason?: true
+    workStartedAt?: true
+    completedAt?: true
     expiresAt?: true
     version?: true
     createdAt?: true
@@ -17918,6 +18680,11 @@ export namespace Prisma {
     counterRound: number
     contactMaskedCount: number
     rejectionReason: string | null
+    revisionsUsed: number
+    isFrozen: boolean
+    freezeReason: string | null
+    workStartedAt: Date | null
+    completedAt: Date | null
     expiresAt: Date
     version: number
     createdAt: Date
@@ -17972,6 +18739,11 @@ export namespace Prisma {
     counterRound?: boolean
     contactMaskedCount?: boolean
     rejectionReason?: boolean
+    revisionsUsed?: boolean
+    isFrozen?: boolean
+    freezeReason?: boolean
+    workStartedAt?: boolean
+    completedAt?: boolean
     expiresAt?: boolean
     version?: boolean
     createdAt?: boolean
@@ -18009,13 +18781,18 @@ export namespace Prisma {
     counterRound?: boolean
     contactMaskedCount?: boolean
     rejectionReason?: boolean
+    revisionsUsed?: boolean
+    isFrozen?: boolean
+    freezeReason?: boolean
+    workStartedAt?: boolean
+    completedAt?: boolean
     expiresAt?: boolean
     version?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type PayBookingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "bookingId" | "brandId" | "brandName" | "creatorId" | "creatorName" | "creatorSlug" | "status" | "isOpen" | "itemKind" | "itemKey" | "rateCardItemId" | "packageId" | "itemTitle" | "pricingType" | "selectedAddonsJson" | "quantity" | "deliveryDate" | "brief" | "referenceLinksJson" | "assetIdsJson" | "budgetNote" | "quoteSnapshotJson" | "feeConfigVersion" | "rateCardItemVersion" | "counterRound" | "contactMaskedCount" | "rejectionReason" | "expiresAt" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["payBooking"]>
+  export type PayBookingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "bookingId" | "brandId" | "brandName" | "creatorId" | "creatorName" | "creatorSlug" | "status" | "isOpen" | "itemKind" | "itemKey" | "rateCardItemId" | "packageId" | "itemTitle" | "pricingType" | "selectedAddonsJson" | "quantity" | "deliveryDate" | "brief" | "referenceLinksJson" | "assetIdsJson" | "budgetNote" | "quoteSnapshotJson" | "feeConfigVersion" | "rateCardItemVersion" | "counterRound" | "contactMaskedCount" | "rejectionReason" | "revisionsUsed" | "isFrozen" | "freezeReason" | "workStartedAt" | "completedAt" | "expiresAt" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["payBooking"]>
 
   export type $PayBookingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "PayBooking"
@@ -18049,6 +18826,11 @@ export namespace Prisma {
       counterRound: number
       contactMaskedCount: number
       rejectionReason: string | null
+      revisionsUsed: number
+      isFrozen: boolean
+      freezeReason: string | null
+      workStartedAt: Date | null
+      completedAt: Date | null
       expiresAt: Date
       version: number
       createdAt: Date
@@ -18473,6 +19255,11 @@ export namespace Prisma {
     readonly counterRound: FieldRef<"PayBooking", 'Int'>
     readonly contactMaskedCount: FieldRef<"PayBooking", 'Int'>
     readonly rejectionReason: FieldRef<"PayBooking", 'String'>
+    readonly revisionsUsed: FieldRef<"PayBooking", 'Int'>
+    readonly isFrozen: FieldRef<"PayBooking", 'Boolean'>
+    readonly freezeReason: FieldRef<"PayBooking", 'String'>
+    readonly workStartedAt: FieldRef<"PayBooking", 'DateTime'>
+    readonly completedAt: FieldRef<"PayBooking", 'DateTime'>
     readonly expiresAt: FieldRef<"PayBooking", 'DateTime'>
     readonly version: FieldRef<"PayBooking", 'Int'>
     readonly createdAt: FieldRef<"PayBooking", 'DateTime'>
@@ -20811,6 +21598,8684 @@ export namespace Prisma {
 
 
   /**
+   * Model PayAgreement
+   */
+
+  export type AggregatePayAgreement = {
+    _count: PayAgreementCountAggregateOutputType | null
+    _avg: PayAgreementAvgAggregateOutputType | null
+    _sum: PayAgreementSumAggregateOutputType | null
+    _min: PayAgreementMinAggregateOutputType | null
+    _max: PayAgreementMaxAggregateOutputType | null
+  }
+
+  export type PayAgreementAvgAggregateOutputType = {
+    bookingVersion: number | null
+    version: number | null
+    pdfSizeBytes: number | null
+  }
+
+  export type PayAgreementSumAggregateOutputType = {
+    bookingVersion: number | null
+    version: number | null
+    pdfSizeBytes: number | null
+  }
+
+  export type PayAgreementMinAggregateOutputType = {
+    id: string | null
+    agreementId: string | null
+    bookingId: string | null
+    bookingVersion: number | null
+    version: number | null
+    isActive: boolean | null
+    idempotencyKey: string | null
+    templateVersion: string | null
+    status: string | null
+    termsSnapshotJson: string | null
+    pdfBucket: string | null
+    pdfObjectKey: string | null
+    pdfSha256: string | null
+    pdfSizeBytes: number | null
+    signedPdfBucket: string | null
+    signedPdfObjectKey: string | null
+    signedPdfSha256: string | null
+    provider: string | null
+    providerEnvelopeId: string | null
+    brandSignedAt: Date | null
+    brandSignerId: string | null
+    brandSignatureEvidenceJson: string | null
+    creatorSignedAt: Date | null
+    creatorSignerId: string | null
+    creatorSignatureEvidenceJson: string | null
+    expiresAt: Date | null
+    signedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PayAgreementMaxAggregateOutputType = {
+    id: string | null
+    agreementId: string | null
+    bookingId: string | null
+    bookingVersion: number | null
+    version: number | null
+    isActive: boolean | null
+    idempotencyKey: string | null
+    templateVersion: string | null
+    status: string | null
+    termsSnapshotJson: string | null
+    pdfBucket: string | null
+    pdfObjectKey: string | null
+    pdfSha256: string | null
+    pdfSizeBytes: number | null
+    signedPdfBucket: string | null
+    signedPdfObjectKey: string | null
+    signedPdfSha256: string | null
+    provider: string | null
+    providerEnvelopeId: string | null
+    brandSignedAt: Date | null
+    brandSignerId: string | null
+    brandSignatureEvidenceJson: string | null
+    creatorSignedAt: Date | null
+    creatorSignerId: string | null
+    creatorSignatureEvidenceJson: string | null
+    expiresAt: Date | null
+    signedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PayAgreementCountAggregateOutputType = {
+    id: number
+    agreementId: number
+    bookingId: number
+    bookingVersion: number
+    version: number
+    isActive: number
+    idempotencyKey: number
+    templateVersion: number
+    status: number
+    termsSnapshotJson: number
+    pdfBucket: number
+    pdfObjectKey: number
+    pdfSha256: number
+    pdfSizeBytes: number
+    signedPdfBucket: number
+    signedPdfObjectKey: number
+    signedPdfSha256: number
+    provider: number
+    providerEnvelopeId: number
+    brandSignedAt: number
+    brandSignerId: number
+    brandSignatureEvidenceJson: number
+    creatorSignedAt: number
+    creatorSignerId: number
+    creatorSignatureEvidenceJson: number
+    expiresAt: number
+    signedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type PayAgreementAvgAggregateInputType = {
+    bookingVersion?: true
+    version?: true
+    pdfSizeBytes?: true
+  }
+
+  export type PayAgreementSumAggregateInputType = {
+    bookingVersion?: true
+    version?: true
+    pdfSizeBytes?: true
+  }
+
+  export type PayAgreementMinAggregateInputType = {
+    id?: true
+    agreementId?: true
+    bookingId?: true
+    bookingVersion?: true
+    version?: true
+    isActive?: true
+    idempotencyKey?: true
+    templateVersion?: true
+    status?: true
+    termsSnapshotJson?: true
+    pdfBucket?: true
+    pdfObjectKey?: true
+    pdfSha256?: true
+    pdfSizeBytes?: true
+    signedPdfBucket?: true
+    signedPdfObjectKey?: true
+    signedPdfSha256?: true
+    provider?: true
+    providerEnvelopeId?: true
+    brandSignedAt?: true
+    brandSignerId?: true
+    brandSignatureEvidenceJson?: true
+    creatorSignedAt?: true
+    creatorSignerId?: true
+    creatorSignatureEvidenceJson?: true
+    expiresAt?: true
+    signedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PayAgreementMaxAggregateInputType = {
+    id?: true
+    agreementId?: true
+    bookingId?: true
+    bookingVersion?: true
+    version?: true
+    isActive?: true
+    idempotencyKey?: true
+    templateVersion?: true
+    status?: true
+    termsSnapshotJson?: true
+    pdfBucket?: true
+    pdfObjectKey?: true
+    pdfSha256?: true
+    pdfSizeBytes?: true
+    signedPdfBucket?: true
+    signedPdfObjectKey?: true
+    signedPdfSha256?: true
+    provider?: true
+    providerEnvelopeId?: true
+    brandSignedAt?: true
+    brandSignerId?: true
+    brandSignatureEvidenceJson?: true
+    creatorSignedAt?: true
+    creatorSignerId?: true
+    creatorSignatureEvidenceJson?: true
+    expiresAt?: true
+    signedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PayAgreementCountAggregateInputType = {
+    id?: true
+    agreementId?: true
+    bookingId?: true
+    bookingVersion?: true
+    version?: true
+    isActive?: true
+    idempotencyKey?: true
+    templateVersion?: true
+    status?: true
+    termsSnapshotJson?: true
+    pdfBucket?: true
+    pdfObjectKey?: true
+    pdfSha256?: true
+    pdfSizeBytes?: true
+    signedPdfBucket?: true
+    signedPdfObjectKey?: true
+    signedPdfSha256?: true
+    provider?: true
+    providerEnvelopeId?: true
+    brandSignedAt?: true
+    brandSignerId?: true
+    brandSignatureEvidenceJson?: true
+    creatorSignedAt?: true
+    creatorSignerId?: true
+    creatorSignatureEvidenceJson?: true
+    expiresAt?: true
+    signedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type PayAgreementAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayAgreement to aggregate.
+     */
+    where?: PayAgreementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayAgreements to fetch.
+     */
+    orderBy?: PayAgreementOrderByWithRelationInput | PayAgreementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PayAgreementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayAgreements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayAgreements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PayAgreements
+    **/
+    _count?: true | PayAgreementCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PayAgreementAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PayAgreementSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PayAgreementMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PayAgreementMaxAggregateInputType
+  }
+
+  export type GetPayAgreementAggregateType<T extends PayAgreementAggregateArgs> = {
+        [P in keyof T & keyof AggregatePayAgreement]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePayAgreement[P]>
+      : GetScalarType<T[P], AggregatePayAgreement[P]>
+  }
+
+
+
+
+  export type PayAgreementGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PayAgreementWhereInput
+    orderBy?: PayAgreementOrderByWithAggregationInput | PayAgreementOrderByWithAggregationInput[]
+    by: PayAgreementScalarFieldEnum[] | PayAgreementScalarFieldEnum
+    having?: PayAgreementScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PayAgreementCountAggregateInputType | true
+    _avg?: PayAgreementAvgAggregateInputType
+    _sum?: PayAgreementSumAggregateInputType
+    _min?: PayAgreementMinAggregateInputType
+    _max?: PayAgreementMaxAggregateInputType
+  }
+
+  export type PayAgreementGroupByOutputType = {
+    id: string
+    agreementId: string
+    bookingId: string
+    bookingVersion: number
+    version: number
+    isActive: boolean
+    idempotencyKey: string
+    templateVersion: string
+    status: string
+    termsSnapshotJson: string
+    pdfBucket: string | null
+    pdfObjectKey: string | null
+    pdfSha256: string | null
+    pdfSizeBytes: number | null
+    signedPdfBucket: string | null
+    signedPdfObjectKey: string | null
+    signedPdfSha256: string | null
+    provider: string
+    providerEnvelopeId: string | null
+    brandSignedAt: Date | null
+    brandSignerId: string | null
+    brandSignatureEvidenceJson: string | null
+    creatorSignedAt: Date | null
+    creatorSignerId: string | null
+    creatorSignatureEvidenceJson: string | null
+    expiresAt: Date
+    signedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: PayAgreementCountAggregateOutputType | null
+    _avg: PayAgreementAvgAggregateOutputType | null
+    _sum: PayAgreementSumAggregateOutputType | null
+    _min: PayAgreementMinAggregateOutputType | null
+    _max: PayAgreementMaxAggregateOutputType | null
+  }
+
+  type GetPayAgreementGroupByPayload<T extends PayAgreementGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PayAgreementGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PayAgreementGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PayAgreementGroupByOutputType[P]>
+            : GetScalarType<T[P], PayAgreementGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PayAgreementSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    agreementId?: boolean
+    bookingId?: boolean
+    bookingVersion?: boolean
+    version?: boolean
+    isActive?: boolean
+    idempotencyKey?: boolean
+    templateVersion?: boolean
+    status?: boolean
+    termsSnapshotJson?: boolean
+    pdfBucket?: boolean
+    pdfObjectKey?: boolean
+    pdfSha256?: boolean
+    pdfSizeBytes?: boolean
+    signedPdfBucket?: boolean
+    signedPdfObjectKey?: boolean
+    signedPdfSha256?: boolean
+    provider?: boolean
+    providerEnvelopeId?: boolean
+    brandSignedAt?: boolean
+    brandSignerId?: boolean
+    brandSignatureEvidenceJson?: boolean
+    creatorSignedAt?: boolean
+    creatorSignerId?: boolean
+    creatorSignatureEvidenceJson?: boolean
+    expiresAt?: boolean
+    signedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["payAgreement"]>
+
+
+
+  export type PayAgreementSelectScalar = {
+    id?: boolean
+    agreementId?: boolean
+    bookingId?: boolean
+    bookingVersion?: boolean
+    version?: boolean
+    isActive?: boolean
+    idempotencyKey?: boolean
+    templateVersion?: boolean
+    status?: boolean
+    termsSnapshotJson?: boolean
+    pdfBucket?: boolean
+    pdfObjectKey?: boolean
+    pdfSha256?: boolean
+    pdfSizeBytes?: boolean
+    signedPdfBucket?: boolean
+    signedPdfObjectKey?: boolean
+    signedPdfSha256?: boolean
+    provider?: boolean
+    providerEnvelopeId?: boolean
+    brandSignedAt?: boolean
+    brandSignerId?: boolean
+    brandSignatureEvidenceJson?: boolean
+    creatorSignedAt?: boolean
+    creatorSignerId?: boolean
+    creatorSignatureEvidenceJson?: boolean
+    expiresAt?: boolean
+    signedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type PayAgreementOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agreementId" | "bookingId" | "bookingVersion" | "version" | "isActive" | "idempotencyKey" | "templateVersion" | "status" | "termsSnapshotJson" | "pdfBucket" | "pdfObjectKey" | "pdfSha256" | "pdfSizeBytes" | "signedPdfBucket" | "signedPdfObjectKey" | "signedPdfSha256" | "provider" | "providerEnvelopeId" | "brandSignedAt" | "brandSignerId" | "brandSignatureEvidenceJson" | "creatorSignedAt" | "creatorSignerId" | "creatorSignatureEvidenceJson" | "expiresAt" | "signedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["payAgreement"]>
+
+  export type $PayAgreementPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PayAgreement"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      agreementId: string
+      bookingId: string
+      bookingVersion: number
+      version: number
+      isActive: boolean
+      idempotencyKey: string
+      templateVersion: string
+      status: string
+      termsSnapshotJson: string
+      pdfBucket: string | null
+      pdfObjectKey: string | null
+      pdfSha256: string | null
+      pdfSizeBytes: number | null
+      signedPdfBucket: string | null
+      signedPdfObjectKey: string | null
+      signedPdfSha256: string | null
+      provider: string
+      providerEnvelopeId: string | null
+      brandSignedAt: Date | null
+      brandSignerId: string | null
+      brandSignatureEvidenceJson: string | null
+      creatorSignedAt: Date | null
+      creatorSignerId: string | null
+      creatorSignatureEvidenceJson: string | null
+      expiresAt: Date
+      signedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["payAgreement"]>
+    composites: {}
+  }
+
+  type PayAgreementGetPayload<S extends boolean | null | undefined | PayAgreementDefaultArgs> = $Result.GetResult<Prisma.$PayAgreementPayload, S>
+
+  type PayAgreementCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PayAgreementFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PayAgreementCountAggregateInputType | true
+    }
+
+  export interface PayAgreementDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PayAgreement'], meta: { name: 'PayAgreement' } }
+    /**
+     * Find zero or one PayAgreement that matches the filter.
+     * @param {PayAgreementFindUniqueArgs} args - Arguments to find a PayAgreement
+     * @example
+     * // Get one PayAgreement
+     * const payAgreement = await prisma.payAgreement.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PayAgreementFindUniqueArgs>(args: SelectSubset<T, PayAgreementFindUniqueArgs<ExtArgs>>): Prisma__PayAgreementClient<$Result.GetResult<Prisma.$PayAgreementPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PayAgreement that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PayAgreementFindUniqueOrThrowArgs} args - Arguments to find a PayAgreement
+     * @example
+     * // Get one PayAgreement
+     * const payAgreement = await prisma.payAgreement.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PayAgreementFindUniqueOrThrowArgs>(args: SelectSubset<T, PayAgreementFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PayAgreementClient<$Result.GetResult<Prisma.$PayAgreementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayAgreement that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayAgreementFindFirstArgs} args - Arguments to find a PayAgreement
+     * @example
+     * // Get one PayAgreement
+     * const payAgreement = await prisma.payAgreement.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PayAgreementFindFirstArgs>(args?: SelectSubset<T, PayAgreementFindFirstArgs<ExtArgs>>): Prisma__PayAgreementClient<$Result.GetResult<Prisma.$PayAgreementPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayAgreement that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayAgreementFindFirstOrThrowArgs} args - Arguments to find a PayAgreement
+     * @example
+     * // Get one PayAgreement
+     * const payAgreement = await prisma.payAgreement.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PayAgreementFindFirstOrThrowArgs>(args?: SelectSubset<T, PayAgreementFindFirstOrThrowArgs<ExtArgs>>): Prisma__PayAgreementClient<$Result.GetResult<Prisma.$PayAgreementPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayAgreements that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayAgreementFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PayAgreements
+     * const payAgreements = await prisma.payAgreement.findMany()
+     * 
+     * // Get first 10 PayAgreements
+     * const payAgreements = await prisma.payAgreement.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const payAgreementWithIdOnly = await prisma.payAgreement.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PayAgreementFindManyArgs>(args?: SelectSubset<T, PayAgreementFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayAgreementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PayAgreement.
+     * @param {PayAgreementCreateArgs} args - Arguments to create a PayAgreement.
+     * @example
+     * // Create one PayAgreement
+     * const PayAgreement = await prisma.payAgreement.create({
+     *   data: {
+     *     // ... data to create a PayAgreement
+     *   }
+     * })
+     * 
+     */
+    create<T extends PayAgreementCreateArgs>(args: SelectSubset<T, PayAgreementCreateArgs<ExtArgs>>): Prisma__PayAgreementClient<$Result.GetResult<Prisma.$PayAgreementPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PayAgreements.
+     * @param {PayAgreementCreateManyArgs} args - Arguments to create many PayAgreements.
+     * @example
+     * // Create many PayAgreements
+     * const payAgreement = await prisma.payAgreement.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PayAgreementCreateManyArgs>(args?: SelectSubset<T, PayAgreementCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a PayAgreement.
+     * @param {PayAgreementDeleteArgs} args - Arguments to delete one PayAgreement.
+     * @example
+     * // Delete one PayAgreement
+     * const PayAgreement = await prisma.payAgreement.delete({
+     *   where: {
+     *     // ... filter to delete one PayAgreement
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PayAgreementDeleteArgs>(args: SelectSubset<T, PayAgreementDeleteArgs<ExtArgs>>): Prisma__PayAgreementClient<$Result.GetResult<Prisma.$PayAgreementPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PayAgreement.
+     * @param {PayAgreementUpdateArgs} args - Arguments to update one PayAgreement.
+     * @example
+     * // Update one PayAgreement
+     * const payAgreement = await prisma.payAgreement.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PayAgreementUpdateArgs>(args: SelectSubset<T, PayAgreementUpdateArgs<ExtArgs>>): Prisma__PayAgreementClient<$Result.GetResult<Prisma.$PayAgreementPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PayAgreements.
+     * @param {PayAgreementDeleteManyArgs} args - Arguments to filter PayAgreements to delete.
+     * @example
+     * // Delete a few PayAgreements
+     * const { count } = await prisma.payAgreement.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PayAgreementDeleteManyArgs>(args?: SelectSubset<T, PayAgreementDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PayAgreements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayAgreementUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PayAgreements
+     * const payAgreement = await prisma.payAgreement.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PayAgreementUpdateManyArgs>(args: SelectSubset<T, PayAgreementUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PayAgreement.
+     * @param {PayAgreementUpsertArgs} args - Arguments to update or create a PayAgreement.
+     * @example
+     * // Update or create a PayAgreement
+     * const payAgreement = await prisma.payAgreement.upsert({
+     *   create: {
+     *     // ... data to create a PayAgreement
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PayAgreement we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PayAgreementUpsertArgs>(args: SelectSubset<T, PayAgreementUpsertArgs<ExtArgs>>): Prisma__PayAgreementClient<$Result.GetResult<Prisma.$PayAgreementPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayAgreements that matches the filter.
+     * @param {PayAgreementFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const payAgreement = await prisma.payAgreement.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: PayAgreementFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a PayAgreement.
+     * @param {PayAgreementAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const payAgreement = await prisma.payAgreement.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: PayAgreementAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of PayAgreements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayAgreementCountArgs} args - Arguments to filter PayAgreements to count.
+     * @example
+     * // Count the number of PayAgreements
+     * const count = await prisma.payAgreement.count({
+     *   where: {
+     *     // ... the filter for the PayAgreements we want to count
+     *   }
+     * })
+    **/
+    count<T extends PayAgreementCountArgs>(
+      args?: Subset<T, PayAgreementCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PayAgreementCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PayAgreement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayAgreementAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PayAgreementAggregateArgs>(args: Subset<T, PayAgreementAggregateArgs>): Prisma.PrismaPromise<GetPayAgreementAggregateType<T>>
+
+    /**
+     * Group by PayAgreement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayAgreementGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PayAgreementGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PayAgreementGroupByArgs['orderBy'] }
+        : { orderBy?: PayAgreementGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PayAgreementGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPayAgreementGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PayAgreement model
+   */
+  readonly fields: PayAgreementFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PayAgreement.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PayAgreementClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PayAgreement model
+   */
+  interface PayAgreementFieldRefs {
+    readonly id: FieldRef<"PayAgreement", 'String'>
+    readonly agreementId: FieldRef<"PayAgreement", 'String'>
+    readonly bookingId: FieldRef<"PayAgreement", 'String'>
+    readonly bookingVersion: FieldRef<"PayAgreement", 'Int'>
+    readonly version: FieldRef<"PayAgreement", 'Int'>
+    readonly isActive: FieldRef<"PayAgreement", 'Boolean'>
+    readonly idempotencyKey: FieldRef<"PayAgreement", 'String'>
+    readonly templateVersion: FieldRef<"PayAgreement", 'String'>
+    readonly status: FieldRef<"PayAgreement", 'String'>
+    readonly termsSnapshotJson: FieldRef<"PayAgreement", 'String'>
+    readonly pdfBucket: FieldRef<"PayAgreement", 'String'>
+    readonly pdfObjectKey: FieldRef<"PayAgreement", 'String'>
+    readonly pdfSha256: FieldRef<"PayAgreement", 'String'>
+    readonly pdfSizeBytes: FieldRef<"PayAgreement", 'Int'>
+    readonly signedPdfBucket: FieldRef<"PayAgreement", 'String'>
+    readonly signedPdfObjectKey: FieldRef<"PayAgreement", 'String'>
+    readonly signedPdfSha256: FieldRef<"PayAgreement", 'String'>
+    readonly provider: FieldRef<"PayAgreement", 'String'>
+    readonly providerEnvelopeId: FieldRef<"PayAgreement", 'String'>
+    readonly brandSignedAt: FieldRef<"PayAgreement", 'DateTime'>
+    readonly brandSignerId: FieldRef<"PayAgreement", 'String'>
+    readonly brandSignatureEvidenceJson: FieldRef<"PayAgreement", 'String'>
+    readonly creatorSignedAt: FieldRef<"PayAgreement", 'DateTime'>
+    readonly creatorSignerId: FieldRef<"PayAgreement", 'String'>
+    readonly creatorSignatureEvidenceJson: FieldRef<"PayAgreement", 'String'>
+    readonly expiresAt: FieldRef<"PayAgreement", 'DateTime'>
+    readonly signedAt: FieldRef<"PayAgreement", 'DateTime'>
+    readonly createdAt: FieldRef<"PayAgreement", 'DateTime'>
+    readonly updatedAt: FieldRef<"PayAgreement", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PayAgreement findUnique
+   */
+  export type PayAgreementFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreement
+     */
+    select?: PayAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreement
+     */
+    omit?: PayAgreementOmit<ExtArgs> | null
+    /**
+     * Filter, which PayAgreement to fetch.
+     */
+    where: PayAgreementWhereUniqueInput
+  }
+
+  /**
+   * PayAgreement findUniqueOrThrow
+   */
+  export type PayAgreementFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreement
+     */
+    select?: PayAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreement
+     */
+    omit?: PayAgreementOmit<ExtArgs> | null
+    /**
+     * Filter, which PayAgreement to fetch.
+     */
+    where: PayAgreementWhereUniqueInput
+  }
+
+  /**
+   * PayAgreement findFirst
+   */
+  export type PayAgreementFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreement
+     */
+    select?: PayAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreement
+     */
+    omit?: PayAgreementOmit<ExtArgs> | null
+    /**
+     * Filter, which PayAgreement to fetch.
+     */
+    where?: PayAgreementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayAgreements to fetch.
+     */
+    orderBy?: PayAgreementOrderByWithRelationInput | PayAgreementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayAgreements.
+     */
+    cursor?: PayAgreementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayAgreements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayAgreements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayAgreements.
+     */
+    distinct?: PayAgreementScalarFieldEnum | PayAgreementScalarFieldEnum[]
+  }
+
+  /**
+   * PayAgreement findFirstOrThrow
+   */
+  export type PayAgreementFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreement
+     */
+    select?: PayAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreement
+     */
+    omit?: PayAgreementOmit<ExtArgs> | null
+    /**
+     * Filter, which PayAgreement to fetch.
+     */
+    where?: PayAgreementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayAgreements to fetch.
+     */
+    orderBy?: PayAgreementOrderByWithRelationInput | PayAgreementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayAgreements.
+     */
+    cursor?: PayAgreementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayAgreements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayAgreements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayAgreements.
+     */
+    distinct?: PayAgreementScalarFieldEnum | PayAgreementScalarFieldEnum[]
+  }
+
+  /**
+   * PayAgreement findMany
+   */
+  export type PayAgreementFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreement
+     */
+    select?: PayAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreement
+     */
+    omit?: PayAgreementOmit<ExtArgs> | null
+    /**
+     * Filter, which PayAgreements to fetch.
+     */
+    where?: PayAgreementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayAgreements to fetch.
+     */
+    orderBy?: PayAgreementOrderByWithRelationInput | PayAgreementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PayAgreements.
+     */
+    cursor?: PayAgreementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayAgreements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayAgreements.
+     */
+    skip?: number
+    distinct?: PayAgreementScalarFieldEnum | PayAgreementScalarFieldEnum[]
+  }
+
+  /**
+   * PayAgreement create
+   */
+  export type PayAgreementCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreement
+     */
+    select?: PayAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreement
+     */
+    omit?: PayAgreementOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PayAgreement.
+     */
+    data: XOR<PayAgreementCreateInput, PayAgreementUncheckedCreateInput>
+  }
+
+  /**
+   * PayAgreement createMany
+   */
+  export type PayAgreementCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PayAgreements.
+     */
+    data: PayAgreementCreateManyInput | PayAgreementCreateManyInput[]
+  }
+
+  /**
+   * PayAgreement update
+   */
+  export type PayAgreementUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreement
+     */
+    select?: PayAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreement
+     */
+    omit?: PayAgreementOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PayAgreement.
+     */
+    data: XOR<PayAgreementUpdateInput, PayAgreementUncheckedUpdateInput>
+    /**
+     * Choose, which PayAgreement to update.
+     */
+    where: PayAgreementWhereUniqueInput
+  }
+
+  /**
+   * PayAgreement updateMany
+   */
+  export type PayAgreementUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PayAgreements.
+     */
+    data: XOR<PayAgreementUpdateManyMutationInput, PayAgreementUncheckedUpdateManyInput>
+    /**
+     * Filter which PayAgreements to update
+     */
+    where?: PayAgreementWhereInput
+    /**
+     * Limit how many PayAgreements to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayAgreement upsert
+   */
+  export type PayAgreementUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreement
+     */
+    select?: PayAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreement
+     */
+    omit?: PayAgreementOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PayAgreement to update in case it exists.
+     */
+    where: PayAgreementWhereUniqueInput
+    /**
+     * In case the PayAgreement found by the `where` argument doesn't exist, create a new PayAgreement with this data.
+     */
+    create: XOR<PayAgreementCreateInput, PayAgreementUncheckedCreateInput>
+    /**
+     * In case the PayAgreement was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PayAgreementUpdateInput, PayAgreementUncheckedUpdateInput>
+  }
+
+  /**
+   * PayAgreement delete
+   */
+  export type PayAgreementDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreement
+     */
+    select?: PayAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreement
+     */
+    omit?: PayAgreementOmit<ExtArgs> | null
+    /**
+     * Filter which PayAgreement to delete.
+     */
+    where: PayAgreementWhereUniqueInput
+  }
+
+  /**
+   * PayAgreement deleteMany
+   */
+  export type PayAgreementDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayAgreements to delete
+     */
+    where?: PayAgreementWhereInput
+    /**
+     * Limit how many PayAgreements to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayAgreement findRaw
+   */
+  export type PayAgreementFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayAgreement aggregateRaw
+   */
+  export type PayAgreementAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayAgreement without action
+   */
+  export type PayAgreementDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreement
+     */
+    select?: PayAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreement
+     */
+    omit?: PayAgreementOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PayAgreementCallback
+   */
+
+  export type AggregatePayAgreementCallback = {
+    _count: PayAgreementCallbackCountAggregateOutputType | null
+    _min: PayAgreementCallbackMinAggregateOutputType | null
+    _max: PayAgreementCallbackMaxAggregateOutputType | null
+  }
+
+  export type PayAgreementCallbackMinAggregateOutputType = {
+    id: string | null
+    callbackId: string | null
+    agreementId: string | null
+    provider: string | null
+    signerRole: string | null
+    payloadHash: string | null
+    processedAt: Date | null
+  }
+
+  export type PayAgreementCallbackMaxAggregateOutputType = {
+    id: string | null
+    callbackId: string | null
+    agreementId: string | null
+    provider: string | null
+    signerRole: string | null
+    payloadHash: string | null
+    processedAt: Date | null
+  }
+
+  export type PayAgreementCallbackCountAggregateOutputType = {
+    id: number
+    callbackId: number
+    agreementId: number
+    provider: number
+    signerRole: number
+    payloadHash: number
+    processedAt: number
+    _all: number
+  }
+
+
+  export type PayAgreementCallbackMinAggregateInputType = {
+    id?: true
+    callbackId?: true
+    agreementId?: true
+    provider?: true
+    signerRole?: true
+    payloadHash?: true
+    processedAt?: true
+  }
+
+  export type PayAgreementCallbackMaxAggregateInputType = {
+    id?: true
+    callbackId?: true
+    agreementId?: true
+    provider?: true
+    signerRole?: true
+    payloadHash?: true
+    processedAt?: true
+  }
+
+  export type PayAgreementCallbackCountAggregateInputType = {
+    id?: true
+    callbackId?: true
+    agreementId?: true
+    provider?: true
+    signerRole?: true
+    payloadHash?: true
+    processedAt?: true
+    _all?: true
+  }
+
+  export type PayAgreementCallbackAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayAgreementCallback to aggregate.
+     */
+    where?: PayAgreementCallbackWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayAgreementCallbacks to fetch.
+     */
+    orderBy?: PayAgreementCallbackOrderByWithRelationInput | PayAgreementCallbackOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PayAgreementCallbackWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayAgreementCallbacks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayAgreementCallbacks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PayAgreementCallbacks
+    **/
+    _count?: true | PayAgreementCallbackCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PayAgreementCallbackMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PayAgreementCallbackMaxAggregateInputType
+  }
+
+  export type GetPayAgreementCallbackAggregateType<T extends PayAgreementCallbackAggregateArgs> = {
+        [P in keyof T & keyof AggregatePayAgreementCallback]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePayAgreementCallback[P]>
+      : GetScalarType<T[P], AggregatePayAgreementCallback[P]>
+  }
+
+
+
+
+  export type PayAgreementCallbackGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PayAgreementCallbackWhereInput
+    orderBy?: PayAgreementCallbackOrderByWithAggregationInput | PayAgreementCallbackOrderByWithAggregationInput[]
+    by: PayAgreementCallbackScalarFieldEnum[] | PayAgreementCallbackScalarFieldEnum
+    having?: PayAgreementCallbackScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PayAgreementCallbackCountAggregateInputType | true
+    _min?: PayAgreementCallbackMinAggregateInputType
+    _max?: PayAgreementCallbackMaxAggregateInputType
+  }
+
+  export type PayAgreementCallbackGroupByOutputType = {
+    id: string
+    callbackId: string
+    agreementId: string
+    provider: string
+    signerRole: string
+    payloadHash: string
+    processedAt: Date
+    _count: PayAgreementCallbackCountAggregateOutputType | null
+    _min: PayAgreementCallbackMinAggregateOutputType | null
+    _max: PayAgreementCallbackMaxAggregateOutputType | null
+  }
+
+  type GetPayAgreementCallbackGroupByPayload<T extends PayAgreementCallbackGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PayAgreementCallbackGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PayAgreementCallbackGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PayAgreementCallbackGroupByOutputType[P]>
+            : GetScalarType<T[P], PayAgreementCallbackGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PayAgreementCallbackSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    callbackId?: boolean
+    agreementId?: boolean
+    provider?: boolean
+    signerRole?: boolean
+    payloadHash?: boolean
+    processedAt?: boolean
+  }, ExtArgs["result"]["payAgreementCallback"]>
+
+
+
+  export type PayAgreementCallbackSelectScalar = {
+    id?: boolean
+    callbackId?: boolean
+    agreementId?: boolean
+    provider?: boolean
+    signerRole?: boolean
+    payloadHash?: boolean
+    processedAt?: boolean
+  }
+
+  export type PayAgreementCallbackOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "callbackId" | "agreementId" | "provider" | "signerRole" | "payloadHash" | "processedAt", ExtArgs["result"]["payAgreementCallback"]>
+
+  export type $PayAgreementCallbackPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PayAgreementCallback"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      callbackId: string
+      agreementId: string
+      provider: string
+      signerRole: string
+      payloadHash: string
+      processedAt: Date
+    }, ExtArgs["result"]["payAgreementCallback"]>
+    composites: {}
+  }
+
+  type PayAgreementCallbackGetPayload<S extends boolean | null | undefined | PayAgreementCallbackDefaultArgs> = $Result.GetResult<Prisma.$PayAgreementCallbackPayload, S>
+
+  type PayAgreementCallbackCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PayAgreementCallbackFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PayAgreementCallbackCountAggregateInputType | true
+    }
+
+  export interface PayAgreementCallbackDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PayAgreementCallback'], meta: { name: 'PayAgreementCallback' } }
+    /**
+     * Find zero or one PayAgreementCallback that matches the filter.
+     * @param {PayAgreementCallbackFindUniqueArgs} args - Arguments to find a PayAgreementCallback
+     * @example
+     * // Get one PayAgreementCallback
+     * const payAgreementCallback = await prisma.payAgreementCallback.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PayAgreementCallbackFindUniqueArgs>(args: SelectSubset<T, PayAgreementCallbackFindUniqueArgs<ExtArgs>>): Prisma__PayAgreementCallbackClient<$Result.GetResult<Prisma.$PayAgreementCallbackPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PayAgreementCallback that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PayAgreementCallbackFindUniqueOrThrowArgs} args - Arguments to find a PayAgreementCallback
+     * @example
+     * // Get one PayAgreementCallback
+     * const payAgreementCallback = await prisma.payAgreementCallback.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PayAgreementCallbackFindUniqueOrThrowArgs>(args: SelectSubset<T, PayAgreementCallbackFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PayAgreementCallbackClient<$Result.GetResult<Prisma.$PayAgreementCallbackPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayAgreementCallback that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayAgreementCallbackFindFirstArgs} args - Arguments to find a PayAgreementCallback
+     * @example
+     * // Get one PayAgreementCallback
+     * const payAgreementCallback = await prisma.payAgreementCallback.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PayAgreementCallbackFindFirstArgs>(args?: SelectSubset<T, PayAgreementCallbackFindFirstArgs<ExtArgs>>): Prisma__PayAgreementCallbackClient<$Result.GetResult<Prisma.$PayAgreementCallbackPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayAgreementCallback that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayAgreementCallbackFindFirstOrThrowArgs} args - Arguments to find a PayAgreementCallback
+     * @example
+     * // Get one PayAgreementCallback
+     * const payAgreementCallback = await prisma.payAgreementCallback.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PayAgreementCallbackFindFirstOrThrowArgs>(args?: SelectSubset<T, PayAgreementCallbackFindFirstOrThrowArgs<ExtArgs>>): Prisma__PayAgreementCallbackClient<$Result.GetResult<Prisma.$PayAgreementCallbackPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayAgreementCallbacks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayAgreementCallbackFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PayAgreementCallbacks
+     * const payAgreementCallbacks = await prisma.payAgreementCallback.findMany()
+     * 
+     * // Get first 10 PayAgreementCallbacks
+     * const payAgreementCallbacks = await prisma.payAgreementCallback.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const payAgreementCallbackWithIdOnly = await prisma.payAgreementCallback.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PayAgreementCallbackFindManyArgs>(args?: SelectSubset<T, PayAgreementCallbackFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayAgreementCallbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PayAgreementCallback.
+     * @param {PayAgreementCallbackCreateArgs} args - Arguments to create a PayAgreementCallback.
+     * @example
+     * // Create one PayAgreementCallback
+     * const PayAgreementCallback = await prisma.payAgreementCallback.create({
+     *   data: {
+     *     // ... data to create a PayAgreementCallback
+     *   }
+     * })
+     * 
+     */
+    create<T extends PayAgreementCallbackCreateArgs>(args: SelectSubset<T, PayAgreementCallbackCreateArgs<ExtArgs>>): Prisma__PayAgreementCallbackClient<$Result.GetResult<Prisma.$PayAgreementCallbackPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PayAgreementCallbacks.
+     * @param {PayAgreementCallbackCreateManyArgs} args - Arguments to create many PayAgreementCallbacks.
+     * @example
+     * // Create many PayAgreementCallbacks
+     * const payAgreementCallback = await prisma.payAgreementCallback.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PayAgreementCallbackCreateManyArgs>(args?: SelectSubset<T, PayAgreementCallbackCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a PayAgreementCallback.
+     * @param {PayAgreementCallbackDeleteArgs} args - Arguments to delete one PayAgreementCallback.
+     * @example
+     * // Delete one PayAgreementCallback
+     * const PayAgreementCallback = await prisma.payAgreementCallback.delete({
+     *   where: {
+     *     // ... filter to delete one PayAgreementCallback
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PayAgreementCallbackDeleteArgs>(args: SelectSubset<T, PayAgreementCallbackDeleteArgs<ExtArgs>>): Prisma__PayAgreementCallbackClient<$Result.GetResult<Prisma.$PayAgreementCallbackPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PayAgreementCallback.
+     * @param {PayAgreementCallbackUpdateArgs} args - Arguments to update one PayAgreementCallback.
+     * @example
+     * // Update one PayAgreementCallback
+     * const payAgreementCallback = await prisma.payAgreementCallback.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PayAgreementCallbackUpdateArgs>(args: SelectSubset<T, PayAgreementCallbackUpdateArgs<ExtArgs>>): Prisma__PayAgreementCallbackClient<$Result.GetResult<Prisma.$PayAgreementCallbackPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PayAgreementCallbacks.
+     * @param {PayAgreementCallbackDeleteManyArgs} args - Arguments to filter PayAgreementCallbacks to delete.
+     * @example
+     * // Delete a few PayAgreementCallbacks
+     * const { count } = await prisma.payAgreementCallback.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PayAgreementCallbackDeleteManyArgs>(args?: SelectSubset<T, PayAgreementCallbackDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PayAgreementCallbacks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayAgreementCallbackUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PayAgreementCallbacks
+     * const payAgreementCallback = await prisma.payAgreementCallback.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PayAgreementCallbackUpdateManyArgs>(args: SelectSubset<T, PayAgreementCallbackUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PayAgreementCallback.
+     * @param {PayAgreementCallbackUpsertArgs} args - Arguments to update or create a PayAgreementCallback.
+     * @example
+     * // Update or create a PayAgreementCallback
+     * const payAgreementCallback = await prisma.payAgreementCallback.upsert({
+     *   create: {
+     *     // ... data to create a PayAgreementCallback
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PayAgreementCallback we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PayAgreementCallbackUpsertArgs>(args: SelectSubset<T, PayAgreementCallbackUpsertArgs<ExtArgs>>): Prisma__PayAgreementCallbackClient<$Result.GetResult<Prisma.$PayAgreementCallbackPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayAgreementCallbacks that matches the filter.
+     * @param {PayAgreementCallbackFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const payAgreementCallback = await prisma.payAgreementCallback.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: PayAgreementCallbackFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a PayAgreementCallback.
+     * @param {PayAgreementCallbackAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const payAgreementCallback = await prisma.payAgreementCallback.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: PayAgreementCallbackAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of PayAgreementCallbacks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayAgreementCallbackCountArgs} args - Arguments to filter PayAgreementCallbacks to count.
+     * @example
+     * // Count the number of PayAgreementCallbacks
+     * const count = await prisma.payAgreementCallback.count({
+     *   where: {
+     *     // ... the filter for the PayAgreementCallbacks we want to count
+     *   }
+     * })
+    **/
+    count<T extends PayAgreementCallbackCountArgs>(
+      args?: Subset<T, PayAgreementCallbackCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PayAgreementCallbackCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PayAgreementCallback.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayAgreementCallbackAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PayAgreementCallbackAggregateArgs>(args: Subset<T, PayAgreementCallbackAggregateArgs>): Prisma.PrismaPromise<GetPayAgreementCallbackAggregateType<T>>
+
+    /**
+     * Group by PayAgreementCallback.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayAgreementCallbackGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PayAgreementCallbackGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PayAgreementCallbackGroupByArgs['orderBy'] }
+        : { orderBy?: PayAgreementCallbackGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PayAgreementCallbackGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPayAgreementCallbackGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PayAgreementCallback model
+   */
+  readonly fields: PayAgreementCallbackFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PayAgreementCallback.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PayAgreementCallbackClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PayAgreementCallback model
+   */
+  interface PayAgreementCallbackFieldRefs {
+    readonly id: FieldRef<"PayAgreementCallback", 'String'>
+    readonly callbackId: FieldRef<"PayAgreementCallback", 'String'>
+    readonly agreementId: FieldRef<"PayAgreementCallback", 'String'>
+    readonly provider: FieldRef<"PayAgreementCallback", 'String'>
+    readonly signerRole: FieldRef<"PayAgreementCallback", 'String'>
+    readonly payloadHash: FieldRef<"PayAgreementCallback", 'String'>
+    readonly processedAt: FieldRef<"PayAgreementCallback", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PayAgreementCallback findUnique
+   */
+  export type PayAgreementCallbackFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreementCallback
+     */
+    select?: PayAgreementCallbackSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreementCallback
+     */
+    omit?: PayAgreementCallbackOmit<ExtArgs> | null
+    /**
+     * Filter, which PayAgreementCallback to fetch.
+     */
+    where: PayAgreementCallbackWhereUniqueInput
+  }
+
+  /**
+   * PayAgreementCallback findUniqueOrThrow
+   */
+  export type PayAgreementCallbackFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreementCallback
+     */
+    select?: PayAgreementCallbackSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreementCallback
+     */
+    omit?: PayAgreementCallbackOmit<ExtArgs> | null
+    /**
+     * Filter, which PayAgreementCallback to fetch.
+     */
+    where: PayAgreementCallbackWhereUniqueInput
+  }
+
+  /**
+   * PayAgreementCallback findFirst
+   */
+  export type PayAgreementCallbackFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreementCallback
+     */
+    select?: PayAgreementCallbackSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreementCallback
+     */
+    omit?: PayAgreementCallbackOmit<ExtArgs> | null
+    /**
+     * Filter, which PayAgreementCallback to fetch.
+     */
+    where?: PayAgreementCallbackWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayAgreementCallbacks to fetch.
+     */
+    orderBy?: PayAgreementCallbackOrderByWithRelationInput | PayAgreementCallbackOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayAgreementCallbacks.
+     */
+    cursor?: PayAgreementCallbackWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayAgreementCallbacks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayAgreementCallbacks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayAgreementCallbacks.
+     */
+    distinct?: PayAgreementCallbackScalarFieldEnum | PayAgreementCallbackScalarFieldEnum[]
+  }
+
+  /**
+   * PayAgreementCallback findFirstOrThrow
+   */
+  export type PayAgreementCallbackFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreementCallback
+     */
+    select?: PayAgreementCallbackSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreementCallback
+     */
+    omit?: PayAgreementCallbackOmit<ExtArgs> | null
+    /**
+     * Filter, which PayAgreementCallback to fetch.
+     */
+    where?: PayAgreementCallbackWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayAgreementCallbacks to fetch.
+     */
+    orderBy?: PayAgreementCallbackOrderByWithRelationInput | PayAgreementCallbackOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayAgreementCallbacks.
+     */
+    cursor?: PayAgreementCallbackWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayAgreementCallbacks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayAgreementCallbacks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayAgreementCallbacks.
+     */
+    distinct?: PayAgreementCallbackScalarFieldEnum | PayAgreementCallbackScalarFieldEnum[]
+  }
+
+  /**
+   * PayAgreementCallback findMany
+   */
+  export type PayAgreementCallbackFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreementCallback
+     */
+    select?: PayAgreementCallbackSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreementCallback
+     */
+    omit?: PayAgreementCallbackOmit<ExtArgs> | null
+    /**
+     * Filter, which PayAgreementCallbacks to fetch.
+     */
+    where?: PayAgreementCallbackWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayAgreementCallbacks to fetch.
+     */
+    orderBy?: PayAgreementCallbackOrderByWithRelationInput | PayAgreementCallbackOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PayAgreementCallbacks.
+     */
+    cursor?: PayAgreementCallbackWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayAgreementCallbacks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayAgreementCallbacks.
+     */
+    skip?: number
+    distinct?: PayAgreementCallbackScalarFieldEnum | PayAgreementCallbackScalarFieldEnum[]
+  }
+
+  /**
+   * PayAgreementCallback create
+   */
+  export type PayAgreementCallbackCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreementCallback
+     */
+    select?: PayAgreementCallbackSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreementCallback
+     */
+    omit?: PayAgreementCallbackOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PayAgreementCallback.
+     */
+    data: XOR<PayAgreementCallbackCreateInput, PayAgreementCallbackUncheckedCreateInput>
+  }
+
+  /**
+   * PayAgreementCallback createMany
+   */
+  export type PayAgreementCallbackCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PayAgreementCallbacks.
+     */
+    data: PayAgreementCallbackCreateManyInput | PayAgreementCallbackCreateManyInput[]
+  }
+
+  /**
+   * PayAgreementCallback update
+   */
+  export type PayAgreementCallbackUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreementCallback
+     */
+    select?: PayAgreementCallbackSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreementCallback
+     */
+    omit?: PayAgreementCallbackOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PayAgreementCallback.
+     */
+    data: XOR<PayAgreementCallbackUpdateInput, PayAgreementCallbackUncheckedUpdateInput>
+    /**
+     * Choose, which PayAgreementCallback to update.
+     */
+    where: PayAgreementCallbackWhereUniqueInput
+  }
+
+  /**
+   * PayAgreementCallback updateMany
+   */
+  export type PayAgreementCallbackUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PayAgreementCallbacks.
+     */
+    data: XOR<PayAgreementCallbackUpdateManyMutationInput, PayAgreementCallbackUncheckedUpdateManyInput>
+    /**
+     * Filter which PayAgreementCallbacks to update
+     */
+    where?: PayAgreementCallbackWhereInput
+    /**
+     * Limit how many PayAgreementCallbacks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayAgreementCallback upsert
+   */
+  export type PayAgreementCallbackUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreementCallback
+     */
+    select?: PayAgreementCallbackSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreementCallback
+     */
+    omit?: PayAgreementCallbackOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PayAgreementCallback to update in case it exists.
+     */
+    where: PayAgreementCallbackWhereUniqueInput
+    /**
+     * In case the PayAgreementCallback found by the `where` argument doesn't exist, create a new PayAgreementCallback with this data.
+     */
+    create: XOR<PayAgreementCallbackCreateInput, PayAgreementCallbackUncheckedCreateInput>
+    /**
+     * In case the PayAgreementCallback was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PayAgreementCallbackUpdateInput, PayAgreementCallbackUncheckedUpdateInput>
+  }
+
+  /**
+   * PayAgreementCallback delete
+   */
+  export type PayAgreementCallbackDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreementCallback
+     */
+    select?: PayAgreementCallbackSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreementCallback
+     */
+    omit?: PayAgreementCallbackOmit<ExtArgs> | null
+    /**
+     * Filter which PayAgreementCallback to delete.
+     */
+    where: PayAgreementCallbackWhereUniqueInput
+  }
+
+  /**
+   * PayAgreementCallback deleteMany
+   */
+  export type PayAgreementCallbackDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayAgreementCallbacks to delete
+     */
+    where?: PayAgreementCallbackWhereInput
+    /**
+     * Limit how many PayAgreementCallbacks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayAgreementCallback findRaw
+   */
+  export type PayAgreementCallbackFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayAgreementCallback aggregateRaw
+   */
+  export type PayAgreementCallbackAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayAgreementCallback without action
+   */
+  export type PayAgreementCallbackDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayAgreementCallback
+     */
+    select?: PayAgreementCallbackSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayAgreementCallback
+     */
+    omit?: PayAgreementCallbackOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PayPaymentAttempt
+   */
+
+  export type AggregatePayPaymentAttempt = {
+    _count: PayPaymentAttemptCountAggregateOutputType | null
+    _avg: PayPaymentAttemptAvgAggregateOutputType | null
+    _sum: PayPaymentAttemptSumAggregateOutputType | null
+    _min: PayPaymentAttemptMinAggregateOutputType | null
+    _max: PayPaymentAttemptMaxAggregateOutputType | null
+  }
+
+  export type PayPaymentAttemptAvgAggregateOutputType = {
+    agreementVersion: number | null
+    amountPaise: number | null
+    version: number | null
+  }
+
+  export type PayPaymentAttemptSumAggregateOutputType = {
+    agreementVersion: number | null
+    amountPaise: bigint | null
+    version: number | null
+  }
+
+  export type PayPaymentAttemptMinAggregateOutputType = {
+    id: string | null
+    attemptId: string | null
+    bookingId: string | null
+    agreementId: string | null
+    agreementVersion: number | null
+    brandId: string | null
+    creatorId: string | null
+    idempotencyKey: string | null
+    provider: string | null
+    providerOrderId: string | null
+    providerPaymentId: string | null
+    amountPaise: bigint | null
+    currency: string | null
+    status: string | null
+    isActive: boolean | null
+    holdOrSettlementStatus: string | null
+    receiptNumber: string | null
+    lastError: string | null
+    capturedAt: Date | null
+    expiresAt: Date | null
+    version: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PayPaymentAttemptMaxAggregateOutputType = {
+    id: string | null
+    attemptId: string | null
+    bookingId: string | null
+    agreementId: string | null
+    agreementVersion: number | null
+    brandId: string | null
+    creatorId: string | null
+    idempotencyKey: string | null
+    provider: string | null
+    providerOrderId: string | null
+    providerPaymentId: string | null
+    amountPaise: bigint | null
+    currency: string | null
+    status: string | null
+    isActive: boolean | null
+    holdOrSettlementStatus: string | null
+    receiptNumber: string | null
+    lastError: string | null
+    capturedAt: Date | null
+    expiresAt: Date | null
+    version: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PayPaymentAttemptCountAggregateOutputType = {
+    id: number
+    attemptId: number
+    bookingId: number
+    agreementId: number
+    agreementVersion: number
+    brandId: number
+    creatorId: number
+    idempotencyKey: number
+    provider: number
+    providerOrderId: number
+    providerPaymentId: number
+    amountPaise: number
+    currency: number
+    status: number
+    isActive: number
+    holdOrSettlementStatus: number
+    receiptNumber: number
+    lastError: number
+    capturedAt: number
+    expiresAt: number
+    version: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type PayPaymentAttemptAvgAggregateInputType = {
+    agreementVersion?: true
+    amountPaise?: true
+    version?: true
+  }
+
+  export type PayPaymentAttemptSumAggregateInputType = {
+    agreementVersion?: true
+    amountPaise?: true
+    version?: true
+  }
+
+  export type PayPaymentAttemptMinAggregateInputType = {
+    id?: true
+    attemptId?: true
+    bookingId?: true
+    agreementId?: true
+    agreementVersion?: true
+    brandId?: true
+    creatorId?: true
+    idempotencyKey?: true
+    provider?: true
+    providerOrderId?: true
+    providerPaymentId?: true
+    amountPaise?: true
+    currency?: true
+    status?: true
+    isActive?: true
+    holdOrSettlementStatus?: true
+    receiptNumber?: true
+    lastError?: true
+    capturedAt?: true
+    expiresAt?: true
+    version?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PayPaymentAttemptMaxAggregateInputType = {
+    id?: true
+    attemptId?: true
+    bookingId?: true
+    agreementId?: true
+    agreementVersion?: true
+    brandId?: true
+    creatorId?: true
+    idempotencyKey?: true
+    provider?: true
+    providerOrderId?: true
+    providerPaymentId?: true
+    amountPaise?: true
+    currency?: true
+    status?: true
+    isActive?: true
+    holdOrSettlementStatus?: true
+    receiptNumber?: true
+    lastError?: true
+    capturedAt?: true
+    expiresAt?: true
+    version?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PayPaymentAttemptCountAggregateInputType = {
+    id?: true
+    attemptId?: true
+    bookingId?: true
+    agreementId?: true
+    agreementVersion?: true
+    brandId?: true
+    creatorId?: true
+    idempotencyKey?: true
+    provider?: true
+    providerOrderId?: true
+    providerPaymentId?: true
+    amountPaise?: true
+    currency?: true
+    status?: true
+    isActive?: true
+    holdOrSettlementStatus?: true
+    receiptNumber?: true
+    lastError?: true
+    capturedAt?: true
+    expiresAt?: true
+    version?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type PayPaymentAttemptAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayPaymentAttempt to aggregate.
+     */
+    where?: PayPaymentAttemptWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayPaymentAttempts to fetch.
+     */
+    orderBy?: PayPaymentAttemptOrderByWithRelationInput | PayPaymentAttemptOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PayPaymentAttemptWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayPaymentAttempts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayPaymentAttempts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PayPaymentAttempts
+    **/
+    _count?: true | PayPaymentAttemptCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PayPaymentAttemptAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PayPaymentAttemptSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PayPaymentAttemptMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PayPaymentAttemptMaxAggregateInputType
+  }
+
+  export type GetPayPaymentAttemptAggregateType<T extends PayPaymentAttemptAggregateArgs> = {
+        [P in keyof T & keyof AggregatePayPaymentAttempt]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePayPaymentAttempt[P]>
+      : GetScalarType<T[P], AggregatePayPaymentAttempt[P]>
+  }
+
+
+
+
+  export type PayPaymentAttemptGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PayPaymentAttemptWhereInput
+    orderBy?: PayPaymentAttemptOrderByWithAggregationInput | PayPaymentAttemptOrderByWithAggregationInput[]
+    by: PayPaymentAttemptScalarFieldEnum[] | PayPaymentAttemptScalarFieldEnum
+    having?: PayPaymentAttemptScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PayPaymentAttemptCountAggregateInputType | true
+    _avg?: PayPaymentAttemptAvgAggregateInputType
+    _sum?: PayPaymentAttemptSumAggregateInputType
+    _min?: PayPaymentAttemptMinAggregateInputType
+    _max?: PayPaymentAttemptMaxAggregateInputType
+  }
+
+  export type PayPaymentAttemptGroupByOutputType = {
+    id: string
+    attemptId: string
+    bookingId: string
+    agreementId: string
+    agreementVersion: number
+    brandId: string
+    creatorId: string
+    idempotencyKey: string
+    provider: string
+    providerOrderId: string | null
+    providerPaymentId: string | null
+    amountPaise: bigint
+    currency: string
+    status: string
+    isActive: boolean
+    holdOrSettlementStatus: string
+    receiptNumber: string | null
+    lastError: string | null
+    capturedAt: Date | null
+    expiresAt: Date
+    version: number
+    createdAt: Date
+    updatedAt: Date
+    _count: PayPaymentAttemptCountAggregateOutputType | null
+    _avg: PayPaymentAttemptAvgAggregateOutputType | null
+    _sum: PayPaymentAttemptSumAggregateOutputType | null
+    _min: PayPaymentAttemptMinAggregateOutputType | null
+    _max: PayPaymentAttemptMaxAggregateOutputType | null
+  }
+
+  type GetPayPaymentAttemptGroupByPayload<T extends PayPaymentAttemptGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PayPaymentAttemptGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PayPaymentAttemptGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PayPaymentAttemptGroupByOutputType[P]>
+            : GetScalarType<T[P], PayPaymentAttemptGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PayPaymentAttemptSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    attemptId?: boolean
+    bookingId?: boolean
+    agreementId?: boolean
+    agreementVersion?: boolean
+    brandId?: boolean
+    creatorId?: boolean
+    idempotencyKey?: boolean
+    provider?: boolean
+    providerOrderId?: boolean
+    providerPaymentId?: boolean
+    amountPaise?: boolean
+    currency?: boolean
+    status?: boolean
+    isActive?: boolean
+    holdOrSettlementStatus?: boolean
+    receiptNumber?: boolean
+    lastError?: boolean
+    capturedAt?: boolean
+    expiresAt?: boolean
+    version?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["payPaymentAttempt"]>
+
+
+
+  export type PayPaymentAttemptSelectScalar = {
+    id?: boolean
+    attemptId?: boolean
+    bookingId?: boolean
+    agreementId?: boolean
+    agreementVersion?: boolean
+    brandId?: boolean
+    creatorId?: boolean
+    idempotencyKey?: boolean
+    provider?: boolean
+    providerOrderId?: boolean
+    providerPaymentId?: boolean
+    amountPaise?: boolean
+    currency?: boolean
+    status?: boolean
+    isActive?: boolean
+    holdOrSettlementStatus?: boolean
+    receiptNumber?: boolean
+    lastError?: boolean
+    capturedAt?: boolean
+    expiresAt?: boolean
+    version?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type PayPaymentAttemptOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "attemptId" | "bookingId" | "agreementId" | "agreementVersion" | "brandId" | "creatorId" | "idempotencyKey" | "provider" | "providerOrderId" | "providerPaymentId" | "amountPaise" | "currency" | "status" | "isActive" | "holdOrSettlementStatus" | "receiptNumber" | "lastError" | "capturedAt" | "expiresAt" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["payPaymentAttempt"]>
+
+  export type $PayPaymentAttemptPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PayPaymentAttempt"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      attemptId: string
+      bookingId: string
+      agreementId: string
+      agreementVersion: number
+      brandId: string
+      creatorId: string
+      idempotencyKey: string
+      provider: string
+      providerOrderId: string | null
+      providerPaymentId: string | null
+      amountPaise: bigint
+      currency: string
+      status: string
+      isActive: boolean
+      holdOrSettlementStatus: string
+      receiptNumber: string | null
+      lastError: string | null
+      capturedAt: Date | null
+      expiresAt: Date
+      version: number
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["payPaymentAttempt"]>
+    composites: {}
+  }
+
+  type PayPaymentAttemptGetPayload<S extends boolean | null | undefined | PayPaymentAttemptDefaultArgs> = $Result.GetResult<Prisma.$PayPaymentAttemptPayload, S>
+
+  type PayPaymentAttemptCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PayPaymentAttemptFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PayPaymentAttemptCountAggregateInputType | true
+    }
+
+  export interface PayPaymentAttemptDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PayPaymentAttempt'], meta: { name: 'PayPaymentAttempt' } }
+    /**
+     * Find zero or one PayPaymentAttempt that matches the filter.
+     * @param {PayPaymentAttemptFindUniqueArgs} args - Arguments to find a PayPaymentAttempt
+     * @example
+     * // Get one PayPaymentAttempt
+     * const payPaymentAttempt = await prisma.payPaymentAttempt.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PayPaymentAttemptFindUniqueArgs>(args: SelectSubset<T, PayPaymentAttemptFindUniqueArgs<ExtArgs>>): Prisma__PayPaymentAttemptClient<$Result.GetResult<Prisma.$PayPaymentAttemptPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PayPaymentAttempt that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PayPaymentAttemptFindUniqueOrThrowArgs} args - Arguments to find a PayPaymentAttempt
+     * @example
+     * // Get one PayPaymentAttempt
+     * const payPaymentAttempt = await prisma.payPaymentAttempt.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PayPaymentAttemptFindUniqueOrThrowArgs>(args: SelectSubset<T, PayPaymentAttemptFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PayPaymentAttemptClient<$Result.GetResult<Prisma.$PayPaymentAttemptPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayPaymentAttempt that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayPaymentAttemptFindFirstArgs} args - Arguments to find a PayPaymentAttempt
+     * @example
+     * // Get one PayPaymentAttempt
+     * const payPaymentAttempt = await prisma.payPaymentAttempt.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PayPaymentAttemptFindFirstArgs>(args?: SelectSubset<T, PayPaymentAttemptFindFirstArgs<ExtArgs>>): Prisma__PayPaymentAttemptClient<$Result.GetResult<Prisma.$PayPaymentAttemptPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayPaymentAttempt that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayPaymentAttemptFindFirstOrThrowArgs} args - Arguments to find a PayPaymentAttempt
+     * @example
+     * // Get one PayPaymentAttempt
+     * const payPaymentAttempt = await prisma.payPaymentAttempt.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PayPaymentAttemptFindFirstOrThrowArgs>(args?: SelectSubset<T, PayPaymentAttemptFindFirstOrThrowArgs<ExtArgs>>): Prisma__PayPaymentAttemptClient<$Result.GetResult<Prisma.$PayPaymentAttemptPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayPaymentAttempts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayPaymentAttemptFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PayPaymentAttempts
+     * const payPaymentAttempts = await prisma.payPaymentAttempt.findMany()
+     * 
+     * // Get first 10 PayPaymentAttempts
+     * const payPaymentAttempts = await prisma.payPaymentAttempt.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const payPaymentAttemptWithIdOnly = await prisma.payPaymentAttempt.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PayPaymentAttemptFindManyArgs>(args?: SelectSubset<T, PayPaymentAttemptFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayPaymentAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PayPaymentAttempt.
+     * @param {PayPaymentAttemptCreateArgs} args - Arguments to create a PayPaymentAttempt.
+     * @example
+     * // Create one PayPaymentAttempt
+     * const PayPaymentAttempt = await prisma.payPaymentAttempt.create({
+     *   data: {
+     *     // ... data to create a PayPaymentAttempt
+     *   }
+     * })
+     * 
+     */
+    create<T extends PayPaymentAttemptCreateArgs>(args: SelectSubset<T, PayPaymentAttemptCreateArgs<ExtArgs>>): Prisma__PayPaymentAttemptClient<$Result.GetResult<Prisma.$PayPaymentAttemptPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PayPaymentAttempts.
+     * @param {PayPaymentAttemptCreateManyArgs} args - Arguments to create many PayPaymentAttempts.
+     * @example
+     * // Create many PayPaymentAttempts
+     * const payPaymentAttempt = await prisma.payPaymentAttempt.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PayPaymentAttemptCreateManyArgs>(args?: SelectSubset<T, PayPaymentAttemptCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a PayPaymentAttempt.
+     * @param {PayPaymentAttemptDeleteArgs} args - Arguments to delete one PayPaymentAttempt.
+     * @example
+     * // Delete one PayPaymentAttempt
+     * const PayPaymentAttempt = await prisma.payPaymentAttempt.delete({
+     *   where: {
+     *     // ... filter to delete one PayPaymentAttempt
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PayPaymentAttemptDeleteArgs>(args: SelectSubset<T, PayPaymentAttemptDeleteArgs<ExtArgs>>): Prisma__PayPaymentAttemptClient<$Result.GetResult<Prisma.$PayPaymentAttemptPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PayPaymentAttempt.
+     * @param {PayPaymentAttemptUpdateArgs} args - Arguments to update one PayPaymentAttempt.
+     * @example
+     * // Update one PayPaymentAttempt
+     * const payPaymentAttempt = await prisma.payPaymentAttempt.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PayPaymentAttemptUpdateArgs>(args: SelectSubset<T, PayPaymentAttemptUpdateArgs<ExtArgs>>): Prisma__PayPaymentAttemptClient<$Result.GetResult<Prisma.$PayPaymentAttemptPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PayPaymentAttempts.
+     * @param {PayPaymentAttemptDeleteManyArgs} args - Arguments to filter PayPaymentAttempts to delete.
+     * @example
+     * // Delete a few PayPaymentAttempts
+     * const { count } = await prisma.payPaymentAttempt.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PayPaymentAttemptDeleteManyArgs>(args?: SelectSubset<T, PayPaymentAttemptDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PayPaymentAttempts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayPaymentAttemptUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PayPaymentAttempts
+     * const payPaymentAttempt = await prisma.payPaymentAttempt.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PayPaymentAttemptUpdateManyArgs>(args: SelectSubset<T, PayPaymentAttemptUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PayPaymentAttempt.
+     * @param {PayPaymentAttemptUpsertArgs} args - Arguments to update or create a PayPaymentAttempt.
+     * @example
+     * // Update or create a PayPaymentAttempt
+     * const payPaymentAttempt = await prisma.payPaymentAttempt.upsert({
+     *   create: {
+     *     // ... data to create a PayPaymentAttempt
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PayPaymentAttempt we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PayPaymentAttemptUpsertArgs>(args: SelectSubset<T, PayPaymentAttemptUpsertArgs<ExtArgs>>): Prisma__PayPaymentAttemptClient<$Result.GetResult<Prisma.$PayPaymentAttemptPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayPaymentAttempts that matches the filter.
+     * @param {PayPaymentAttemptFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const payPaymentAttempt = await prisma.payPaymentAttempt.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: PayPaymentAttemptFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a PayPaymentAttempt.
+     * @param {PayPaymentAttemptAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const payPaymentAttempt = await prisma.payPaymentAttempt.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: PayPaymentAttemptAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of PayPaymentAttempts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayPaymentAttemptCountArgs} args - Arguments to filter PayPaymentAttempts to count.
+     * @example
+     * // Count the number of PayPaymentAttempts
+     * const count = await prisma.payPaymentAttempt.count({
+     *   where: {
+     *     // ... the filter for the PayPaymentAttempts we want to count
+     *   }
+     * })
+    **/
+    count<T extends PayPaymentAttemptCountArgs>(
+      args?: Subset<T, PayPaymentAttemptCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PayPaymentAttemptCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PayPaymentAttempt.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayPaymentAttemptAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PayPaymentAttemptAggregateArgs>(args: Subset<T, PayPaymentAttemptAggregateArgs>): Prisma.PrismaPromise<GetPayPaymentAttemptAggregateType<T>>
+
+    /**
+     * Group by PayPaymentAttempt.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayPaymentAttemptGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PayPaymentAttemptGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PayPaymentAttemptGroupByArgs['orderBy'] }
+        : { orderBy?: PayPaymentAttemptGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PayPaymentAttemptGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPayPaymentAttemptGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PayPaymentAttempt model
+   */
+  readonly fields: PayPaymentAttemptFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PayPaymentAttempt.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PayPaymentAttemptClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PayPaymentAttempt model
+   */
+  interface PayPaymentAttemptFieldRefs {
+    readonly id: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly attemptId: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly bookingId: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly agreementId: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly agreementVersion: FieldRef<"PayPaymentAttempt", 'Int'>
+    readonly brandId: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly creatorId: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly idempotencyKey: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly provider: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly providerOrderId: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly providerPaymentId: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly amountPaise: FieldRef<"PayPaymentAttempt", 'BigInt'>
+    readonly currency: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly status: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly isActive: FieldRef<"PayPaymentAttempt", 'Boolean'>
+    readonly holdOrSettlementStatus: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly receiptNumber: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly lastError: FieldRef<"PayPaymentAttempt", 'String'>
+    readonly capturedAt: FieldRef<"PayPaymentAttempt", 'DateTime'>
+    readonly expiresAt: FieldRef<"PayPaymentAttempt", 'DateTime'>
+    readonly version: FieldRef<"PayPaymentAttempt", 'Int'>
+    readonly createdAt: FieldRef<"PayPaymentAttempt", 'DateTime'>
+    readonly updatedAt: FieldRef<"PayPaymentAttempt", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PayPaymentAttempt findUnique
+   */
+  export type PayPaymentAttemptFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayPaymentAttempt
+     */
+    select?: PayPaymentAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayPaymentAttempt
+     */
+    omit?: PayPaymentAttemptOmit<ExtArgs> | null
+    /**
+     * Filter, which PayPaymentAttempt to fetch.
+     */
+    where: PayPaymentAttemptWhereUniqueInput
+  }
+
+  /**
+   * PayPaymentAttempt findUniqueOrThrow
+   */
+  export type PayPaymentAttemptFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayPaymentAttempt
+     */
+    select?: PayPaymentAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayPaymentAttempt
+     */
+    omit?: PayPaymentAttemptOmit<ExtArgs> | null
+    /**
+     * Filter, which PayPaymentAttempt to fetch.
+     */
+    where: PayPaymentAttemptWhereUniqueInput
+  }
+
+  /**
+   * PayPaymentAttempt findFirst
+   */
+  export type PayPaymentAttemptFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayPaymentAttempt
+     */
+    select?: PayPaymentAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayPaymentAttempt
+     */
+    omit?: PayPaymentAttemptOmit<ExtArgs> | null
+    /**
+     * Filter, which PayPaymentAttempt to fetch.
+     */
+    where?: PayPaymentAttemptWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayPaymentAttempts to fetch.
+     */
+    orderBy?: PayPaymentAttemptOrderByWithRelationInput | PayPaymentAttemptOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayPaymentAttempts.
+     */
+    cursor?: PayPaymentAttemptWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayPaymentAttempts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayPaymentAttempts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayPaymentAttempts.
+     */
+    distinct?: PayPaymentAttemptScalarFieldEnum | PayPaymentAttemptScalarFieldEnum[]
+  }
+
+  /**
+   * PayPaymentAttempt findFirstOrThrow
+   */
+  export type PayPaymentAttemptFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayPaymentAttempt
+     */
+    select?: PayPaymentAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayPaymentAttempt
+     */
+    omit?: PayPaymentAttemptOmit<ExtArgs> | null
+    /**
+     * Filter, which PayPaymentAttempt to fetch.
+     */
+    where?: PayPaymentAttemptWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayPaymentAttempts to fetch.
+     */
+    orderBy?: PayPaymentAttemptOrderByWithRelationInput | PayPaymentAttemptOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayPaymentAttempts.
+     */
+    cursor?: PayPaymentAttemptWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayPaymentAttempts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayPaymentAttempts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayPaymentAttempts.
+     */
+    distinct?: PayPaymentAttemptScalarFieldEnum | PayPaymentAttemptScalarFieldEnum[]
+  }
+
+  /**
+   * PayPaymentAttempt findMany
+   */
+  export type PayPaymentAttemptFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayPaymentAttempt
+     */
+    select?: PayPaymentAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayPaymentAttempt
+     */
+    omit?: PayPaymentAttemptOmit<ExtArgs> | null
+    /**
+     * Filter, which PayPaymentAttempts to fetch.
+     */
+    where?: PayPaymentAttemptWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayPaymentAttempts to fetch.
+     */
+    orderBy?: PayPaymentAttemptOrderByWithRelationInput | PayPaymentAttemptOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PayPaymentAttempts.
+     */
+    cursor?: PayPaymentAttemptWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayPaymentAttempts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayPaymentAttempts.
+     */
+    skip?: number
+    distinct?: PayPaymentAttemptScalarFieldEnum | PayPaymentAttemptScalarFieldEnum[]
+  }
+
+  /**
+   * PayPaymentAttempt create
+   */
+  export type PayPaymentAttemptCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayPaymentAttempt
+     */
+    select?: PayPaymentAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayPaymentAttempt
+     */
+    omit?: PayPaymentAttemptOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PayPaymentAttempt.
+     */
+    data: XOR<PayPaymentAttemptCreateInput, PayPaymentAttemptUncheckedCreateInput>
+  }
+
+  /**
+   * PayPaymentAttempt createMany
+   */
+  export type PayPaymentAttemptCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PayPaymentAttempts.
+     */
+    data: PayPaymentAttemptCreateManyInput | PayPaymentAttemptCreateManyInput[]
+  }
+
+  /**
+   * PayPaymentAttempt update
+   */
+  export type PayPaymentAttemptUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayPaymentAttempt
+     */
+    select?: PayPaymentAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayPaymentAttempt
+     */
+    omit?: PayPaymentAttemptOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PayPaymentAttempt.
+     */
+    data: XOR<PayPaymentAttemptUpdateInput, PayPaymentAttemptUncheckedUpdateInput>
+    /**
+     * Choose, which PayPaymentAttempt to update.
+     */
+    where: PayPaymentAttemptWhereUniqueInput
+  }
+
+  /**
+   * PayPaymentAttempt updateMany
+   */
+  export type PayPaymentAttemptUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PayPaymentAttempts.
+     */
+    data: XOR<PayPaymentAttemptUpdateManyMutationInput, PayPaymentAttemptUncheckedUpdateManyInput>
+    /**
+     * Filter which PayPaymentAttempts to update
+     */
+    where?: PayPaymentAttemptWhereInput
+    /**
+     * Limit how many PayPaymentAttempts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayPaymentAttempt upsert
+   */
+  export type PayPaymentAttemptUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayPaymentAttempt
+     */
+    select?: PayPaymentAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayPaymentAttempt
+     */
+    omit?: PayPaymentAttemptOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PayPaymentAttempt to update in case it exists.
+     */
+    where: PayPaymentAttemptWhereUniqueInput
+    /**
+     * In case the PayPaymentAttempt found by the `where` argument doesn't exist, create a new PayPaymentAttempt with this data.
+     */
+    create: XOR<PayPaymentAttemptCreateInput, PayPaymentAttemptUncheckedCreateInput>
+    /**
+     * In case the PayPaymentAttempt was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PayPaymentAttemptUpdateInput, PayPaymentAttemptUncheckedUpdateInput>
+  }
+
+  /**
+   * PayPaymentAttempt delete
+   */
+  export type PayPaymentAttemptDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayPaymentAttempt
+     */
+    select?: PayPaymentAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayPaymentAttempt
+     */
+    omit?: PayPaymentAttemptOmit<ExtArgs> | null
+    /**
+     * Filter which PayPaymentAttempt to delete.
+     */
+    where: PayPaymentAttemptWhereUniqueInput
+  }
+
+  /**
+   * PayPaymentAttempt deleteMany
+   */
+  export type PayPaymentAttemptDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayPaymentAttempts to delete
+     */
+    where?: PayPaymentAttemptWhereInput
+    /**
+     * Limit how many PayPaymentAttempts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayPaymentAttempt findRaw
+   */
+  export type PayPaymentAttemptFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayPaymentAttempt aggregateRaw
+   */
+  export type PayPaymentAttemptAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayPaymentAttempt without action
+   */
+  export type PayPaymentAttemptDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayPaymentAttempt
+     */
+    select?: PayPaymentAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayPaymentAttempt
+     */
+    omit?: PayPaymentAttemptOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PayWebhookEvent
+   */
+
+  export type AggregatePayWebhookEvent = {
+    _count: PayWebhookEventCountAggregateOutputType | null
+    _avg: PayWebhookEventAvgAggregateOutputType | null
+    _sum: PayWebhookEventSumAggregateOutputType | null
+    _min: PayWebhookEventMinAggregateOutputType | null
+    _max: PayWebhookEventMaxAggregateOutputType | null
+  }
+
+  export type PayWebhookEventAvgAggregateOutputType = {
+    amountPaise: number | null
+  }
+
+  export type PayWebhookEventSumAggregateOutputType = {
+    amountPaise: bigint | null
+  }
+
+  export type PayWebhookEventMinAggregateOutputType = {
+    id: string | null
+    eventId: string | null
+    provider: string | null
+    eventType: string | null
+    orderId: string | null
+    paymentId: string | null
+    amountPaise: bigint | null
+    currency: string | null
+    payloadHash: string | null
+    status: string | null
+    businessOpId: string | null
+    errorDetail: string | null
+    processedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type PayWebhookEventMaxAggregateOutputType = {
+    id: string | null
+    eventId: string | null
+    provider: string | null
+    eventType: string | null
+    orderId: string | null
+    paymentId: string | null
+    amountPaise: bigint | null
+    currency: string | null
+    payloadHash: string | null
+    status: string | null
+    businessOpId: string | null
+    errorDetail: string | null
+    processedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type PayWebhookEventCountAggregateOutputType = {
+    id: number
+    eventId: number
+    provider: number
+    eventType: number
+    orderId: number
+    paymentId: number
+    amountPaise: number
+    currency: number
+    payloadHash: number
+    status: number
+    businessOpId: number
+    errorDetail: number
+    processedAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PayWebhookEventAvgAggregateInputType = {
+    amountPaise?: true
+  }
+
+  export type PayWebhookEventSumAggregateInputType = {
+    amountPaise?: true
+  }
+
+  export type PayWebhookEventMinAggregateInputType = {
+    id?: true
+    eventId?: true
+    provider?: true
+    eventType?: true
+    orderId?: true
+    paymentId?: true
+    amountPaise?: true
+    currency?: true
+    payloadHash?: true
+    status?: true
+    businessOpId?: true
+    errorDetail?: true
+    processedAt?: true
+    createdAt?: true
+  }
+
+  export type PayWebhookEventMaxAggregateInputType = {
+    id?: true
+    eventId?: true
+    provider?: true
+    eventType?: true
+    orderId?: true
+    paymentId?: true
+    amountPaise?: true
+    currency?: true
+    payloadHash?: true
+    status?: true
+    businessOpId?: true
+    errorDetail?: true
+    processedAt?: true
+    createdAt?: true
+  }
+
+  export type PayWebhookEventCountAggregateInputType = {
+    id?: true
+    eventId?: true
+    provider?: true
+    eventType?: true
+    orderId?: true
+    paymentId?: true
+    amountPaise?: true
+    currency?: true
+    payloadHash?: true
+    status?: true
+    businessOpId?: true
+    errorDetail?: true
+    processedAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PayWebhookEventAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayWebhookEvent to aggregate.
+     */
+    where?: PayWebhookEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayWebhookEvents to fetch.
+     */
+    orderBy?: PayWebhookEventOrderByWithRelationInput | PayWebhookEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PayWebhookEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayWebhookEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayWebhookEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PayWebhookEvents
+    **/
+    _count?: true | PayWebhookEventCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PayWebhookEventAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PayWebhookEventSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PayWebhookEventMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PayWebhookEventMaxAggregateInputType
+  }
+
+  export type GetPayWebhookEventAggregateType<T extends PayWebhookEventAggregateArgs> = {
+        [P in keyof T & keyof AggregatePayWebhookEvent]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePayWebhookEvent[P]>
+      : GetScalarType<T[P], AggregatePayWebhookEvent[P]>
+  }
+
+
+
+
+  export type PayWebhookEventGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PayWebhookEventWhereInput
+    orderBy?: PayWebhookEventOrderByWithAggregationInput | PayWebhookEventOrderByWithAggregationInput[]
+    by: PayWebhookEventScalarFieldEnum[] | PayWebhookEventScalarFieldEnum
+    having?: PayWebhookEventScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PayWebhookEventCountAggregateInputType | true
+    _avg?: PayWebhookEventAvgAggregateInputType
+    _sum?: PayWebhookEventSumAggregateInputType
+    _min?: PayWebhookEventMinAggregateInputType
+    _max?: PayWebhookEventMaxAggregateInputType
+  }
+
+  export type PayWebhookEventGroupByOutputType = {
+    id: string
+    eventId: string
+    provider: string
+    eventType: string
+    orderId: string | null
+    paymentId: string | null
+    amountPaise: bigint | null
+    currency: string | null
+    payloadHash: string
+    status: string
+    businessOpId: string | null
+    errorDetail: string | null
+    processedAt: Date | null
+    createdAt: Date
+    _count: PayWebhookEventCountAggregateOutputType | null
+    _avg: PayWebhookEventAvgAggregateOutputType | null
+    _sum: PayWebhookEventSumAggregateOutputType | null
+    _min: PayWebhookEventMinAggregateOutputType | null
+    _max: PayWebhookEventMaxAggregateOutputType | null
+  }
+
+  type GetPayWebhookEventGroupByPayload<T extends PayWebhookEventGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PayWebhookEventGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PayWebhookEventGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PayWebhookEventGroupByOutputType[P]>
+            : GetScalarType<T[P], PayWebhookEventGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PayWebhookEventSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    eventId?: boolean
+    provider?: boolean
+    eventType?: boolean
+    orderId?: boolean
+    paymentId?: boolean
+    amountPaise?: boolean
+    currency?: boolean
+    payloadHash?: boolean
+    status?: boolean
+    businessOpId?: boolean
+    errorDetail?: boolean
+    processedAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["payWebhookEvent"]>
+
+
+
+  export type PayWebhookEventSelectScalar = {
+    id?: boolean
+    eventId?: boolean
+    provider?: boolean
+    eventType?: boolean
+    orderId?: boolean
+    paymentId?: boolean
+    amountPaise?: boolean
+    currency?: boolean
+    payloadHash?: boolean
+    status?: boolean
+    businessOpId?: boolean
+    errorDetail?: boolean
+    processedAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type PayWebhookEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "eventId" | "provider" | "eventType" | "orderId" | "paymentId" | "amountPaise" | "currency" | "payloadHash" | "status" | "businessOpId" | "errorDetail" | "processedAt" | "createdAt", ExtArgs["result"]["payWebhookEvent"]>
+
+  export type $PayWebhookEventPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PayWebhookEvent"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      eventId: string
+      provider: string
+      eventType: string
+      orderId: string | null
+      paymentId: string | null
+      amountPaise: bigint | null
+      currency: string | null
+      payloadHash: string
+      status: string
+      businessOpId: string | null
+      errorDetail: string | null
+      processedAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["payWebhookEvent"]>
+    composites: {}
+  }
+
+  type PayWebhookEventGetPayload<S extends boolean | null | undefined | PayWebhookEventDefaultArgs> = $Result.GetResult<Prisma.$PayWebhookEventPayload, S>
+
+  type PayWebhookEventCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PayWebhookEventFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PayWebhookEventCountAggregateInputType | true
+    }
+
+  export interface PayWebhookEventDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PayWebhookEvent'], meta: { name: 'PayWebhookEvent' } }
+    /**
+     * Find zero or one PayWebhookEvent that matches the filter.
+     * @param {PayWebhookEventFindUniqueArgs} args - Arguments to find a PayWebhookEvent
+     * @example
+     * // Get one PayWebhookEvent
+     * const payWebhookEvent = await prisma.payWebhookEvent.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PayWebhookEventFindUniqueArgs>(args: SelectSubset<T, PayWebhookEventFindUniqueArgs<ExtArgs>>): Prisma__PayWebhookEventClient<$Result.GetResult<Prisma.$PayWebhookEventPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PayWebhookEvent that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PayWebhookEventFindUniqueOrThrowArgs} args - Arguments to find a PayWebhookEvent
+     * @example
+     * // Get one PayWebhookEvent
+     * const payWebhookEvent = await prisma.payWebhookEvent.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PayWebhookEventFindUniqueOrThrowArgs>(args: SelectSubset<T, PayWebhookEventFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PayWebhookEventClient<$Result.GetResult<Prisma.$PayWebhookEventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayWebhookEvent that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayWebhookEventFindFirstArgs} args - Arguments to find a PayWebhookEvent
+     * @example
+     * // Get one PayWebhookEvent
+     * const payWebhookEvent = await prisma.payWebhookEvent.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PayWebhookEventFindFirstArgs>(args?: SelectSubset<T, PayWebhookEventFindFirstArgs<ExtArgs>>): Prisma__PayWebhookEventClient<$Result.GetResult<Prisma.$PayWebhookEventPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayWebhookEvent that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayWebhookEventFindFirstOrThrowArgs} args - Arguments to find a PayWebhookEvent
+     * @example
+     * // Get one PayWebhookEvent
+     * const payWebhookEvent = await prisma.payWebhookEvent.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PayWebhookEventFindFirstOrThrowArgs>(args?: SelectSubset<T, PayWebhookEventFindFirstOrThrowArgs<ExtArgs>>): Prisma__PayWebhookEventClient<$Result.GetResult<Prisma.$PayWebhookEventPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayWebhookEvents that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayWebhookEventFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PayWebhookEvents
+     * const payWebhookEvents = await prisma.payWebhookEvent.findMany()
+     * 
+     * // Get first 10 PayWebhookEvents
+     * const payWebhookEvents = await prisma.payWebhookEvent.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const payWebhookEventWithIdOnly = await prisma.payWebhookEvent.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PayWebhookEventFindManyArgs>(args?: SelectSubset<T, PayWebhookEventFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayWebhookEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PayWebhookEvent.
+     * @param {PayWebhookEventCreateArgs} args - Arguments to create a PayWebhookEvent.
+     * @example
+     * // Create one PayWebhookEvent
+     * const PayWebhookEvent = await prisma.payWebhookEvent.create({
+     *   data: {
+     *     // ... data to create a PayWebhookEvent
+     *   }
+     * })
+     * 
+     */
+    create<T extends PayWebhookEventCreateArgs>(args: SelectSubset<T, PayWebhookEventCreateArgs<ExtArgs>>): Prisma__PayWebhookEventClient<$Result.GetResult<Prisma.$PayWebhookEventPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PayWebhookEvents.
+     * @param {PayWebhookEventCreateManyArgs} args - Arguments to create many PayWebhookEvents.
+     * @example
+     * // Create many PayWebhookEvents
+     * const payWebhookEvent = await prisma.payWebhookEvent.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PayWebhookEventCreateManyArgs>(args?: SelectSubset<T, PayWebhookEventCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a PayWebhookEvent.
+     * @param {PayWebhookEventDeleteArgs} args - Arguments to delete one PayWebhookEvent.
+     * @example
+     * // Delete one PayWebhookEvent
+     * const PayWebhookEvent = await prisma.payWebhookEvent.delete({
+     *   where: {
+     *     // ... filter to delete one PayWebhookEvent
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PayWebhookEventDeleteArgs>(args: SelectSubset<T, PayWebhookEventDeleteArgs<ExtArgs>>): Prisma__PayWebhookEventClient<$Result.GetResult<Prisma.$PayWebhookEventPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PayWebhookEvent.
+     * @param {PayWebhookEventUpdateArgs} args - Arguments to update one PayWebhookEvent.
+     * @example
+     * // Update one PayWebhookEvent
+     * const payWebhookEvent = await prisma.payWebhookEvent.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PayWebhookEventUpdateArgs>(args: SelectSubset<T, PayWebhookEventUpdateArgs<ExtArgs>>): Prisma__PayWebhookEventClient<$Result.GetResult<Prisma.$PayWebhookEventPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PayWebhookEvents.
+     * @param {PayWebhookEventDeleteManyArgs} args - Arguments to filter PayWebhookEvents to delete.
+     * @example
+     * // Delete a few PayWebhookEvents
+     * const { count } = await prisma.payWebhookEvent.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PayWebhookEventDeleteManyArgs>(args?: SelectSubset<T, PayWebhookEventDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PayWebhookEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayWebhookEventUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PayWebhookEvents
+     * const payWebhookEvent = await prisma.payWebhookEvent.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PayWebhookEventUpdateManyArgs>(args: SelectSubset<T, PayWebhookEventUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PayWebhookEvent.
+     * @param {PayWebhookEventUpsertArgs} args - Arguments to update or create a PayWebhookEvent.
+     * @example
+     * // Update or create a PayWebhookEvent
+     * const payWebhookEvent = await prisma.payWebhookEvent.upsert({
+     *   create: {
+     *     // ... data to create a PayWebhookEvent
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PayWebhookEvent we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PayWebhookEventUpsertArgs>(args: SelectSubset<T, PayWebhookEventUpsertArgs<ExtArgs>>): Prisma__PayWebhookEventClient<$Result.GetResult<Prisma.$PayWebhookEventPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayWebhookEvents that matches the filter.
+     * @param {PayWebhookEventFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const payWebhookEvent = await prisma.payWebhookEvent.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: PayWebhookEventFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a PayWebhookEvent.
+     * @param {PayWebhookEventAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const payWebhookEvent = await prisma.payWebhookEvent.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: PayWebhookEventAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of PayWebhookEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayWebhookEventCountArgs} args - Arguments to filter PayWebhookEvents to count.
+     * @example
+     * // Count the number of PayWebhookEvents
+     * const count = await prisma.payWebhookEvent.count({
+     *   where: {
+     *     // ... the filter for the PayWebhookEvents we want to count
+     *   }
+     * })
+    **/
+    count<T extends PayWebhookEventCountArgs>(
+      args?: Subset<T, PayWebhookEventCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PayWebhookEventCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PayWebhookEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayWebhookEventAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PayWebhookEventAggregateArgs>(args: Subset<T, PayWebhookEventAggregateArgs>): Prisma.PrismaPromise<GetPayWebhookEventAggregateType<T>>
+
+    /**
+     * Group by PayWebhookEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayWebhookEventGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PayWebhookEventGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PayWebhookEventGroupByArgs['orderBy'] }
+        : { orderBy?: PayWebhookEventGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PayWebhookEventGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPayWebhookEventGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PayWebhookEvent model
+   */
+  readonly fields: PayWebhookEventFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PayWebhookEvent.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PayWebhookEventClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PayWebhookEvent model
+   */
+  interface PayWebhookEventFieldRefs {
+    readonly id: FieldRef<"PayWebhookEvent", 'String'>
+    readonly eventId: FieldRef<"PayWebhookEvent", 'String'>
+    readonly provider: FieldRef<"PayWebhookEvent", 'String'>
+    readonly eventType: FieldRef<"PayWebhookEvent", 'String'>
+    readonly orderId: FieldRef<"PayWebhookEvent", 'String'>
+    readonly paymentId: FieldRef<"PayWebhookEvent", 'String'>
+    readonly amountPaise: FieldRef<"PayWebhookEvent", 'BigInt'>
+    readonly currency: FieldRef<"PayWebhookEvent", 'String'>
+    readonly payloadHash: FieldRef<"PayWebhookEvent", 'String'>
+    readonly status: FieldRef<"PayWebhookEvent", 'String'>
+    readonly businessOpId: FieldRef<"PayWebhookEvent", 'String'>
+    readonly errorDetail: FieldRef<"PayWebhookEvent", 'String'>
+    readonly processedAt: FieldRef<"PayWebhookEvent", 'DateTime'>
+    readonly createdAt: FieldRef<"PayWebhookEvent", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PayWebhookEvent findUnique
+   */
+  export type PayWebhookEventFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayWebhookEvent
+     */
+    select?: PayWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayWebhookEvent
+     */
+    omit?: PayWebhookEventOmit<ExtArgs> | null
+    /**
+     * Filter, which PayWebhookEvent to fetch.
+     */
+    where: PayWebhookEventWhereUniqueInput
+  }
+
+  /**
+   * PayWebhookEvent findUniqueOrThrow
+   */
+  export type PayWebhookEventFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayWebhookEvent
+     */
+    select?: PayWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayWebhookEvent
+     */
+    omit?: PayWebhookEventOmit<ExtArgs> | null
+    /**
+     * Filter, which PayWebhookEvent to fetch.
+     */
+    where: PayWebhookEventWhereUniqueInput
+  }
+
+  /**
+   * PayWebhookEvent findFirst
+   */
+  export type PayWebhookEventFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayWebhookEvent
+     */
+    select?: PayWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayWebhookEvent
+     */
+    omit?: PayWebhookEventOmit<ExtArgs> | null
+    /**
+     * Filter, which PayWebhookEvent to fetch.
+     */
+    where?: PayWebhookEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayWebhookEvents to fetch.
+     */
+    orderBy?: PayWebhookEventOrderByWithRelationInput | PayWebhookEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayWebhookEvents.
+     */
+    cursor?: PayWebhookEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayWebhookEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayWebhookEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayWebhookEvents.
+     */
+    distinct?: PayWebhookEventScalarFieldEnum | PayWebhookEventScalarFieldEnum[]
+  }
+
+  /**
+   * PayWebhookEvent findFirstOrThrow
+   */
+  export type PayWebhookEventFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayWebhookEvent
+     */
+    select?: PayWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayWebhookEvent
+     */
+    omit?: PayWebhookEventOmit<ExtArgs> | null
+    /**
+     * Filter, which PayWebhookEvent to fetch.
+     */
+    where?: PayWebhookEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayWebhookEvents to fetch.
+     */
+    orderBy?: PayWebhookEventOrderByWithRelationInput | PayWebhookEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayWebhookEvents.
+     */
+    cursor?: PayWebhookEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayWebhookEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayWebhookEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayWebhookEvents.
+     */
+    distinct?: PayWebhookEventScalarFieldEnum | PayWebhookEventScalarFieldEnum[]
+  }
+
+  /**
+   * PayWebhookEvent findMany
+   */
+  export type PayWebhookEventFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayWebhookEvent
+     */
+    select?: PayWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayWebhookEvent
+     */
+    omit?: PayWebhookEventOmit<ExtArgs> | null
+    /**
+     * Filter, which PayWebhookEvents to fetch.
+     */
+    where?: PayWebhookEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayWebhookEvents to fetch.
+     */
+    orderBy?: PayWebhookEventOrderByWithRelationInput | PayWebhookEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PayWebhookEvents.
+     */
+    cursor?: PayWebhookEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayWebhookEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayWebhookEvents.
+     */
+    skip?: number
+    distinct?: PayWebhookEventScalarFieldEnum | PayWebhookEventScalarFieldEnum[]
+  }
+
+  /**
+   * PayWebhookEvent create
+   */
+  export type PayWebhookEventCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayWebhookEvent
+     */
+    select?: PayWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayWebhookEvent
+     */
+    omit?: PayWebhookEventOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PayWebhookEvent.
+     */
+    data: XOR<PayWebhookEventCreateInput, PayWebhookEventUncheckedCreateInput>
+  }
+
+  /**
+   * PayWebhookEvent createMany
+   */
+  export type PayWebhookEventCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PayWebhookEvents.
+     */
+    data: PayWebhookEventCreateManyInput | PayWebhookEventCreateManyInput[]
+  }
+
+  /**
+   * PayWebhookEvent update
+   */
+  export type PayWebhookEventUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayWebhookEvent
+     */
+    select?: PayWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayWebhookEvent
+     */
+    omit?: PayWebhookEventOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PayWebhookEvent.
+     */
+    data: XOR<PayWebhookEventUpdateInput, PayWebhookEventUncheckedUpdateInput>
+    /**
+     * Choose, which PayWebhookEvent to update.
+     */
+    where: PayWebhookEventWhereUniqueInput
+  }
+
+  /**
+   * PayWebhookEvent updateMany
+   */
+  export type PayWebhookEventUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PayWebhookEvents.
+     */
+    data: XOR<PayWebhookEventUpdateManyMutationInput, PayWebhookEventUncheckedUpdateManyInput>
+    /**
+     * Filter which PayWebhookEvents to update
+     */
+    where?: PayWebhookEventWhereInput
+    /**
+     * Limit how many PayWebhookEvents to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayWebhookEvent upsert
+   */
+  export type PayWebhookEventUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayWebhookEvent
+     */
+    select?: PayWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayWebhookEvent
+     */
+    omit?: PayWebhookEventOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PayWebhookEvent to update in case it exists.
+     */
+    where: PayWebhookEventWhereUniqueInput
+    /**
+     * In case the PayWebhookEvent found by the `where` argument doesn't exist, create a new PayWebhookEvent with this data.
+     */
+    create: XOR<PayWebhookEventCreateInput, PayWebhookEventUncheckedCreateInput>
+    /**
+     * In case the PayWebhookEvent was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PayWebhookEventUpdateInput, PayWebhookEventUncheckedUpdateInput>
+  }
+
+  /**
+   * PayWebhookEvent delete
+   */
+  export type PayWebhookEventDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayWebhookEvent
+     */
+    select?: PayWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayWebhookEvent
+     */
+    omit?: PayWebhookEventOmit<ExtArgs> | null
+    /**
+     * Filter which PayWebhookEvent to delete.
+     */
+    where: PayWebhookEventWhereUniqueInput
+  }
+
+  /**
+   * PayWebhookEvent deleteMany
+   */
+  export type PayWebhookEventDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayWebhookEvents to delete
+     */
+    where?: PayWebhookEventWhereInput
+    /**
+     * Limit how many PayWebhookEvents to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayWebhookEvent findRaw
+   */
+  export type PayWebhookEventFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayWebhookEvent aggregateRaw
+   */
+  export type PayWebhookEventAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayWebhookEvent without action
+   */
+  export type PayWebhookEventDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayWebhookEvent
+     */
+    select?: PayWebhookEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayWebhookEvent
+     */
+    omit?: PayWebhookEventOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PayReconciliationItem
+   */
+
+  export type AggregatePayReconciliationItem = {
+    _count: PayReconciliationItemCountAggregateOutputType | null
+    _avg: PayReconciliationItemAvgAggregateOutputType | null
+    _sum: PayReconciliationItemSumAggregateOutputType | null
+    _min: PayReconciliationItemMinAggregateOutputType | null
+    _max: PayReconciliationItemMaxAggregateOutputType | null
+  }
+
+  export type PayReconciliationItemAvgAggregateOutputType = {
+    expectedAmountPaise: number | null
+    actualAmountPaise: number | null
+  }
+
+  export type PayReconciliationItemSumAggregateOutputType = {
+    expectedAmountPaise: bigint | null
+    actualAmountPaise: bigint | null
+  }
+
+  export type PayReconciliationItemMinAggregateOutputType = {
+    id: string | null
+    reconId: string | null
+    bookingId: string | null
+    attemptId: string | null
+    orderId: string | null
+    paymentId: string | null
+    kind: string | null
+    severity: string | null
+    status: string | null
+    expectedAmountPaise: bigint | null
+    actualAmountPaise: bigint | null
+    detail: string | null
+    createdAt: Date | null
+    resolvedAt: Date | null
+  }
+
+  export type PayReconciliationItemMaxAggregateOutputType = {
+    id: string | null
+    reconId: string | null
+    bookingId: string | null
+    attemptId: string | null
+    orderId: string | null
+    paymentId: string | null
+    kind: string | null
+    severity: string | null
+    status: string | null
+    expectedAmountPaise: bigint | null
+    actualAmountPaise: bigint | null
+    detail: string | null
+    createdAt: Date | null
+    resolvedAt: Date | null
+  }
+
+  export type PayReconciliationItemCountAggregateOutputType = {
+    id: number
+    reconId: number
+    bookingId: number
+    attemptId: number
+    orderId: number
+    paymentId: number
+    kind: number
+    severity: number
+    status: number
+    expectedAmountPaise: number
+    actualAmountPaise: number
+    detail: number
+    createdAt: number
+    resolvedAt: number
+    _all: number
+  }
+
+
+  export type PayReconciliationItemAvgAggregateInputType = {
+    expectedAmountPaise?: true
+    actualAmountPaise?: true
+  }
+
+  export type PayReconciliationItemSumAggregateInputType = {
+    expectedAmountPaise?: true
+    actualAmountPaise?: true
+  }
+
+  export type PayReconciliationItemMinAggregateInputType = {
+    id?: true
+    reconId?: true
+    bookingId?: true
+    attemptId?: true
+    orderId?: true
+    paymentId?: true
+    kind?: true
+    severity?: true
+    status?: true
+    expectedAmountPaise?: true
+    actualAmountPaise?: true
+    detail?: true
+    createdAt?: true
+    resolvedAt?: true
+  }
+
+  export type PayReconciliationItemMaxAggregateInputType = {
+    id?: true
+    reconId?: true
+    bookingId?: true
+    attemptId?: true
+    orderId?: true
+    paymentId?: true
+    kind?: true
+    severity?: true
+    status?: true
+    expectedAmountPaise?: true
+    actualAmountPaise?: true
+    detail?: true
+    createdAt?: true
+    resolvedAt?: true
+  }
+
+  export type PayReconciliationItemCountAggregateInputType = {
+    id?: true
+    reconId?: true
+    bookingId?: true
+    attemptId?: true
+    orderId?: true
+    paymentId?: true
+    kind?: true
+    severity?: true
+    status?: true
+    expectedAmountPaise?: true
+    actualAmountPaise?: true
+    detail?: true
+    createdAt?: true
+    resolvedAt?: true
+    _all?: true
+  }
+
+  export type PayReconciliationItemAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayReconciliationItem to aggregate.
+     */
+    where?: PayReconciliationItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayReconciliationItems to fetch.
+     */
+    orderBy?: PayReconciliationItemOrderByWithRelationInput | PayReconciliationItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PayReconciliationItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayReconciliationItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayReconciliationItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PayReconciliationItems
+    **/
+    _count?: true | PayReconciliationItemCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PayReconciliationItemAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PayReconciliationItemSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PayReconciliationItemMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PayReconciliationItemMaxAggregateInputType
+  }
+
+  export type GetPayReconciliationItemAggregateType<T extends PayReconciliationItemAggregateArgs> = {
+        [P in keyof T & keyof AggregatePayReconciliationItem]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePayReconciliationItem[P]>
+      : GetScalarType<T[P], AggregatePayReconciliationItem[P]>
+  }
+
+
+
+
+  export type PayReconciliationItemGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PayReconciliationItemWhereInput
+    orderBy?: PayReconciliationItemOrderByWithAggregationInput | PayReconciliationItemOrderByWithAggregationInput[]
+    by: PayReconciliationItemScalarFieldEnum[] | PayReconciliationItemScalarFieldEnum
+    having?: PayReconciliationItemScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PayReconciliationItemCountAggregateInputType | true
+    _avg?: PayReconciliationItemAvgAggregateInputType
+    _sum?: PayReconciliationItemSumAggregateInputType
+    _min?: PayReconciliationItemMinAggregateInputType
+    _max?: PayReconciliationItemMaxAggregateInputType
+  }
+
+  export type PayReconciliationItemGroupByOutputType = {
+    id: string
+    reconId: string
+    bookingId: string | null
+    attemptId: string | null
+    orderId: string | null
+    paymentId: string | null
+    kind: string
+    severity: string
+    status: string
+    expectedAmountPaise: bigint | null
+    actualAmountPaise: bigint | null
+    detail: string
+    createdAt: Date
+    resolvedAt: Date | null
+    _count: PayReconciliationItemCountAggregateOutputType | null
+    _avg: PayReconciliationItemAvgAggregateOutputType | null
+    _sum: PayReconciliationItemSumAggregateOutputType | null
+    _min: PayReconciliationItemMinAggregateOutputType | null
+    _max: PayReconciliationItemMaxAggregateOutputType | null
+  }
+
+  type GetPayReconciliationItemGroupByPayload<T extends PayReconciliationItemGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PayReconciliationItemGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PayReconciliationItemGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PayReconciliationItemGroupByOutputType[P]>
+            : GetScalarType<T[P], PayReconciliationItemGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PayReconciliationItemSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    reconId?: boolean
+    bookingId?: boolean
+    attemptId?: boolean
+    orderId?: boolean
+    paymentId?: boolean
+    kind?: boolean
+    severity?: boolean
+    status?: boolean
+    expectedAmountPaise?: boolean
+    actualAmountPaise?: boolean
+    detail?: boolean
+    createdAt?: boolean
+    resolvedAt?: boolean
+  }, ExtArgs["result"]["payReconciliationItem"]>
+
+
+
+  export type PayReconciliationItemSelectScalar = {
+    id?: boolean
+    reconId?: boolean
+    bookingId?: boolean
+    attemptId?: boolean
+    orderId?: boolean
+    paymentId?: boolean
+    kind?: boolean
+    severity?: boolean
+    status?: boolean
+    expectedAmountPaise?: boolean
+    actualAmountPaise?: boolean
+    detail?: boolean
+    createdAt?: boolean
+    resolvedAt?: boolean
+  }
+
+  export type PayReconciliationItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "reconId" | "bookingId" | "attemptId" | "orderId" | "paymentId" | "kind" | "severity" | "status" | "expectedAmountPaise" | "actualAmountPaise" | "detail" | "createdAt" | "resolvedAt", ExtArgs["result"]["payReconciliationItem"]>
+
+  export type $PayReconciliationItemPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PayReconciliationItem"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      reconId: string
+      bookingId: string | null
+      attemptId: string | null
+      orderId: string | null
+      paymentId: string | null
+      kind: string
+      severity: string
+      status: string
+      expectedAmountPaise: bigint | null
+      actualAmountPaise: bigint | null
+      detail: string
+      createdAt: Date
+      resolvedAt: Date | null
+    }, ExtArgs["result"]["payReconciliationItem"]>
+    composites: {}
+  }
+
+  type PayReconciliationItemGetPayload<S extends boolean | null | undefined | PayReconciliationItemDefaultArgs> = $Result.GetResult<Prisma.$PayReconciliationItemPayload, S>
+
+  type PayReconciliationItemCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PayReconciliationItemFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PayReconciliationItemCountAggregateInputType | true
+    }
+
+  export interface PayReconciliationItemDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PayReconciliationItem'], meta: { name: 'PayReconciliationItem' } }
+    /**
+     * Find zero or one PayReconciliationItem that matches the filter.
+     * @param {PayReconciliationItemFindUniqueArgs} args - Arguments to find a PayReconciliationItem
+     * @example
+     * // Get one PayReconciliationItem
+     * const payReconciliationItem = await prisma.payReconciliationItem.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PayReconciliationItemFindUniqueArgs>(args: SelectSubset<T, PayReconciliationItemFindUniqueArgs<ExtArgs>>): Prisma__PayReconciliationItemClient<$Result.GetResult<Prisma.$PayReconciliationItemPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PayReconciliationItem that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PayReconciliationItemFindUniqueOrThrowArgs} args - Arguments to find a PayReconciliationItem
+     * @example
+     * // Get one PayReconciliationItem
+     * const payReconciliationItem = await prisma.payReconciliationItem.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PayReconciliationItemFindUniqueOrThrowArgs>(args: SelectSubset<T, PayReconciliationItemFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PayReconciliationItemClient<$Result.GetResult<Prisma.$PayReconciliationItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayReconciliationItem that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayReconciliationItemFindFirstArgs} args - Arguments to find a PayReconciliationItem
+     * @example
+     * // Get one PayReconciliationItem
+     * const payReconciliationItem = await prisma.payReconciliationItem.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PayReconciliationItemFindFirstArgs>(args?: SelectSubset<T, PayReconciliationItemFindFirstArgs<ExtArgs>>): Prisma__PayReconciliationItemClient<$Result.GetResult<Prisma.$PayReconciliationItemPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayReconciliationItem that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayReconciliationItemFindFirstOrThrowArgs} args - Arguments to find a PayReconciliationItem
+     * @example
+     * // Get one PayReconciliationItem
+     * const payReconciliationItem = await prisma.payReconciliationItem.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PayReconciliationItemFindFirstOrThrowArgs>(args?: SelectSubset<T, PayReconciliationItemFindFirstOrThrowArgs<ExtArgs>>): Prisma__PayReconciliationItemClient<$Result.GetResult<Prisma.$PayReconciliationItemPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayReconciliationItems that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayReconciliationItemFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PayReconciliationItems
+     * const payReconciliationItems = await prisma.payReconciliationItem.findMany()
+     * 
+     * // Get first 10 PayReconciliationItems
+     * const payReconciliationItems = await prisma.payReconciliationItem.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const payReconciliationItemWithIdOnly = await prisma.payReconciliationItem.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PayReconciliationItemFindManyArgs>(args?: SelectSubset<T, PayReconciliationItemFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayReconciliationItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PayReconciliationItem.
+     * @param {PayReconciliationItemCreateArgs} args - Arguments to create a PayReconciliationItem.
+     * @example
+     * // Create one PayReconciliationItem
+     * const PayReconciliationItem = await prisma.payReconciliationItem.create({
+     *   data: {
+     *     // ... data to create a PayReconciliationItem
+     *   }
+     * })
+     * 
+     */
+    create<T extends PayReconciliationItemCreateArgs>(args: SelectSubset<T, PayReconciliationItemCreateArgs<ExtArgs>>): Prisma__PayReconciliationItemClient<$Result.GetResult<Prisma.$PayReconciliationItemPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PayReconciliationItems.
+     * @param {PayReconciliationItemCreateManyArgs} args - Arguments to create many PayReconciliationItems.
+     * @example
+     * // Create many PayReconciliationItems
+     * const payReconciliationItem = await prisma.payReconciliationItem.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PayReconciliationItemCreateManyArgs>(args?: SelectSubset<T, PayReconciliationItemCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a PayReconciliationItem.
+     * @param {PayReconciliationItemDeleteArgs} args - Arguments to delete one PayReconciliationItem.
+     * @example
+     * // Delete one PayReconciliationItem
+     * const PayReconciliationItem = await prisma.payReconciliationItem.delete({
+     *   where: {
+     *     // ... filter to delete one PayReconciliationItem
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PayReconciliationItemDeleteArgs>(args: SelectSubset<T, PayReconciliationItemDeleteArgs<ExtArgs>>): Prisma__PayReconciliationItemClient<$Result.GetResult<Prisma.$PayReconciliationItemPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PayReconciliationItem.
+     * @param {PayReconciliationItemUpdateArgs} args - Arguments to update one PayReconciliationItem.
+     * @example
+     * // Update one PayReconciliationItem
+     * const payReconciliationItem = await prisma.payReconciliationItem.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PayReconciliationItemUpdateArgs>(args: SelectSubset<T, PayReconciliationItemUpdateArgs<ExtArgs>>): Prisma__PayReconciliationItemClient<$Result.GetResult<Prisma.$PayReconciliationItemPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PayReconciliationItems.
+     * @param {PayReconciliationItemDeleteManyArgs} args - Arguments to filter PayReconciliationItems to delete.
+     * @example
+     * // Delete a few PayReconciliationItems
+     * const { count } = await prisma.payReconciliationItem.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PayReconciliationItemDeleteManyArgs>(args?: SelectSubset<T, PayReconciliationItemDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PayReconciliationItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayReconciliationItemUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PayReconciliationItems
+     * const payReconciliationItem = await prisma.payReconciliationItem.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PayReconciliationItemUpdateManyArgs>(args: SelectSubset<T, PayReconciliationItemUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PayReconciliationItem.
+     * @param {PayReconciliationItemUpsertArgs} args - Arguments to update or create a PayReconciliationItem.
+     * @example
+     * // Update or create a PayReconciliationItem
+     * const payReconciliationItem = await prisma.payReconciliationItem.upsert({
+     *   create: {
+     *     // ... data to create a PayReconciliationItem
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PayReconciliationItem we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PayReconciliationItemUpsertArgs>(args: SelectSubset<T, PayReconciliationItemUpsertArgs<ExtArgs>>): Prisma__PayReconciliationItemClient<$Result.GetResult<Prisma.$PayReconciliationItemPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayReconciliationItems that matches the filter.
+     * @param {PayReconciliationItemFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const payReconciliationItem = await prisma.payReconciliationItem.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: PayReconciliationItemFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a PayReconciliationItem.
+     * @param {PayReconciliationItemAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const payReconciliationItem = await prisma.payReconciliationItem.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: PayReconciliationItemAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of PayReconciliationItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayReconciliationItemCountArgs} args - Arguments to filter PayReconciliationItems to count.
+     * @example
+     * // Count the number of PayReconciliationItems
+     * const count = await prisma.payReconciliationItem.count({
+     *   where: {
+     *     // ... the filter for the PayReconciliationItems we want to count
+     *   }
+     * })
+    **/
+    count<T extends PayReconciliationItemCountArgs>(
+      args?: Subset<T, PayReconciliationItemCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PayReconciliationItemCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PayReconciliationItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayReconciliationItemAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PayReconciliationItemAggregateArgs>(args: Subset<T, PayReconciliationItemAggregateArgs>): Prisma.PrismaPromise<GetPayReconciliationItemAggregateType<T>>
+
+    /**
+     * Group by PayReconciliationItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayReconciliationItemGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PayReconciliationItemGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PayReconciliationItemGroupByArgs['orderBy'] }
+        : { orderBy?: PayReconciliationItemGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PayReconciliationItemGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPayReconciliationItemGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PayReconciliationItem model
+   */
+  readonly fields: PayReconciliationItemFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PayReconciliationItem.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PayReconciliationItemClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PayReconciliationItem model
+   */
+  interface PayReconciliationItemFieldRefs {
+    readonly id: FieldRef<"PayReconciliationItem", 'String'>
+    readonly reconId: FieldRef<"PayReconciliationItem", 'String'>
+    readonly bookingId: FieldRef<"PayReconciliationItem", 'String'>
+    readonly attemptId: FieldRef<"PayReconciliationItem", 'String'>
+    readonly orderId: FieldRef<"PayReconciliationItem", 'String'>
+    readonly paymentId: FieldRef<"PayReconciliationItem", 'String'>
+    readonly kind: FieldRef<"PayReconciliationItem", 'String'>
+    readonly severity: FieldRef<"PayReconciliationItem", 'String'>
+    readonly status: FieldRef<"PayReconciliationItem", 'String'>
+    readonly expectedAmountPaise: FieldRef<"PayReconciliationItem", 'BigInt'>
+    readonly actualAmountPaise: FieldRef<"PayReconciliationItem", 'BigInt'>
+    readonly detail: FieldRef<"PayReconciliationItem", 'String'>
+    readonly createdAt: FieldRef<"PayReconciliationItem", 'DateTime'>
+    readonly resolvedAt: FieldRef<"PayReconciliationItem", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PayReconciliationItem findUnique
+   */
+  export type PayReconciliationItemFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayReconciliationItem
+     */
+    select?: PayReconciliationItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayReconciliationItem
+     */
+    omit?: PayReconciliationItemOmit<ExtArgs> | null
+    /**
+     * Filter, which PayReconciliationItem to fetch.
+     */
+    where: PayReconciliationItemWhereUniqueInput
+  }
+
+  /**
+   * PayReconciliationItem findUniqueOrThrow
+   */
+  export type PayReconciliationItemFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayReconciliationItem
+     */
+    select?: PayReconciliationItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayReconciliationItem
+     */
+    omit?: PayReconciliationItemOmit<ExtArgs> | null
+    /**
+     * Filter, which PayReconciliationItem to fetch.
+     */
+    where: PayReconciliationItemWhereUniqueInput
+  }
+
+  /**
+   * PayReconciliationItem findFirst
+   */
+  export type PayReconciliationItemFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayReconciliationItem
+     */
+    select?: PayReconciliationItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayReconciliationItem
+     */
+    omit?: PayReconciliationItemOmit<ExtArgs> | null
+    /**
+     * Filter, which PayReconciliationItem to fetch.
+     */
+    where?: PayReconciliationItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayReconciliationItems to fetch.
+     */
+    orderBy?: PayReconciliationItemOrderByWithRelationInput | PayReconciliationItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayReconciliationItems.
+     */
+    cursor?: PayReconciliationItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayReconciliationItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayReconciliationItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayReconciliationItems.
+     */
+    distinct?: PayReconciliationItemScalarFieldEnum | PayReconciliationItemScalarFieldEnum[]
+  }
+
+  /**
+   * PayReconciliationItem findFirstOrThrow
+   */
+  export type PayReconciliationItemFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayReconciliationItem
+     */
+    select?: PayReconciliationItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayReconciliationItem
+     */
+    omit?: PayReconciliationItemOmit<ExtArgs> | null
+    /**
+     * Filter, which PayReconciliationItem to fetch.
+     */
+    where?: PayReconciliationItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayReconciliationItems to fetch.
+     */
+    orderBy?: PayReconciliationItemOrderByWithRelationInput | PayReconciliationItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayReconciliationItems.
+     */
+    cursor?: PayReconciliationItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayReconciliationItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayReconciliationItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayReconciliationItems.
+     */
+    distinct?: PayReconciliationItemScalarFieldEnum | PayReconciliationItemScalarFieldEnum[]
+  }
+
+  /**
+   * PayReconciliationItem findMany
+   */
+  export type PayReconciliationItemFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayReconciliationItem
+     */
+    select?: PayReconciliationItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayReconciliationItem
+     */
+    omit?: PayReconciliationItemOmit<ExtArgs> | null
+    /**
+     * Filter, which PayReconciliationItems to fetch.
+     */
+    where?: PayReconciliationItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayReconciliationItems to fetch.
+     */
+    orderBy?: PayReconciliationItemOrderByWithRelationInput | PayReconciliationItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PayReconciliationItems.
+     */
+    cursor?: PayReconciliationItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayReconciliationItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayReconciliationItems.
+     */
+    skip?: number
+    distinct?: PayReconciliationItemScalarFieldEnum | PayReconciliationItemScalarFieldEnum[]
+  }
+
+  /**
+   * PayReconciliationItem create
+   */
+  export type PayReconciliationItemCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayReconciliationItem
+     */
+    select?: PayReconciliationItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayReconciliationItem
+     */
+    omit?: PayReconciliationItemOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PayReconciliationItem.
+     */
+    data: XOR<PayReconciliationItemCreateInput, PayReconciliationItemUncheckedCreateInput>
+  }
+
+  /**
+   * PayReconciliationItem createMany
+   */
+  export type PayReconciliationItemCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PayReconciliationItems.
+     */
+    data: PayReconciliationItemCreateManyInput | PayReconciliationItemCreateManyInput[]
+  }
+
+  /**
+   * PayReconciliationItem update
+   */
+  export type PayReconciliationItemUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayReconciliationItem
+     */
+    select?: PayReconciliationItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayReconciliationItem
+     */
+    omit?: PayReconciliationItemOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PayReconciliationItem.
+     */
+    data: XOR<PayReconciliationItemUpdateInput, PayReconciliationItemUncheckedUpdateInput>
+    /**
+     * Choose, which PayReconciliationItem to update.
+     */
+    where: PayReconciliationItemWhereUniqueInput
+  }
+
+  /**
+   * PayReconciliationItem updateMany
+   */
+  export type PayReconciliationItemUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PayReconciliationItems.
+     */
+    data: XOR<PayReconciliationItemUpdateManyMutationInput, PayReconciliationItemUncheckedUpdateManyInput>
+    /**
+     * Filter which PayReconciliationItems to update
+     */
+    where?: PayReconciliationItemWhereInput
+    /**
+     * Limit how many PayReconciliationItems to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayReconciliationItem upsert
+   */
+  export type PayReconciliationItemUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayReconciliationItem
+     */
+    select?: PayReconciliationItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayReconciliationItem
+     */
+    omit?: PayReconciliationItemOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PayReconciliationItem to update in case it exists.
+     */
+    where: PayReconciliationItemWhereUniqueInput
+    /**
+     * In case the PayReconciliationItem found by the `where` argument doesn't exist, create a new PayReconciliationItem with this data.
+     */
+    create: XOR<PayReconciliationItemCreateInput, PayReconciliationItemUncheckedCreateInput>
+    /**
+     * In case the PayReconciliationItem was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PayReconciliationItemUpdateInput, PayReconciliationItemUncheckedUpdateInput>
+  }
+
+  /**
+   * PayReconciliationItem delete
+   */
+  export type PayReconciliationItemDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayReconciliationItem
+     */
+    select?: PayReconciliationItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayReconciliationItem
+     */
+    omit?: PayReconciliationItemOmit<ExtArgs> | null
+    /**
+     * Filter which PayReconciliationItem to delete.
+     */
+    where: PayReconciliationItemWhereUniqueInput
+  }
+
+  /**
+   * PayReconciliationItem deleteMany
+   */
+  export type PayReconciliationItemDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayReconciliationItems to delete
+     */
+    where?: PayReconciliationItemWhereInput
+    /**
+     * Limit how many PayReconciliationItems to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayReconciliationItem findRaw
+   */
+  export type PayReconciliationItemFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayReconciliationItem aggregateRaw
+   */
+  export type PayReconciliationItemAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayReconciliationItem without action
+   */
+  export type PayReconciliationItemDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayReconciliationItem
+     */
+    select?: PayReconciliationItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayReconciliationItem
+     */
+    omit?: PayReconciliationItemOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PayDeliverableSubmission
+   */
+
+  export type AggregatePayDeliverableSubmission = {
+    _count: PayDeliverableSubmissionCountAggregateOutputType | null
+    _avg: PayDeliverableSubmissionAvgAggregateOutputType | null
+    _sum: PayDeliverableSubmissionSumAggregateOutputType | null
+    _min: PayDeliverableSubmissionMinAggregateOutputType | null
+    _max: PayDeliverableSubmissionMaxAggregateOutputType | null
+  }
+
+  export type PayDeliverableSubmissionAvgAggregateOutputType = {
+    version: number | null
+    assetVersion: number | null
+    sizeBytes: number | null
+  }
+
+  export type PayDeliverableSubmissionSumAggregateOutputType = {
+    version: number | null
+    assetVersion: number | null
+    sizeBytes: number | null
+  }
+
+  export type PayDeliverableSubmissionMinAggregateOutputType = {
+    id: string | null
+    submissionId: string | null
+    bookingId: string | null
+    kind: string | null
+    version: number | null
+    status: string | null
+    submittedBy: string | null
+    assetId: string | null
+    assetVersion: number | null
+    fileName: string | null
+    contentType: string | null
+    sizeBytes: number | null
+    scriptText: string | null
+    notes: string | null
+    reviewDecision: string | null
+    reviewReason: string | null
+    reviewedBy: string | null
+    reviewedAt: Date | null
+    reviewDeadlineAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PayDeliverableSubmissionMaxAggregateOutputType = {
+    id: string | null
+    submissionId: string | null
+    bookingId: string | null
+    kind: string | null
+    version: number | null
+    status: string | null
+    submittedBy: string | null
+    assetId: string | null
+    assetVersion: number | null
+    fileName: string | null
+    contentType: string | null
+    sizeBytes: number | null
+    scriptText: string | null
+    notes: string | null
+    reviewDecision: string | null
+    reviewReason: string | null
+    reviewedBy: string | null
+    reviewedAt: Date | null
+    reviewDeadlineAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PayDeliverableSubmissionCountAggregateOutputType = {
+    id: number
+    submissionId: number
+    bookingId: number
+    kind: number
+    version: number
+    status: number
+    submittedBy: number
+    assetId: number
+    assetVersion: number
+    fileName: number
+    contentType: number
+    sizeBytes: number
+    scriptText: number
+    notes: number
+    reviewDecision: number
+    reviewReason: number
+    reviewedBy: number
+    reviewedAt: number
+    reviewDeadlineAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type PayDeliverableSubmissionAvgAggregateInputType = {
+    version?: true
+    assetVersion?: true
+    sizeBytes?: true
+  }
+
+  export type PayDeliverableSubmissionSumAggregateInputType = {
+    version?: true
+    assetVersion?: true
+    sizeBytes?: true
+  }
+
+  export type PayDeliverableSubmissionMinAggregateInputType = {
+    id?: true
+    submissionId?: true
+    bookingId?: true
+    kind?: true
+    version?: true
+    status?: true
+    submittedBy?: true
+    assetId?: true
+    assetVersion?: true
+    fileName?: true
+    contentType?: true
+    sizeBytes?: true
+    scriptText?: true
+    notes?: true
+    reviewDecision?: true
+    reviewReason?: true
+    reviewedBy?: true
+    reviewedAt?: true
+    reviewDeadlineAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PayDeliverableSubmissionMaxAggregateInputType = {
+    id?: true
+    submissionId?: true
+    bookingId?: true
+    kind?: true
+    version?: true
+    status?: true
+    submittedBy?: true
+    assetId?: true
+    assetVersion?: true
+    fileName?: true
+    contentType?: true
+    sizeBytes?: true
+    scriptText?: true
+    notes?: true
+    reviewDecision?: true
+    reviewReason?: true
+    reviewedBy?: true
+    reviewedAt?: true
+    reviewDeadlineAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PayDeliverableSubmissionCountAggregateInputType = {
+    id?: true
+    submissionId?: true
+    bookingId?: true
+    kind?: true
+    version?: true
+    status?: true
+    submittedBy?: true
+    assetId?: true
+    assetVersion?: true
+    fileName?: true
+    contentType?: true
+    sizeBytes?: true
+    scriptText?: true
+    notes?: true
+    reviewDecision?: true
+    reviewReason?: true
+    reviewedBy?: true
+    reviewedAt?: true
+    reviewDeadlineAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type PayDeliverableSubmissionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayDeliverableSubmission to aggregate.
+     */
+    where?: PayDeliverableSubmissionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayDeliverableSubmissions to fetch.
+     */
+    orderBy?: PayDeliverableSubmissionOrderByWithRelationInput | PayDeliverableSubmissionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PayDeliverableSubmissionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayDeliverableSubmissions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayDeliverableSubmissions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PayDeliverableSubmissions
+    **/
+    _count?: true | PayDeliverableSubmissionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PayDeliverableSubmissionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PayDeliverableSubmissionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PayDeliverableSubmissionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PayDeliverableSubmissionMaxAggregateInputType
+  }
+
+  export type GetPayDeliverableSubmissionAggregateType<T extends PayDeliverableSubmissionAggregateArgs> = {
+        [P in keyof T & keyof AggregatePayDeliverableSubmission]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePayDeliverableSubmission[P]>
+      : GetScalarType<T[P], AggregatePayDeliverableSubmission[P]>
+  }
+
+
+
+
+  export type PayDeliverableSubmissionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PayDeliverableSubmissionWhereInput
+    orderBy?: PayDeliverableSubmissionOrderByWithAggregationInput | PayDeliverableSubmissionOrderByWithAggregationInput[]
+    by: PayDeliverableSubmissionScalarFieldEnum[] | PayDeliverableSubmissionScalarFieldEnum
+    having?: PayDeliverableSubmissionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PayDeliverableSubmissionCountAggregateInputType | true
+    _avg?: PayDeliverableSubmissionAvgAggregateInputType
+    _sum?: PayDeliverableSubmissionSumAggregateInputType
+    _min?: PayDeliverableSubmissionMinAggregateInputType
+    _max?: PayDeliverableSubmissionMaxAggregateInputType
+  }
+
+  export type PayDeliverableSubmissionGroupByOutputType = {
+    id: string
+    submissionId: string
+    bookingId: string
+    kind: string
+    version: number
+    status: string
+    submittedBy: string
+    assetId: string | null
+    assetVersion: number | null
+    fileName: string | null
+    contentType: string | null
+    sizeBytes: number | null
+    scriptText: string | null
+    notes: string | null
+    reviewDecision: string | null
+    reviewReason: string | null
+    reviewedBy: string | null
+    reviewedAt: Date | null
+    reviewDeadlineAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: PayDeliverableSubmissionCountAggregateOutputType | null
+    _avg: PayDeliverableSubmissionAvgAggregateOutputType | null
+    _sum: PayDeliverableSubmissionSumAggregateOutputType | null
+    _min: PayDeliverableSubmissionMinAggregateOutputType | null
+    _max: PayDeliverableSubmissionMaxAggregateOutputType | null
+  }
+
+  type GetPayDeliverableSubmissionGroupByPayload<T extends PayDeliverableSubmissionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PayDeliverableSubmissionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PayDeliverableSubmissionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PayDeliverableSubmissionGroupByOutputType[P]>
+            : GetScalarType<T[P], PayDeliverableSubmissionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PayDeliverableSubmissionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    submissionId?: boolean
+    bookingId?: boolean
+    kind?: boolean
+    version?: boolean
+    status?: boolean
+    submittedBy?: boolean
+    assetId?: boolean
+    assetVersion?: boolean
+    fileName?: boolean
+    contentType?: boolean
+    sizeBytes?: boolean
+    scriptText?: boolean
+    notes?: boolean
+    reviewDecision?: boolean
+    reviewReason?: boolean
+    reviewedBy?: boolean
+    reviewedAt?: boolean
+    reviewDeadlineAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["payDeliverableSubmission"]>
+
+
+
+  export type PayDeliverableSubmissionSelectScalar = {
+    id?: boolean
+    submissionId?: boolean
+    bookingId?: boolean
+    kind?: boolean
+    version?: boolean
+    status?: boolean
+    submittedBy?: boolean
+    assetId?: boolean
+    assetVersion?: boolean
+    fileName?: boolean
+    contentType?: boolean
+    sizeBytes?: boolean
+    scriptText?: boolean
+    notes?: boolean
+    reviewDecision?: boolean
+    reviewReason?: boolean
+    reviewedBy?: boolean
+    reviewedAt?: boolean
+    reviewDeadlineAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type PayDeliverableSubmissionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "submissionId" | "bookingId" | "kind" | "version" | "status" | "submittedBy" | "assetId" | "assetVersion" | "fileName" | "contentType" | "sizeBytes" | "scriptText" | "notes" | "reviewDecision" | "reviewReason" | "reviewedBy" | "reviewedAt" | "reviewDeadlineAt" | "createdAt" | "updatedAt", ExtArgs["result"]["payDeliverableSubmission"]>
+
+  export type $PayDeliverableSubmissionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PayDeliverableSubmission"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      submissionId: string
+      bookingId: string
+      kind: string
+      version: number
+      status: string
+      submittedBy: string
+      assetId: string | null
+      assetVersion: number | null
+      fileName: string | null
+      contentType: string | null
+      sizeBytes: number | null
+      scriptText: string | null
+      notes: string | null
+      reviewDecision: string | null
+      reviewReason: string | null
+      reviewedBy: string | null
+      reviewedAt: Date | null
+      reviewDeadlineAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["payDeliverableSubmission"]>
+    composites: {}
+  }
+
+  type PayDeliverableSubmissionGetPayload<S extends boolean | null | undefined | PayDeliverableSubmissionDefaultArgs> = $Result.GetResult<Prisma.$PayDeliverableSubmissionPayload, S>
+
+  type PayDeliverableSubmissionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PayDeliverableSubmissionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PayDeliverableSubmissionCountAggregateInputType | true
+    }
+
+  export interface PayDeliverableSubmissionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PayDeliverableSubmission'], meta: { name: 'PayDeliverableSubmission' } }
+    /**
+     * Find zero or one PayDeliverableSubmission that matches the filter.
+     * @param {PayDeliverableSubmissionFindUniqueArgs} args - Arguments to find a PayDeliverableSubmission
+     * @example
+     * // Get one PayDeliverableSubmission
+     * const payDeliverableSubmission = await prisma.payDeliverableSubmission.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PayDeliverableSubmissionFindUniqueArgs>(args: SelectSubset<T, PayDeliverableSubmissionFindUniqueArgs<ExtArgs>>): Prisma__PayDeliverableSubmissionClient<$Result.GetResult<Prisma.$PayDeliverableSubmissionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PayDeliverableSubmission that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PayDeliverableSubmissionFindUniqueOrThrowArgs} args - Arguments to find a PayDeliverableSubmission
+     * @example
+     * // Get one PayDeliverableSubmission
+     * const payDeliverableSubmission = await prisma.payDeliverableSubmission.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PayDeliverableSubmissionFindUniqueOrThrowArgs>(args: SelectSubset<T, PayDeliverableSubmissionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PayDeliverableSubmissionClient<$Result.GetResult<Prisma.$PayDeliverableSubmissionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayDeliverableSubmission that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayDeliverableSubmissionFindFirstArgs} args - Arguments to find a PayDeliverableSubmission
+     * @example
+     * // Get one PayDeliverableSubmission
+     * const payDeliverableSubmission = await prisma.payDeliverableSubmission.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PayDeliverableSubmissionFindFirstArgs>(args?: SelectSubset<T, PayDeliverableSubmissionFindFirstArgs<ExtArgs>>): Prisma__PayDeliverableSubmissionClient<$Result.GetResult<Prisma.$PayDeliverableSubmissionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayDeliverableSubmission that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayDeliverableSubmissionFindFirstOrThrowArgs} args - Arguments to find a PayDeliverableSubmission
+     * @example
+     * // Get one PayDeliverableSubmission
+     * const payDeliverableSubmission = await prisma.payDeliverableSubmission.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PayDeliverableSubmissionFindFirstOrThrowArgs>(args?: SelectSubset<T, PayDeliverableSubmissionFindFirstOrThrowArgs<ExtArgs>>): Prisma__PayDeliverableSubmissionClient<$Result.GetResult<Prisma.$PayDeliverableSubmissionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayDeliverableSubmissions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayDeliverableSubmissionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PayDeliverableSubmissions
+     * const payDeliverableSubmissions = await prisma.payDeliverableSubmission.findMany()
+     * 
+     * // Get first 10 PayDeliverableSubmissions
+     * const payDeliverableSubmissions = await prisma.payDeliverableSubmission.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const payDeliverableSubmissionWithIdOnly = await prisma.payDeliverableSubmission.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PayDeliverableSubmissionFindManyArgs>(args?: SelectSubset<T, PayDeliverableSubmissionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayDeliverableSubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PayDeliverableSubmission.
+     * @param {PayDeliverableSubmissionCreateArgs} args - Arguments to create a PayDeliverableSubmission.
+     * @example
+     * // Create one PayDeliverableSubmission
+     * const PayDeliverableSubmission = await prisma.payDeliverableSubmission.create({
+     *   data: {
+     *     // ... data to create a PayDeliverableSubmission
+     *   }
+     * })
+     * 
+     */
+    create<T extends PayDeliverableSubmissionCreateArgs>(args: SelectSubset<T, PayDeliverableSubmissionCreateArgs<ExtArgs>>): Prisma__PayDeliverableSubmissionClient<$Result.GetResult<Prisma.$PayDeliverableSubmissionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PayDeliverableSubmissions.
+     * @param {PayDeliverableSubmissionCreateManyArgs} args - Arguments to create many PayDeliverableSubmissions.
+     * @example
+     * // Create many PayDeliverableSubmissions
+     * const payDeliverableSubmission = await prisma.payDeliverableSubmission.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PayDeliverableSubmissionCreateManyArgs>(args?: SelectSubset<T, PayDeliverableSubmissionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a PayDeliverableSubmission.
+     * @param {PayDeliverableSubmissionDeleteArgs} args - Arguments to delete one PayDeliverableSubmission.
+     * @example
+     * // Delete one PayDeliverableSubmission
+     * const PayDeliverableSubmission = await prisma.payDeliverableSubmission.delete({
+     *   where: {
+     *     // ... filter to delete one PayDeliverableSubmission
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PayDeliverableSubmissionDeleteArgs>(args: SelectSubset<T, PayDeliverableSubmissionDeleteArgs<ExtArgs>>): Prisma__PayDeliverableSubmissionClient<$Result.GetResult<Prisma.$PayDeliverableSubmissionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PayDeliverableSubmission.
+     * @param {PayDeliverableSubmissionUpdateArgs} args - Arguments to update one PayDeliverableSubmission.
+     * @example
+     * // Update one PayDeliverableSubmission
+     * const payDeliverableSubmission = await prisma.payDeliverableSubmission.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PayDeliverableSubmissionUpdateArgs>(args: SelectSubset<T, PayDeliverableSubmissionUpdateArgs<ExtArgs>>): Prisma__PayDeliverableSubmissionClient<$Result.GetResult<Prisma.$PayDeliverableSubmissionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PayDeliverableSubmissions.
+     * @param {PayDeliverableSubmissionDeleteManyArgs} args - Arguments to filter PayDeliverableSubmissions to delete.
+     * @example
+     * // Delete a few PayDeliverableSubmissions
+     * const { count } = await prisma.payDeliverableSubmission.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PayDeliverableSubmissionDeleteManyArgs>(args?: SelectSubset<T, PayDeliverableSubmissionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PayDeliverableSubmissions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayDeliverableSubmissionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PayDeliverableSubmissions
+     * const payDeliverableSubmission = await prisma.payDeliverableSubmission.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PayDeliverableSubmissionUpdateManyArgs>(args: SelectSubset<T, PayDeliverableSubmissionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PayDeliverableSubmission.
+     * @param {PayDeliverableSubmissionUpsertArgs} args - Arguments to update or create a PayDeliverableSubmission.
+     * @example
+     * // Update or create a PayDeliverableSubmission
+     * const payDeliverableSubmission = await prisma.payDeliverableSubmission.upsert({
+     *   create: {
+     *     // ... data to create a PayDeliverableSubmission
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PayDeliverableSubmission we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PayDeliverableSubmissionUpsertArgs>(args: SelectSubset<T, PayDeliverableSubmissionUpsertArgs<ExtArgs>>): Prisma__PayDeliverableSubmissionClient<$Result.GetResult<Prisma.$PayDeliverableSubmissionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayDeliverableSubmissions that matches the filter.
+     * @param {PayDeliverableSubmissionFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const payDeliverableSubmission = await prisma.payDeliverableSubmission.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: PayDeliverableSubmissionFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a PayDeliverableSubmission.
+     * @param {PayDeliverableSubmissionAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const payDeliverableSubmission = await prisma.payDeliverableSubmission.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: PayDeliverableSubmissionAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of PayDeliverableSubmissions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayDeliverableSubmissionCountArgs} args - Arguments to filter PayDeliverableSubmissions to count.
+     * @example
+     * // Count the number of PayDeliverableSubmissions
+     * const count = await prisma.payDeliverableSubmission.count({
+     *   where: {
+     *     // ... the filter for the PayDeliverableSubmissions we want to count
+     *   }
+     * })
+    **/
+    count<T extends PayDeliverableSubmissionCountArgs>(
+      args?: Subset<T, PayDeliverableSubmissionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PayDeliverableSubmissionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PayDeliverableSubmission.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayDeliverableSubmissionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PayDeliverableSubmissionAggregateArgs>(args: Subset<T, PayDeliverableSubmissionAggregateArgs>): Prisma.PrismaPromise<GetPayDeliverableSubmissionAggregateType<T>>
+
+    /**
+     * Group by PayDeliverableSubmission.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayDeliverableSubmissionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PayDeliverableSubmissionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PayDeliverableSubmissionGroupByArgs['orderBy'] }
+        : { orderBy?: PayDeliverableSubmissionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PayDeliverableSubmissionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPayDeliverableSubmissionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PayDeliverableSubmission model
+   */
+  readonly fields: PayDeliverableSubmissionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PayDeliverableSubmission.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PayDeliverableSubmissionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PayDeliverableSubmission model
+   */
+  interface PayDeliverableSubmissionFieldRefs {
+    readonly id: FieldRef<"PayDeliverableSubmission", 'String'>
+    readonly submissionId: FieldRef<"PayDeliverableSubmission", 'String'>
+    readonly bookingId: FieldRef<"PayDeliverableSubmission", 'String'>
+    readonly kind: FieldRef<"PayDeliverableSubmission", 'String'>
+    readonly version: FieldRef<"PayDeliverableSubmission", 'Int'>
+    readonly status: FieldRef<"PayDeliverableSubmission", 'String'>
+    readonly submittedBy: FieldRef<"PayDeliverableSubmission", 'String'>
+    readonly assetId: FieldRef<"PayDeliverableSubmission", 'String'>
+    readonly assetVersion: FieldRef<"PayDeliverableSubmission", 'Int'>
+    readonly fileName: FieldRef<"PayDeliverableSubmission", 'String'>
+    readonly contentType: FieldRef<"PayDeliverableSubmission", 'String'>
+    readonly sizeBytes: FieldRef<"PayDeliverableSubmission", 'Int'>
+    readonly scriptText: FieldRef<"PayDeliverableSubmission", 'String'>
+    readonly notes: FieldRef<"PayDeliverableSubmission", 'String'>
+    readonly reviewDecision: FieldRef<"PayDeliverableSubmission", 'String'>
+    readonly reviewReason: FieldRef<"PayDeliverableSubmission", 'String'>
+    readonly reviewedBy: FieldRef<"PayDeliverableSubmission", 'String'>
+    readonly reviewedAt: FieldRef<"PayDeliverableSubmission", 'DateTime'>
+    readonly reviewDeadlineAt: FieldRef<"PayDeliverableSubmission", 'DateTime'>
+    readonly createdAt: FieldRef<"PayDeliverableSubmission", 'DateTime'>
+    readonly updatedAt: FieldRef<"PayDeliverableSubmission", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PayDeliverableSubmission findUnique
+   */
+  export type PayDeliverableSubmissionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableSubmission
+     */
+    select?: PayDeliverableSubmissionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableSubmission
+     */
+    omit?: PayDeliverableSubmissionOmit<ExtArgs> | null
+    /**
+     * Filter, which PayDeliverableSubmission to fetch.
+     */
+    where: PayDeliverableSubmissionWhereUniqueInput
+  }
+
+  /**
+   * PayDeliverableSubmission findUniqueOrThrow
+   */
+  export type PayDeliverableSubmissionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableSubmission
+     */
+    select?: PayDeliverableSubmissionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableSubmission
+     */
+    omit?: PayDeliverableSubmissionOmit<ExtArgs> | null
+    /**
+     * Filter, which PayDeliverableSubmission to fetch.
+     */
+    where: PayDeliverableSubmissionWhereUniqueInput
+  }
+
+  /**
+   * PayDeliverableSubmission findFirst
+   */
+  export type PayDeliverableSubmissionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableSubmission
+     */
+    select?: PayDeliverableSubmissionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableSubmission
+     */
+    omit?: PayDeliverableSubmissionOmit<ExtArgs> | null
+    /**
+     * Filter, which PayDeliverableSubmission to fetch.
+     */
+    where?: PayDeliverableSubmissionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayDeliverableSubmissions to fetch.
+     */
+    orderBy?: PayDeliverableSubmissionOrderByWithRelationInput | PayDeliverableSubmissionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayDeliverableSubmissions.
+     */
+    cursor?: PayDeliverableSubmissionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayDeliverableSubmissions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayDeliverableSubmissions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayDeliverableSubmissions.
+     */
+    distinct?: PayDeliverableSubmissionScalarFieldEnum | PayDeliverableSubmissionScalarFieldEnum[]
+  }
+
+  /**
+   * PayDeliverableSubmission findFirstOrThrow
+   */
+  export type PayDeliverableSubmissionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableSubmission
+     */
+    select?: PayDeliverableSubmissionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableSubmission
+     */
+    omit?: PayDeliverableSubmissionOmit<ExtArgs> | null
+    /**
+     * Filter, which PayDeliverableSubmission to fetch.
+     */
+    where?: PayDeliverableSubmissionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayDeliverableSubmissions to fetch.
+     */
+    orderBy?: PayDeliverableSubmissionOrderByWithRelationInput | PayDeliverableSubmissionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayDeliverableSubmissions.
+     */
+    cursor?: PayDeliverableSubmissionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayDeliverableSubmissions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayDeliverableSubmissions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayDeliverableSubmissions.
+     */
+    distinct?: PayDeliverableSubmissionScalarFieldEnum | PayDeliverableSubmissionScalarFieldEnum[]
+  }
+
+  /**
+   * PayDeliverableSubmission findMany
+   */
+  export type PayDeliverableSubmissionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableSubmission
+     */
+    select?: PayDeliverableSubmissionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableSubmission
+     */
+    omit?: PayDeliverableSubmissionOmit<ExtArgs> | null
+    /**
+     * Filter, which PayDeliverableSubmissions to fetch.
+     */
+    where?: PayDeliverableSubmissionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayDeliverableSubmissions to fetch.
+     */
+    orderBy?: PayDeliverableSubmissionOrderByWithRelationInput | PayDeliverableSubmissionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PayDeliverableSubmissions.
+     */
+    cursor?: PayDeliverableSubmissionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayDeliverableSubmissions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayDeliverableSubmissions.
+     */
+    skip?: number
+    distinct?: PayDeliverableSubmissionScalarFieldEnum | PayDeliverableSubmissionScalarFieldEnum[]
+  }
+
+  /**
+   * PayDeliverableSubmission create
+   */
+  export type PayDeliverableSubmissionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableSubmission
+     */
+    select?: PayDeliverableSubmissionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableSubmission
+     */
+    omit?: PayDeliverableSubmissionOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PayDeliverableSubmission.
+     */
+    data: XOR<PayDeliverableSubmissionCreateInput, PayDeliverableSubmissionUncheckedCreateInput>
+  }
+
+  /**
+   * PayDeliverableSubmission createMany
+   */
+  export type PayDeliverableSubmissionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PayDeliverableSubmissions.
+     */
+    data: PayDeliverableSubmissionCreateManyInput | PayDeliverableSubmissionCreateManyInput[]
+  }
+
+  /**
+   * PayDeliverableSubmission update
+   */
+  export type PayDeliverableSubmissionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableSubmission
+     */
+    select?: PayDeliverableSubmissionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableSubmission
+     */
+    omit?: PayDeliverableSubmissionOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PayDeliverableSubmission.
+     */
+    data: XOR<PayDeliverableSubmissionUpdateInput, PayDeliverableSubmissionUncheckedUpdateInput>
+    /**
+     * Choose, which PayDeliverableSubmission to update.
+     */
+    where: PayDeliverableSubmissionWhereUniqueInput
+  }
+
+  /**
+   * PayDeliverableSubmission updateMany
+   */
+  export type PayDeliverableSubmissionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PayDeliverableSubmissions.
+     */
+    data: XOR<PayDeliverableSubmissionUpdateManyMutationInput, PayDeliverableSubmissionUncheckedUpdateManyInput>
+    /**
+     * Filter which PayDeliverableSubmissions to update
+     */
+    where?: PayDeliverableSubmissionWhereInput
+    /**
+     * Limit how many PayDeliverableSubmissions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayDeliverableSubmission upsert
+   */
+  export type PayDeliverableSubmissionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableSubmission
+     */
+    select?: PayDeliverableSubmissionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableSubmission
+     */
+    omit?: PayDeliverableSubmissionOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PayDeliverableSubmission to update in case it exists.
+     */
+    where: PayDeliverableSubmissionWhereUniqueInput
+    /**
+     * In case the PayDeliverableSubmission found by the `where` argument doesn't exist, create a new PayDeliverableSubmission with this data.
+     */
+    create: XOR<PayDeliverableSubmissionCreateInput, PayDeliverableSubmissionUncheckedCreateInput>
+    /**
+     * In case the PayDeliverableSubmission was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PayDeliverableSubmissionUpdateInput, PayDeliverableSubmissionUncheckedUpdateInput>
+  }
+
+  /**
+   * PayDeliverableSubmission delete
+   */
+  export type PayDeliverableSubmissionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableSubmission
+     */
+    select?: PayDeliverableSubmissionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableSubmission
+     */
+    omit?: PayDeliverableSubmissionOmit<ExtArgs> | null
+    /**
+     * Filter which PayDeliverableSubmission to delete.
+     */
+    where: PayDeliverableSubmissionWhereUniqueInput
+  }
+
+  /**
+   * PayDeliverableSubmission deleteMany
+   */
+  export type PayDeliverableSubmissionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayDeliverableSubmissions to delete
+     */
+    where?: PayDeliverableSubmissionWhereInput
+    /**
+     * Limit how many PayDeliverableSubmissions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayDeliverableSubmission findRaw
+   */
+  export type PayDeliverableSubmissionFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayDeliverableSubmission aggregateRaw
+   */
+  export type PayDeliverableSubmissionAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayDeliverableSubmission without action
+   */
+  export type PayDeliverableSubmissionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableSubmission
+     */
+    select?: PayDeliverableSubmissionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableSubmission
+     */
+    omit?: PayDeliverableSubmissionOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PayDeliverableComment
+   */
+
+  export type AggregatePayDeliverableComment = {
+    _count: PayDeliverableCommentCountAggregateOutputType | null
+    _avg: PayDeliverableCommentAvgAggregateOutputType | null
+    _sum: PayDeliverableCommentSumAggregateOutputType | null
+    _min: PayDeliverableCommentMinAggregateOutputType | null
+    _max: PayDeliverableCommentMaxAggregateOutputType | null
+  }
+
+  export type PayDeliverableCommentAvgAggregateOutputType = {
+    submissionVersion: number | null
+  }
+
+  export type PayDeliverableCommentSumAggregateOutputType = {
+    submissionVersion: number | null
+  }
+
+  export type PayDeliverableCommentMinAggregateOutputType = {
+    id: string | null
+    commentId: string | null
+    bookingId: string | null
+    submissionId: string | null
+    submissionVersion: number | null
+    authorId: string | null
+    authorRole: string | null
+    body: string | null
+    createdAt: Date | null
+  }
+
+  export type PayDeliverableCommentMaxAggregateOutputType = {
+    id: string | null
+    commentId: string | null
+    bookingId: string | null
+    submissionId: string | null
+    submissionVersion: number | null
+    authorId: string | null
+    authorRole: string | null
+    body: string | null
+    createdAt: Date | null
+  }
+
+  export type PayDeliverableCommentCountAggregateOutputType = {
+    id: number
+    commentId: number
+    bookingId: number
+    submissionId: number
+    submissionVersion: number
+    authorId: number
+    authorRole: number
+    body: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PayDeliverableCommentAvgAggregateInputType = {
+    submissionVersion?: true
+  }
+
+  export type PayDeliverableCommentSumAggregateInputType = {
+    submissionVersion?: true
+  }
+
+  export type PayDeliverableCommentMinAggregateInputType = {
+    id?: true
+    commentId?: true
+    bookingId?: true
+    submissionId?: true
+    submissionVersion?: true
+    authorId?: true
+    authorRole?: true
+    body?: true
+    createdAt?: true
+  }
+
+  export type PayDeliverableCommentMaxAggregateInputType = {
+    id?: true
+    commentId?: true
+    bookingId?: true
+    submissionId?: true
+    submissionVersion?: true
+    authorId?: true
+    authorRole?: true
+    body?: true
+    createdAt?: true
+  }
+
+  export type PayDeliverableCommentCountAggregateInputType = {
+    id?: true
+    commentId?: true
+    bookingId?: true
+    submissionId?: true
+    submissionVersion?: true
+    authorId?: true
+    authorRole?: true
+    body?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PayDeliverableCommentAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayDeliverableComment to aggregate.
+     */
+    where?: PayDeliverableCommentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayDeliverableComments to fetch.
+     */
+    orderBy?: PayDeliverableCommentOrderByWithRelationInput | PayDeliverableCommentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PayDeliverableCommentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayDeliverableComments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayDeliverableComments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PayDeliverableComments
+    **/
+    _count?: true | PayDeliverableCommentCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PayDeliverableCommentAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PayDeliverableCommentSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PayDeliverableCommentMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PayDeliverableCommentMaxAggregateInputType
+  }
+
+  export type GetPayDeliverableCommentAggregateType<T extends PayDeliverableCommentAggregateArgs> = {
+        [P in keyof T & keyof AggregatePayDeliverableComment]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePayDeliverableComment[P]>
+      : GetScalarType<T[P], AggregatePayDeliverableComment[P]>
+  }
+
+
+
+
+  export type PayDeliverableCommentGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PayDeliverableCommentWhereInput
+    orderBy?: PayDeliverableCommentOrderByWithAggregationInput | PayDeliverableCommentOrderByWithAggregationInput[]
+    by: PayDeliverableCommentScalarFieldEnum[] | PayDeliverableCommentScalarFieldEnum
+    having?: PayDeliverableCommentScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PayDeliverableCommentCountAggregateInputType | true
+    _avg?: PayDeliverableCommentAvgAggregateInputType
+    _sum?: PayDeliverableCommentSumAggregateInputType
+    _min?: PayDeliverableCommentMinAggregateInputType
+    _max?: PayDeliverableCommentMaxAggregateInputType
+  }
+
+  export type PayDeliverableCommentGroupByOutputType = {
+    id: string
+    commentId: string
+    bookingId: string
+    submissionId: string
+    submissionVersion: number
+    authorId: string
+    authorRole: string
+    body: string
+    createdAt: Date
+    _count: PayDeliverableCommentCountAggregateOutputType | null
+    _avg: PayDeliverableCommentAvgAggregateOutputType | null
+    _sum: PayDeliverableCommentSumAggregateOutputType | null
+    _min: PayDeliverableCommentMinAggregateOutputType | null
+    _max: PayDeliverableCommentMaxAggregateOutputType | null
+  }
+
+  type GetPayDeliverableCommentGroupByPayload<T extends PayDeliverableCommentGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PayDeliverableCommentGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PayDeliverableCommentGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PayDeliverableCommentGroupByOutputType[P]>
+            : GetScalarType<T[P], PayDeliverableCommentGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PayDeliverableCommentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    commentId?: boolean
+    bookingId?: boolean
+    submissionId?: boolean
+    submissionVersion?: boolean
+    authorId?: boolean
+    authorRole?: boolean
+    body?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["payDeliverableComment"]>
+
+
+
+  export type PayDeliverableCommentSelectScalar = {
+    id?: boolean
+    commentId?: boolean
+    bookingId?: boolean
+    submissionId?: boolean
+    submissionVersion?: boolean
+    authorId?: boolean
+    authorRole?: boolean
+    body?: boolean
+    createdAt?: boolean
+  }
+
+  export type PayDeliverableCommentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "commentId" | "bookingId" | "submissionId" | "submissionVersion" | "authorId" | "authorRole" | "body" | "createdAt", ExtArgs["result"]["payDeliverableComment"]>
+
+  export type $PayDeliverableCommentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PayDeliverableComment"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      commentId: string
+      bookingId: string
+      submissionId: string
+      submissionVersion: number
+      authorId: string
+      authorRole: string
+      body: string
+      createdAt: Date
+    }, ExtArgs["result"]["payDeliverableComment"]>
+    composites: {}
+  }
+
+  type PayDeliverableCommentGetPayload<S extends boolean | null | undefined | PayDeliverableCommentDefaultArgs> = $Result.GetResult<Prisma.$PayDeliverableCommentPayload, S>
+
+  type PayDeliverableCommentCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PayDeliverableCommentFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PayDeliverableCommentCountAggregateInputType | true
+    }
+
+  export interface PayDeliverableCommentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PayDeliverableComment'], meta: { name: 'PayDeliverableComment' } }
+    /**
+     * Find zero or one PayDeliverableComment that matches the filter.
+     * @param {PayDeliverableCommentFindUniqueArgs} args - Arguments to find a PayDeliverableComment
+     * @example
+     * // Get one PayDeliverableComment
+     * const payDeliverableComment = await prisma.payDeliverableComment.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PayDeliverableCommentFindUniqueArgs>(args: SelectSubset<T, PayDeliverableCommentFindUniqueArgs<ExtArgs>>): Prisma__PayDeliverableCommentClient<$Result.GetResult<Prisma.$PayDeliverableCommentPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PayDeliverableComment that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PayDeliverableCommentFindUniqueOrThrowArgs} args - Arguments to find a PayDeliverableComment
+     * @example
+     * // Get one PayDeliverableComment
+     * const payDeliverableComment = await prisma.payDeliverableComment.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PayDeliverableCommentFindUniqueOrThrowArgs>(args: SelectSubset<T, PayDeliverableCommentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PayDeliverableCommentClient<$Result.GetResult<Prisma.$PayDeliverableCommentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayDeliverableComment that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayDeliverableCommentFindFirstArgs} args - Arguments to find a PayDeliverableComment
+     * @example
+     * // Get one PayDeliverableComment
+     * const payDeliverableComment = await prisma.payDeliverableComment.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PayDeliverableCommentFindFirstArgs>(args?: SelectSubset<T, PayDeliverableCommentFindFirstArgs<ExtArgs>>): Prisma__PayDeliverableCommentClient<$Result.GetResult<Prisma.$PayDeliverableCommentPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayDeliverableComment that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayDeliverableCommentFindFirstOrThrowArgs} args - Arguments to find a PayDeliverableComment
+     * @example
+     * // Get one PayDeliverableComment
+     * const payDeliverableComment = await prisma.payDeliverableComment.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PayDeliverableCommentFindFirstOrThrowArgs>(args?: SelectSubset<T, PayDeliverableCommentFindFirstOrThrowArgs<ExtArgs>>): Prisma__PayDeliverableCommentClient<$Result.GetResult<Prisma.$PayDeliverableCommentPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayDeliverableComments that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayDeliverableCommentFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PayDeliverableComments
+     * const payDeliverableComments = await prisma.payDeliverableComment.findMany()
+     * 
+     * // Get first 10 PayDeliverableComments
+     * const payDeliverableComments = await prisma.payDeliverableComment.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const payDeliverableCommentWithIdOnly = await prisma.payDeliverableComment.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PayDeliverableCommentFindManyArgs>(args?: SelectSubset<T, PayDeliverableCommentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayDeliverableCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PayDeliverableComment.
+     * @param {PayDeliverableCommentCreateArgs} args - Arguments to create a PayDeliverableComment.
+     * @example
+     * // Create one PayDeliverableComment
+     * const PayDeliverableComment = await prisma.payDeliverableComment.create({
+     *   data: {
+     *     // ... data to create a PayDeliverableComment
+     *   }
+     * })
+     * 
+     */
+    create<T extends PayDeliverableCommentCreateArgs>(args: SelectSubset<T, PayDeliverableCommentCreateArgs<ExtArgs>>): Prisma__PayDeliverableCommentClient<$Result.GetResult<Prisma.$PayDeliverableCommentPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PayDeliverableComments.
+     * @param {PayDeliverableCommentCreateManyArgs} args - Arguments to create many PayDeliverableComments.
+     * @example
+     * // Create many PayDeliverableComments
+     * const payDeliverableComment = await prisma.payDeliverableComment.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PayDeliverableCommentCreateManyArgs>(args?: SelectSubset<T, PayDeliverableCommentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a PayDeliverableComment.
+     * @param {PayDeliverableCommentDeleteArgs} args - Arguments to delete one PayDeliverableComment.
+     * @example
+     * // Delete one PayDeliverableComment
+     * const PayDeliverableComment = await prisma.payDeliverableComment.delete({
+     *   where: {
+     *     // ... filter to delete one PayDeliverableComment
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PayDeliverableCommentDeleteArgs>(args: SelectSubset<T, PayDeliverableCommentDeleteArgs<ExtArgs>>): Prisma__PayDeliverableCommentClient<$Result.GetResult<Prisma.$PayDeliverableCommentPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PayDeliverableComment.
+     * @param {PayDeliverableCommentUpdateArgs} args - Arguments to update one PayDeliverableComment.
+     * @example
+     * // Update one PayDeliverableComment
+     * const payDeliverableComment = await prisma.payDeliverableComment.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PayDeliverableCommentUpdateArgs>(args: SelectSubset<T, PayDeliverableCommentUpdateArgs<ExtArgs>>): Prisma__PayDeliverableCommentClient<$Result.GetResult<Prisma.$PayDeliverableCommentPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PayDeliverableComments.
+     * @param {PayDeliverableCommentDeleteManyArgs} args - Arguments to filter PayDeliverableComments to delete.
+     * @example
+     * // Delete a few PayDeliverableComments
+     * const { count } = await prisma.payDeliverableComment.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PayDeliverableCommentDeleteManyArgs>(args?: SelectSubset<T, PayDeliverableCommentDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PayDeliverableComments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayDeliverableCommentUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PayDeliverableComments
+     * const payDeliverableComment = await prisma.payDeliverableComment.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PayDeliverableCommentUpdateManyArgs>(args: SelectSubset<T, PayDeliverableCommentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PayDeliverableComment.
+     * @param {PayDeliverableCommentUpsertArgs} args - Arguments to update or create a PayDeliverableComment.
+     * @example
+     * // Update or create a PayDeliverableComment
+     * const payDeliverableComment = await prisma.payDeliverableComment.upsert({
+     *   create: {
+     *     // ... data to create a PayDeliverableComment
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PayDeliverableComment we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PayDeliverableCommentUpsertArgs>(args: SelectSubset<T, PayDeliverableCommentUpsertArgs<ExtArgs>>): Prisma__PayDeliverableCommentClient<$Result.GetResult<Prisma.$PayDeliverableCommentPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayDeliverableComments that matches the filter.
+     * @param {PayDeliverableCommentFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const payDeliverableComment = await prisma.payDeliverableComment.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: PayDeliverableCommentFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a PayDeliverableComment.
+     * @param {PayDeliverableCommentAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const payDeliverableComment = await prisma.payDeliverableComment.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: PayDeliverableCommentAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of PayDeliverableComments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayDeliverableCommentCountArgs} args - Arguments to filter PayDeliverableComments to count.
+     * @example
+     * // Count the number of PayDeliverableComments
+     * const count = await prisma.payDeliverableComment.count({
+     *   where: {
+     *     // ... the filter for the PayDeliverableComments we want to count
+     *   }
+     * })
+    **/
+    count<T extends PayDeliverableCommentCountArgs>(
+      args?: Subset<T, PayDeliverableCommentCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PayDeliverableCommentCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PayDeliverableComment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayDeliverableCommentAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PayDeliverableCommentAggregateArgs>(args: Subset<T, PayDeliverableCommentAggregateArgs>): Prisma.PrismaPromise<GetPayDeliverableCommentAggregateType<T>>
+
+    /**
+     * Group by PayDeliverableComment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayDeliverableCommentGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PayDeliverableCommentGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PayDeliverableCommentGroupByArgs['orderBy'] }
+        : { orderBy?: PayDeliverableCommentGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PayDeliverableCommentGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPayDeliverableCommentGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PayDeliverableComment model
+   */
+  readonly fields: PayDeliverableCommentFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PayDeliverableComment.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PayDeliverableCommentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PayDeliverableComment model
+   */
+  interface PayDeliverableCommentFieldRefs {
+    readonly id: FieldRef<"PayDeliverableComment", 'String'>
+    readonly commentId: FieldRef<"PayDeliverableComment", 'String'>
+    readonly bookingId: FieldRef<"PayDeliverableComment", 'String'>
+    readonly submissionId: FieldRef<"PayDeliverableComment", 'String'>
+    readonly submissionVersion: FieldRef<"PayDeliverableComment", 'Int'>
+    readonly authorId: FieldRef<"PayDeliverableComment", 'String'>
+    readonly authorRole: FieldRef<"PayDeliverableComment", 'String'>
+    readonly body: FieldRef<"PayDeliverableComment", 'String'>
+    readonly createdAt: FieldRef<"PayDeliverableComment", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PayDeliverableComment findUnique
+   */
+  export type PayDeliverableCommentFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableComment
+     */
+    select?: PayDeliverableCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableComment
+     */
+    omit?: PayDeliverableCommentOmit<ExtArgs> | null
+    /**
+     * Filter, which PayDeliverableComment to fetch.
+     */
+    where: PayDeliverableCommentWhereUniqueInput
+  }
+
+  /**
+   * PayDeliverableComment findUniqueOrThrow
+   */
+  export type PayDeliverableCommentFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableComment
+     */
+    select?: PayDeliverableCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableComment
+     */
+    omit?: PayDeliverableCommentOmit<ExtArgs> | null
+    /**
+     * Filter, which PayDeliverableComment to fetch.
+     */
+    where: PayDeliverableCommentWhereUniqueInput
+  }
+
+  /**
+   * PayDeliverableComment findFirst
+   */
+  export type PayDeliverableCommentFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableComment
+     */
+    select?: PayDeliverableCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableComment
+     */
+    omit?: PayDeliverableCommentOmit<ExtArgs> | null
+    /**
+     * Filter, which PayDeliverableComment to fetch.
+     */
+    where?: PayDeliverableCommentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayDeliverableComments to fetch.
+     */
+    orderBy?: PayDeliverableCommentOrderByWithRelationInput | PayDeliverableCommentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayDeliverableComments.
+     */
+    cursor?: PayDeliverableCommentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayDeliverableComments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayDeliverableComments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayDeliverableComments.
+     */
+    distinct?: PayDeliverableCommentScalarFieldEnum | PayDeliverableCommentScalarFieldEnum[]
+  }
+
+  /**
+   * PayDeliverableComment findFirstOrThrow
+   */
+  export type PayDeliverableCommentFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableComment
+     */
+    select?: PayDeliverableCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableComment
+     */
+    omit?: PayDeliverableCommentOmit<ExtArgs> | null
+    /**
+     * Filter, which PayDeliverableComment to fetch.
+     */
+    where?: PayDeliverableCommentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayDeliverableComments to fetch.
+     */
+    orderBy?: PayDeliverableCommentOrderByWithRelationInput | PayDeliverableCommentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayDeliverableComments.
+     */
+    cursor?: PayDeliverableCommentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayDeliverableComments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayDeliverableComments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayDeliverableComments.
+     */
+    distinct?: PayDeliverableCommentScalarFieldEnum | PayDeliverableCommentScalarFieldEnum[]
+  }
+
+  /**
+   * PayDeliverableComment findMany
+   */
+  export type PayDeliverableCommentFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableComment
+     */
+    select?: PayDeliverableCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableComment
+     */
+    omit?: PayDeliverableCommentOmit<ExtArgs> | null
+    /**
+     * Filter, which PayDeliverableComments to fetch.
+     */
+    where?: PayDeliverableCommentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayDeliverableComments to fetch.
+     */
+    orderBy?: PayDeliverableCommentOrderByWithRelationInput | PayDeliverableCommentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PayDeliverableComments.
+     */
+    cursor?: PayDeliverableCommentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayDeliverableComments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayDeliverableComments.
+     */
+    skip?: number
+    distinct?: PayDeliverableCommentScalarFieldEnum | PayDeliverableCommentScalarFieldEnum[]
+  }
+
+  /**
+   * PayDeliverableComment create
+   */
+  export type PayDeliverableCommentCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableComment
+     */
+    select?: PayDeliverableCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableComment
+     */
+    omit?: PayDeliverableCommentOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PayDeliverableComment.
+     */
+    data: XOR<PayDeliverableCommentCreateInput, PayDeliverableCommentUncheckedCreateInput>
+  }
+
+  /**
+   * PayDeliverableComment createMany
+   */
+  export type PayDeliverableCommentCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PayDeliverableComments.
+     */
+    data: PayDeliverableCommentCreateManyInput | PayDeliverableCommentCreateManyInput[]
+  }
+
+  /**
+   * PayDeliverableComment update
+   */
+  export type PayDeliverableCommentUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableComment
+     */
+    select?: PayDeliverableCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableComment
+     */
+    omit?: PayDeliverableCommentOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PayDeliverableComment.
+     */
+    data: XOR<PayDeliverableCommentUpdateInput, PayDeliverableCommentUncheckedUpdateInput>
+    /**
+     * Choose, which PayDeliverableComment to update.
+     */
+    where: PayDeliverableCommentWhereUniqueInput
+  }
+
+  /**
+   * PayDeliverableComment updateMany
+   */
+  export type PayDeliverableCommentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PayDeliverableComments.
+     */
+    data: XOR<PayDeliverableCommentUpdateManyMutationInput, PayDeliverableCommentUncheckedUpdateManyInput>
+    /**
+     * Filter which PayDeliverableComments to update
+     */
+    where?: PayDeliverableCommentWhereInput
+    /**
+     * Limit how many PayDeliverableComments to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayDeliverableComment upsert
+   */
+  export type PayDeliverableCommentUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableComment
+     */
+    select?: PayDeliverableCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableComment
+     */
+    omit?: PayDeliverableCommentOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PayDeliverableComment to update in case it exists.
+     */
+    where: PayDeliverableCommentWhereUniqueInput
+    /**
+     * In case the PayDeliverableComment found by the `where` argument doesn't exist, create a new PayDeliverableComment with this data.
+     */
+    create: XOR<PayDeliverableCommentCreateInput, PayDeliverableCommentUncheckedCreateInput>
+    /**
+     * In case the PayDeliverableComment was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PayDeliverableCommentUpdateInput, PayDeliverableCommentUncheckedUpdateInput>
+  }
+
+  /**
+   * PayDeliverableComment delete
+   */
+  export type PayDeliverableCommentDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableComment
+     */
+    select?: PayDeliverableCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableComment
+     */
+    omit?: PayDeliverableCommentOmit<ExtArgs> | null
+    /**
+     * Filter which PayDeliverableComment to delete.
+     */
+    where: PayDeliverableCommentWhereUniqueInput
+  }
+
+  /**
+   * PayDeliverableComment deleteMany
+   */
+  export type PayDeliverableCommentDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayDeliverableComments to delete
+     */
+    where?: PayDeliverableCommentWhereInput
+    /**
+     * Limit how many PayDeliverableComments to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayDeliverableComment findRaw
+   */
+  export type PayDeliverableCommentFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayDeliverableComment aggregateRaw
+   */
+  export type PayDeliverableCommentAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayDeliverableComment without action
+   */
+  export type PayDeliverableCommentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayDeliverableComment
+     */
+    select?: PayDeliverableCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayDeliverableComment
+     */
+    omit?: PayDeliverableCommentOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PayLiveLinkVerification
+   */
+
+  export type AggregatePayLiveLinkVerification = {
+    _count: PayLiveLinkVerificationCountAggregateOutputType | null
+    _min: PayLiveLinkVerificationMinAggregateOutputType | null
+    _max: PayLiveLinkVerificationMaxAggregateOutputType | null
+  }
+
+  export type PayLiveLinkVerificationMinAggregateOutputType = {
+    id: string | null
+    verificationId: string | null
+    bookingId: string | null
+    creatorId: string | null
+    platform: string | null
+    submittedUrl: string | null
+    extractedMediaId: string | null
+    status: string | null
+    verificationSource: string | null
+    evidenceJson: string | null
+    verifiedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PayLiveLinkVerificationMaxAggregateOutputType = {
+    id: string | null
+    verificationId: string | null
+    bookingId: string | null
+    creatorId: string | null
+    platform: string | null
+    submittedUrl: string | null
+    extractedMediaId: string | null
+    status: string | null
+    verificationSource: string | null
+    evidenceJson: string | null
+    verifiedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PayLiveLinkVerificationCountAggregateOutputType = {
+    id: number
+    verificationId: number
+    bookingId: number
+    creatorId: number
+    platform: number
+    submittedUrl: number
+    extractedMediaId: number
+    status: number
+    verificationSource: number
+    evidenceJson: number
+    verifiedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type PayLiveLinkVerificationMinAggregateInputType = {
+    id?: true
+    verificationId?: true
+    bookingId?: true
+    creatorId?: true
+    platform?: true
+    submittedUrl?: true
+    extractedMediaId?: true
+    status?: true
+    verificationSource?: true
+    evidenceJson?: true
+    verifiedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PayLiveLinkVerificationMaxAggregateInputType = {
+    id?: true
+    verificationId?: true
+    bookingId?: true
+    creatorId?: true
+    platform?: true
+    submittedUrl?: true
+    extractedMediaId?: true
+    status?: true
+    verificationSource?: true
+    evidenceJson?: true
+    verifiedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PayLiveLinkVerificationCountAggregateInputType = {
+    id?: true
+    verificationId?: true
+    bookingId?: true
+    creatorId?: true
+    platform?: true
+    submittedUrl?: true
+    extractedMediaId?: true
+    status?: true
+    verificationSource?: true
+    evidenceJson?: true
+    verifiedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type PayLiveLinkVerificationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayLiveLinkVerification to aggregate.
+     */
+    where?: PayLiveLinkVerificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayLiveLinkVerifications to fetch.
+     */
+    orderBy?: PayLiveLinkVerificationOrderByWithRelationInput | PayLiveLinkVerificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PayLiveLinkVerificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayLiveLinkVerifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayLiveLinkVerifications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PayLiveLinkVerifications
+    **/
+    _count?: true | PayLiveLinkVerificationCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PayLiveLinkVerificationMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PayLiveLinkVerificationMaxAggregateInputType
+  }
+
+  export type GetPayLiveLinkVerificationAggregateType<T extends PayLiveLinkVerificationAggregateArgs> = {
+        [P in keyof T & keyof AggregatePayLiveLinkVerification]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePayLiveLinkVerification[P]>
+      : GetScalarType<T[P], AggregatePayLiveLinkVerification[P]>
+  }
+
+
+
+
+  export type PayLiveLinkVerificationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PayLiveLinkVerificationWhereInput
+    orderBy?: PayLiveLinkVerificationOrderByWithAggregationInput | PayLiveLinkVerificationOrderByWithAggregationInput[]
+    by: PayLiveLinkVerificationScalarFieldEnum[] | PayLiveLinkVerificationScalarFieldEnum
+    having?: PayLiveLinkVerificationScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PayLiveLinkVerificationCountAggregateInputType | true
+    _min?: PayLiveLinkVerificationMinAggregateInputType
+    _max?: PayLiveLinkVerificationMaxAggregateInputType
+  }
+
+  export type PayLiveLinkVerificationGroupByOutputType = {
+    id: string
+    verificationId: string
+    bookingId: string
+    creatorId: string
+    platform: string
+    submittedUrl: string
+    extractedMediaId: string | null
+    status: string
+    verificationSource: string
+    evidenceJson: string
+    verifiedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: PayLiveLinkVerificationCountAggregateOutputType | null
+    _min: PayLiveLinkVerificationMinAggregateOutputType | null
+    _max: PayLiveLinkVerificationMaxAggregateOutputType | null
+  }
+
+  type GetPayLiveLinkVerificationGroupByPayload<T extends PayLiveLinkVerificationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PayLiveLinkVerificationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PayLiveLinkVerificationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PayLiveLinkVerificationGroupByOutputType[P]>
+            : GetScalarType<T[P], PayLiveLinkVerificationGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PayLiveLinkVerificationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    verificationId?: boolean
+    bookingId?: boolean
+    creatorId?: boolean
+    platform?: boolean
+    submittedUrl?: boolean
+    extractedMediaId?: boolean
+    status?: boolean
+    verificationSource?: boolean
+    evidenceJson?: boolean
+    verifiedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["payLiveLinkVerification"]>
+
+
+
+  export type PayLiveLinkVerificationSelectScalar = {
+    id?: boolean
+    verificationId?: boolean
+    bookingId?: boolean
+    creatorId?: boolean
+    platform?: boolean
+    submittedUrl?: boolean
+    extractedMediaId?: boolean
+    status?: boolean
+    verificationSource?: boolean
+    evidenceJson?: boolean
+    verifiedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type PayLiveLinkVerificationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "verificationId" | "bookingId" | "creatorId" | "platform" | "submittedUrl" | "extractedMediaId" | "status" | "verificationSource" | "evidenceJson" | "verifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["payLiveLinkVerification"]>
+
+  export type $PayLiveLinkVerificationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PayLiveLinkVerification"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      verificationId: string
+      bookingId: string
+      creatorId: string
+      platform: string
+      submittedUrl: string
+      extractedMediaId: string | null
+      status: string
+      verificationSource: string
+      evidenceJson: string
+      verifiedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["payLiveLinkVerification"]>
+    composites: {}
+  }
+
+  type PayLiveLinkVerificationGetPayload<S extends boolean | null | undefined | PayLiveLinkVerificationDefaultArgs> = $Result.GetResult<Prisma.$PayLiveLinkVerificationPayload, S>
+
+  type PayLiveLinkVerificationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PayLiveLinkVerificationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PayLiveLinkVerificationCountAggregateInputType | true
+    }
+
+  export interface PayLiveLinkVerificationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PayLiveLinkVerification'], meta: { name: 'PayLiveLinkVerification' } }
+    /**
+     * Find zero or one PayLiveLinkVerification that matches the filter.
+     * @param {PayLiveLinkVerificationFindUniqueArgs} args - Arguments to find a PayLiveLinkVerification
+     * @example
+     * // Get one PayLiveLinkVerification
+     * const payLiveLinkVerification = await prisma.payLiveLinkVerification.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PayLiveLinkVerificationFindUniqueArgs>(args: SelectSubset<T, PayLiveLinkVerificationFindUniqueArgs<ExtArgs>>): Prisma__PayLiveLinkVerificationClient<$Result.GetResult<Prisma.$PayLiveLinkVerificationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PayLiveLinkVerification that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PayLiveLinkVerificationFindUniqueOrThrowArgs} args - Arguments to find a PayLiveLinkVerification
+     * @example
+     * // Get one PayLiveLinkVerification
+     * const payLiveLinkVerification = await prisma.payLiveLinkVerification.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PayLiveLinkVerificationFindUniqueOrThrowArgs>(args: SelectSubset<T, PayLiveLinkVerificationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PayLiveLinkVerificationClient<$Result.GetResult<Prisma.$PayLiveLinkVerificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayLiveLinkVerification that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayLiveLinkVerificationFindFirstArgs} args - Arguments to find a PayLiveLinkVerification
+     * @example
+     * // Get one PayLiveLinkVerification
+     * const payLiveLinkVerification = await prisma.payLiveLinkVerification.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PayLiveLinkVerificationFindFirstArgs>(args?: SelectSubset<T, PayLiveLinkVerificationFindFirstArgs<ExtArgs>>): Prisma__PayLiveLinkVerificationClient<$Result.GetResult<Prisma.$PayLiveLinkVerificationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PayLiveLinkVerification that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayLiveLinkVerificationFindFirstOrThrowArgs} args - Arguments to find a PayLiveLinkVerification
+     * @example
+     * // Get one PayLiveLinkVerification
+     * const payLiveLinkVerification = await prisma.payLiveLinkVerification.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PayLiveLinkVerificationFindFirstOrThrowArgs>(args?: SelectSubset<T, PayLiveLinkVerificationFindFirstOrThrowArgs<ExtArgs>>): Prisma__PayLiveLinkVerificationClient<$Result.GetResult<Prisma.$PayLiveLinkVerificationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayLiveLinkVerifications that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayLiveLinkVerificationFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PayLiveLinkVerifications
+     * const payLiveLinkVerifications = await prisma.payLiveLinkVerification.findMany()
+     * 
+     * // Get first 10 PayLiveLinkVerifications
+     * const payLiveLinkVerifications = await prisma.payLiveLinkVerification.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const payLiveLinkVerificationWithIdOnly = await prisma.payLiveLinkVerification.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PayLiveLinkVerificationFindManyArgs>(args?: SelectSubset<T, PayLiveLinkVerificationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayLiveLinkVerificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PayLiveLinkVerification.
+     * @param {PayLiveLinkVerificationCreateArgs} args - Arguments to create a PayLiveLinkVerification.
+     * @example
+     * // Create one PayLiveLinkVerification
+     * const PayLiveLinkVerification = await prisma.payLiveLinkVerification.create({
+     *   data: {
+     *     // ... data to create a PayLiveLinkVerification
+     *   }
+     * })
+     * 
+     */
+    create<T extends PayLiveLinkVerificationCreateArgs>(args: SelectSubset<T, PayLiveLinkVerificationCreateArgs<ExtArgs>>): Prisma__PayLiveLinkVerificationClient<$Result.GetResult<Prisma.$PayLiveLinkVerificationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PayLiveLinkVerifications.
+     * @param {PayLiveLinkVerificationCreateManyArgs} args - Arguments to create many PayLiveLinkVerifications.
+     * @example
+     * // Create many PayLiveLinkVerifications
+     * const payLiveLinkVerification = await prisma.payLiveLinkVerification.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PayLiveLinkVerificationCreateManyArgs>(args?: SelectSubset<T, PayLiveLinkVerificationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a PayLiveLinkVerification.
+     * @param {PayLiveLinkVerificationDeleteArgs} args - Arguments to delete one PayLiveLinkVerification.
+     * @example
+     * // Delete one PayLiveLinkVerification
+     * const PayLiveLinkVerification = await prisma.payLiveLinkVerification.delete({
+     *   where: {
+     *     // ... filter to delete one PayLiveLinkVerification
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PayLiveLinkVerificationDeleteArgs>(args: SelectSubset<T, PayLiveLinkVerificationDeleteArgs<ExtArgs>>): Prisma__PayLiveLinkVerificationClient<$Result.GetResult<Prisma.$PayLiveLinkVerificationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PayLiveLinkVerification.
+     * @param {PayLiveLinkVerificationUpdateArgs} args - Arguments to update one PayLiveLinkVerification.
+     * @example
+     * // Update one PayLiveLinkVerification
+     * const payLiveLinkVerification = await prisma.payLiveLinkVerification.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PayLiveLinkVerificationUpdateArgs>(args: SelectSubset<T, PayLiveLinkVerificationUpdateArgs<ExtArgs>>): Prisma__PayLiveLinkVerificationClient<$Result.GetResult<Prisma.$PayLiveLinkVerificationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PayLiveLinkVerifications.
+     * @param {PayLiveLinkVerificationDeleteManyArgs} args - Arguments to filter PayLiveLinkVerifications to delete.
+     * @example
+     * // Delete a few PayLiveLinkVerifications
+     * const { count } = await prisma.payLiveLinkVerification.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PayLiveLinkVerificationDeleteManyArgs>(args?: SelectSubset<T, PayLiveLinkVerificationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PayLiveLinkVerifications.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayLiveLinkVerificationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PayLiveLinkVerifications
+     * const payLiveLinkVerification = await prisma.payLiveLinkVerification.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PayLiveLinkVerificationUpdateManyArgs>(args: SelectSubset<T, PayLiveLinkVerificationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PayLiveLinkVerification.
+     * @param {PayLiveLinkVerificationUpsertArgs} args - Arguments to update or create a PayLiveLinkVerification.
+     * @example
+     * // Update or create a PayLiveLinkVerification
+     * const payLiveLinkVerification = await prisma.payLiveLinkVerification.upsert({
+     *   create: {
+     *     // ... data to create a PayLiveLinkVerification
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PayLiveLinkVerification we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PayLiveLinkVerificationUpsertArgs>(args: SelectSubset<T, PayLiveLinkVerificationUpsertArgs<ExtArgs>>): Prisma__PayLiveLinkVerificationClient<$Result.GetResult<Prisma.$PayLiveLinkVerificationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PayLiveLinkVerifications that matches the filter.
+     * @param {PayLiveLinkVerificationFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const payLiveLinkVerification = await prisma.payLiveLinkVerification.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: PayLiveLinkVerificationFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a PayLiveLinkVerification.
+     * @param {PayLiveLinkVerificationAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const payLiveLinkVerification = await prisma.payLiveLinkVerification.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: PayLiveLinkVerificationAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of PayLiveLinkVerifications.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayLiveLinkVerificationCountArgs} args - Arguments to filter PayLiveLinkVerifications to count.
+     * @example
+     * // Count the number of PayLiveLinkVerifications
+     * const count = await prisma.payLiveLinkVerification.count({
+     *   where: {
+     *     // ... the filter for the PayLiveLinkVerifications we want to count
+     *   }
+     * })
+    **/
+    count<T extends PayLiveLinkVerificationCountArgs>(
+      args?: Subset<T, PayLiveLinkVerificationCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PayLiveLinkVerificationCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PayLiveLinkVerification.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayLiveLinkVerificationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PayLiveLinkVerificationAggregateArgs>(args: Subset<T, PayLiveLinkVerificationAggregateArgs>): Prisma.PrismaPromise<GetPayLiveLinkVerificationAggregateType<T>>
+
+    /**
+     * Group by PayLiveLinkVerification.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayLiveLinkVerificationGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PayLiveLinkVerificationGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PayLiveLinkVerificationGroupByArgs['orderBy'] }
+        : { orderBy?: PayLiveLinkVerificationGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PayLiveLinkVerificationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPayLiveLinkVerificationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PayLiveLinkVerification model
+   */
+  readonly fields: PayLiveLinkVerificationFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PayLiveLinkVerification.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PayLiveLinkVerificationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PayLiveLinkVerification model
+   */
+  interface PayLiveLinkVerificationFieldRefs {
+    readonly id: FieldRef<"PayLiveLinkVerification", 'String'>
+    readonly verificationId: FieldRef<"PayLiveLinkVerification", 'String'>
+    readonly bookingId: FieldRef<"PayLiveLinkVerification", 'String'>
+    readonly creatorId: FieldRef<"PayLiveLinkVerification", 'String'>
+    readonly platform: FieldRef<"PayLiveLinkVerification", 'String'>
+    readonly submittedUrl: FieldRef<"PayLiveLinkVerification", 'String'>
+    readonly extractedMediaId: FieldRef<"PayLiveLinkVerification", 'String'>
+    readonly status: FieldRef<"PayLiveLinkVerification", 'String'>
+    readonly verificationSource: FieldRef<"PayLiveLinkVerification", 'String'>
+    readonly evidenceJson: FieldRef<"PayLiveLinkVerification", 'String'>
+    readonly verifiedAt: FieldRef<"PayLiveLinkVerification", 'DateTime'>
+    readonly createdAt: FieldRef<"PayLiveLinkVerification", 'DateTime'>
+    readonly updatedAt: FieldRef<"PayLiveLinkVerification", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PayLiveLinkVerification findUnique
+   */
+  export type PayLiveLinkVerificationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayLiveLinkVerification
+     */
+    select?: PayLiveLinkVerificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayLiveLinkVerification
+     */
+    omit?: PayLiveLinkVerificationOmit<ExtArgs> | null
+    /**
+     * Filter, which PayLiveLinkVerification to fetch.
+     */
+    where: PayLiveLinkVerificationWhereUniqueInput
+  }
+
+  /**
+   * PayLiveLinkVerification findUniqueOrThrow
+   */
+  export type PayLiveLinkVerificationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayLiveLinkVerification
+     */
+    select?: PayLiveLinkVerificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayLiveLinkVerification
+     */
+    omit?: PayLiveLinkVerificationOmit<ExtArgs> | null
+    /**
+     * Filter, which PayLiveLinkVerification to fetch.
+     */
+    where: PayLiveLinkVerificationWhereUniqueInput
+  }
+
+  /**
+   * PayLiveLinkVerification findFirst
+   */
+  export type PayLiveLinkVerificationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayLiveLinkVerification
+     */
+    select?: PayLiveLinkVerificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayLiveLinkVerification
+     */
+    omit?: PayLiveLinkVerificationOmit<ExtArgs> | null
+    /**
+     * Filter, which PayLiveLinkVerification to fetch.
+     */
+    where?: PayLiveLinkVerificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayLiveLinkVerifications to fetch.
+     */
+    orderBy?: PayLiveLinkVerificationOrderByWithRelationInput | PayLiveLinkVerificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayLiveLinkVerifications.
+     */
+    cursor?: PayLiveLinkVerificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayLiveLinkVerifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayLiveLinkVerifications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayLiveLinkVerifications.
+     */
+    distinct?: PayLiveLinkVerificationScalarFieldEnum | PayLiveLinkVerificationScalarFieldEnum[]
+  }
+
+  /**
+   * PayLiveLinkVerification findFirstOrThrow
+   */
+  export type PayLiveLinkVerificationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayLiveLinkVerification
+     */
+    select?: PayLiveLinkVerificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayLiveLinkVerification
+     */
+    omit?: PayLiveLinkVerificationOmit<ExtArgs> | null
+    /**
+     * Filter, which PayLiveLinkVerification to fetch.
+     */
+    where?: PayLiveLinkVerificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayLiveLinkVerifications to fetch.
+     */
+    orderBy?: PayLiveLinkVerificationOrderByWithRelationInput | PayLiveLinkVerificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayLiveLinkVerifications.
+     */
+    cursor?: PayLiveLinkVerificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayLiveLinkVerifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayLiveLinkVerifications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayLiveLinkVerifications.
+     */
+    distinct?: PayLiveLinkVerificationScalarFieldEnum | PayLiveLinkVerificationScalarFieldEnum[]
+  }
+
+  /**
+   * PayLiveLinkVerification findMany
+   */
+  export type PayLiveLinkVerificationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayLiveLinkVerification
+     */
+    select?: PayLiveLinkVerificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayLiveLinkVerification
+     */
+    omit?: PayLiveLinkVerificationOmit<ExtArgs> | null
+    /**
+     * Filter, which PayLiveLinkVerifications to fetch.
+     */
+    where?: PayLiveLinkVerificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayLiveLinkVerifications to fetch.
+     */
+    orderBy?: PayLiveLinkVerificationOrderByWithRelationInput | PayLiveLinkVerificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PayLiveLinkVerifications.
+     */
+    cursor?: PayLiveLinkVerificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayLiveLinkVerifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayLiveLinkVerifications.
+     */
+    skip?: number
+    distinct?: PayLiveLinkVerificationScalarFieldEnum | PayLiveLinkVerificationScalarFieldEnum[]
+  }
+
+  /**
+   * PayLiveLinkVerification create
+   */
+  export type PayLiveLinkVerificationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayLiveLinkVerification
+     */
+    select?: PayLiveLinkVerificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayLiveLinkVerification
+     */
+    omit?: PayLiveLinkVerificationOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PayLiveLinkVerification.
+     */
+    data: XOR<PayLiveLinkVerificationCreateInput, PayLiveLinkVerificationUncheckedCreateInput>
+  }
+
+  /**
+   * PayLiveLinkVerification createMany
+   */
+  export type PayLiveLinkVerificationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PayLiveLinkVerifications.
+     */
+    data: PayLiveLinkVerificationCreateManyInput | PayLiveLinkVerificationCreateManyInput[]
+  }
+
+  /**
+   * PayLiveLinkVerification update
+   */
+  export type PayLiveLinkVerificationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayLiveLinkVerification
+     */
+    select?: PayLiveLinkVerificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayLiveLinkVerification
+     */
+    omit?: PayLiveLinkVerificationOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PayLiveLinkVerification.
+     */
+    data: XOR<PayLiveLinkVerificationUpdateInput, PayLiveLinkVerificationUncheckedUpdateInput>
+    /**
+     * Choose, which PayLiveLinkVerification to update.
+     */
+    where: PayLiveLinkVerificationWhereUniqueInput
+  }
+
+  /**
+   * PayLiveLinkVerification updateMany
+   */
+  export type PayLiveLinkVerificationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PayLiveLinkVerifications.
+     */
+    data: XOR<PayLiveLinkVerificationUpdateManyMutationInput, PayLiveLinkVerificationUncheckedUpdateManyInput>
+    /**
+     * Filter which PayLiveLinkVerifications to update
+     */
+    where?: PayLiveLinkVerificationWhereInput
+    /**
+     * Limit how many PayLiveLinkVerifications to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayLiveLinkVerification upsert
+   */
+  export type PayLiveLinkVerificationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayLiveLinkVerification
+     */
+    select?: PayLiveLinkVerificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayLiveLinkVerification
+     */
+    omit?: PayLiveLinkVerificationOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PayLiveLinkVerification to update in case it exists.
+     */
+    where: PayLiveLinkVerificationWhereUniqueInput
+    /**
+     * In case the PayLiveLinkVerification found by the `where` argument doesn't exist, create a new PayLiveLinkVerification with this data.
+     */
+    create: XOR<PayLiveLinkVerificationCreateInput, PayLiveLinkVerificationUncheckedCreateInput>
+    /**
+     * In case the PayLiveLinkVerification was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PayLiveLinkVerificationUpdateInput, PayLiveLinkVerificationUncheckedUpdateInput>
+  }
+
+  /**
+   * PayLiveLinkVerification delete
+   */
+  export type PayLiveLinkVerificationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayLiveLinkVerification
+     */
+    select?: PayLiveLinkVerificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayLiveLinkVerification
+     */
+    omit?: PayLiveLinkVerificationOmit<ExtArgs> | null
+    /**
+     * Filter which PayLiveLinkVerification to delete.
+     */
+    where: PayLiveLinkVerificationWhereUniqueInput
+  }
+
+  /**
+   * PayLiveLinkVerification deleteMany
+   */
+  export type PayLiveLinkVerificationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayLiveLinkVerifications to delete
+     */
+    where?: PayLiveLinkVerificationWhereInput
+    /**
+     * Limit how many PayLiveLinkVerifications to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PayLiveLinkVerification findRaw
+   */
+  export type PayLiveLinkVerificationFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayLiveLinkVerification aggregateRaw
+   */
+  export type PayLiveLinkVerificationAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * PayLiveLinkVerification without action
+   */
+  export type PayLiveLinkVerificationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayLiveLinkVerification
+     */
+    select?: PayLiveLinkVerificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PayLiveLinkVerification
+     */
+    omit?: PayLiveLinkVerificationOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -21078,6 +30543,11 @@ export namespace Prisma {
     counterRound: 'counterRound',
     contactMaskedCount: 'contactMaskedCount',
     rejectionReason: 'rejectionReason',
+    revisionsUsed: 'revisionsUsed',
+    isFrozen: 'isFrozen',
+    freezeReason: 'freezeReason',
+    workStartedAt: 'workStartedAt',
+    completedAt: 'completedAt',
     expiresAt: 'expiresAt',
     version: 'version',
     createdAt: 'createdAt',
@@ -21118,6 +30588,184 @@ export namespace Prisma {
   };
 
   export type PayNotificationScalarFieldEnum = (typeof PayNotificationScalarFieldEnum)[keyof typeof PayNotificationScalarFieldEnum]
+
+
+  export const PayAgreementScalarFieldEnum: {
+    id: 'id',
+    agreementId: 'agreementId',
+    bookingId: 'bookingId',
+    bookingVersion: 'bookingVersion',
+    version: 'version',
+    isActive: 'isActive',
+    idempotencyKey: 'idempotencyKey',
+    templateVersion: 'templateVersion',
+    status: 'status',
+    termsSnapshotJson: 'termsSnapshotJson',
+    pdfBucket: 'pdfBucket',
+    pdfObjectKey: 'pdfObjectKey',
+    pdfSha256: 'pdfSha256',
+    pdfSizeBytes: 'pdfSizeBytes',
+    signedPdfBucket: 'signedPdfBucket',
+    signedPdfObjectKey: 'signedPdfObjectKey',
+    signedPdfSha256: 'signedPdfSha256',
+    provider: 'provider',
+    providerEnvelopeId: 'providerEnvelopeId',
+    brandSignedAt: 'brandSignedAt',
+    brandSignerId: 'brandSignerId',
+    brandSignatureEvidenceJson: 'brandSignatureEvidenceJson',
+    creatorSignedAt: 'creatorSignedAt',
+    creatorSignerId: 'creatorSignerId',
+    creatorSignatureEvidenceJson: 'creatorSignatureEvidenceJson',
+    expiresAt: 'expiresAt',
+    signedAt: 'signedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type PayAgreementScalarFieldEnum = (typeof PayAgreementScalarFieldEnum)[keyof typeof PayAgreementScalarFieldEnum]
+
+
+  export const PayAgreementCallbackScalarFieldEnum: {
+    id: 'id',
+    callbackId: 'callbackId',
+    agreementId: 'agreementId',
+    provider: 'provider',
+    signerRole: 'signerRole',
+    payloadHash: 'payloadHash',
+    processedAt: 'processedAt'
+  };
+
+  export type PayAgreementCallbackScalarFieldEnum = (typeof PayAgreementCallbackScalarFieldEnum)[keyof typeof PayAgreementCallbackScalarFieldEnum]
+
+
+  export const PayPaymentAttemptScalarFieldEnum: {
+    id: 'id',
+    attemptId: 'attemptId',
+    bookingId: 'bookingId',
+    agreementId: 'agreementId',
+    agreementVersion: 'agreementVersion',
+    brandId: 'brandId',
+    creatorId: 'creatorId',
+    idempotencyKey: 'idempotencyKey',
+    provider: 'provider',
+    providerOrderId: 'providerOrderId',
+    providerPaymentId: 'providerPaymentId',
+    amountPaise: 'amountPaise',
+    currency: 'currency',
+    status: 'status',
+    isActive: 'isActive',
+    holdOrSettlementStatus: 'holdOrSettlementStatus',
+    receiptNumber: 'receiptNumber',
+    lastError: 'lastError',
+    capturedAt: 'capturedAt',
+    expiresAt: 'expiresAt',
+    version: 'version',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type PayPaymentAttemptScalarFieldEnum = (typeof PayPaymentAttemptScalarFieldEnum)[keyof typeof PayPaymentAttemptScalarFieldEnum]
+
+
+  export const PayWebhookEventScalarFieldEnum: {
+    id: 'id',
+    eventId: 'eventId',
+    provider: 'provider',
+    eventType: 'eventType',
+    orderId: 'orderId',
+    paymentId: 'paymentId',
+    amountPaise: 'amountPaise',
+    currency: 'currency',
+    payloadHash: 'payloadHash',
+    status: 'status',
+    businessOpId: 'businessOpId',
+    errorDetail: 'errorDetail',
+    processedAt: 'processedAt',
+    createdAt: 'createdAt'
+  };
+
+  export type PayWebhookEventScalarFieldEnum = (typeof PayWebhookEventScalarFieldEnum)[keyof typeof PayWebhookEventScalarFieldEnum]
+
+
+  export const PayReconciliationItemScalarFieldEnum: {
+    id: 'id',
+    reconId: 'reconId',
+    bookingId: 'bookingId',
+    attemptId: 'attemptId',
+    orderId: 'orderId',
+    paymentId: 'paymentId',
+    kind: 'kind',
+    severity: 'severity',
+    status: 'status',
+    expectedAmountPaise: 'expectedAmountPaise',
+    actualAmountPaise: 'actualAmountPaise',
+    detail: 'detail',
+    createdAt: 'createdAt',
+    resolvedAt: 'resolvedAt'
+  };
+
+  export type PayReconciliationItemScalarFieldEnum = (typeof PayReconciliationItemScalarFieldEnum)[keyof typeof PayReconciliationItemScalarFieldEnum]
+
+
+  export const PayDeliverableSubmissionScalarFieldEnum: {
+    id: 'id',
+    submissionId: 'submissionId',
+    bookingId: 'bookingId',
+    kind: 'kind',
+    version: 'version',
+    status: 'status',
+    submittedBy: 'submittedBy',
+    assetId: 'assetId',
+    assetVersion: 'assetVersion',
+    fileName: 'fileName',
+    contentType: 'contentType',
+    sizeBytes: 'sizeBytes',
+    scriptText: 'scriptText',
+    notes: 'notes',
+    reviewDecision: 'reviewDecision',
+    reviewReason: 'reviewReason',
+    reviewedBy: 'reviewedBy',
+    reviewedAt: 'reviewedAt',
+    reviewDeadlineAt: 'reviewDeadlineAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type PayDeliverableSubmissionScalarFieldEnum = (typeof PayDeliverableSubmissionScalarFieldEnum)[keyof typeof PayDeliverableSubmissionScalarFieldEnum]
+
+
+  export const PayDeliverableCommentScalarFieldEnum: {
+    id: 'id',
+    commentId: 'commentId',
+    bookingId: 'bookingId',
+    submissionId: 'submissionId',
+    submissionVersion: 'submissionVersion',
+    authorId: 'authorId',
+    authorRole: 'authorRole',
+    body: 'body',
+    createdAt: 'createdAt'
+  };
+
+  export type PayDeliverableCommentScalarFieldEnum = (typeof PayDeliverableCommentScalarFieldEnum)[keyof typeof PayDeliverableCommentScalarFieldEnum]
+
+
+  export const PayLiveLinkVerificationScalarFieldEnum: {
+    id: 'id',
+    verificationId: 'verificationId',
+    bookingId: 'bookingId',
+    creatorId: 'creatorId',
+    platform: 'platform',
+    submittedUrl: 'submittedUrl',
+    extractedMediaId: 'extractedMediaId',
+    status: 'status',
+    verificationSource: 'verificationSource',
+    evidenceJson: 'evidenceJson',
+    verifiedAt: 'verifiedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type PayLiveLinkVerificationScalarFieldEnum = (typeof PayLiveLinkVerificationScalarFieldEnum)[keyof typeof PayLiveLinkVerificationScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -22408,6 +32056,11 @@ export namespace Prisma {
     counterRound?: IntFilter<"PayBooking"> | number
     contactMaskedCount?: IntFilter<"PayBooking"> | number
     rejectionReason?: StringNullableFilter<"PayBooking"> | string | null
+    revisionsUsed?: IntFilter<"PayBooking"> | number
+    isFrozen?: BoolFilter<"PayBooking"> | boolean
+    freezeReason?: StringNullableFilter<"PayBooking"> | string | null
+    workStartedAt?: DateTimeNullableFilter<"PayBooking"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"PayBooking"> | Date | string | null
     expiresAt?: DateTimeFilter<"PayBooking"> | Date | string
     version?: IntFilter<"PayBooking"> | number
     createdAt?: DateTimeFilter<"PayBooking"> | Date | string
@@ -22443,6 +32096,11 @@ export namespace Prisma {
     counterRound?: SortOrder
     contactMaskedCount?: SortOrder
     rejectionReason?: SortOrder
+    revisionsUsed?: SortOrder
+    isFrozen?: SortOrder
+    freezeReason?: SortOrder
+    workStartedAt?: SortOrder
+    completedAt?: SortOrder
     expiresAt?: SortOrder
     version?: SortOrder
     createdAt?: SortOrder
@@ -22481,6 +32139,11 @@ export namespace Prisma {
     counterRound?: IntFilter<"PayBooking"> | number
     contactMaskedCount?: IntFilter<"PayBooking"> | number
     rejectionReason?: StringNullableFilter<"PayBooking"> | string | null
+    revisionsUsed?: IntFilter<"PayBooking"> | number
+    isFrozen?: BoolFilter<"PayBooking"> | boolean
+    freezeReason?: StringNullableFilter<"PayBooking"> | string | null
+    workStartedAt?: DateTimeNullableFilter<"PayBooking"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"PayBooking"> | Date | string | null
     expiresAt?: DateTimeFilter<"PayBooking"> | Date | string
     version?: IntFilter<"PayBooking"> | number
     createdAt?: DateTimeFilter<"PayBooking"> | Date | string
@@ -22516,6 +32179,11 @@ export namespace Prisma {
     counterRound?: SortOrder
     contactMaskedCount?: SortOrder
     rejectionReason?: SortOrder
+    revisionsUsed?: SortOrder
+    isFrozen?: SortOrder
+    freezeReason?: SortOrder
+    workStartedAt?: SortOrder
+    completedAt?: SortOrder
     expiresAt?: SortOrder
     version?: SortOrder
     createdAt?: SortOrder
@@ -22559,6 +32227,11 @@ export namespace Prisma {
     counterRound?: IntWithAggregatesFilter<"PayBooking"> | number
     contactMaskedCount?: IntWithAggregatesFilter<"PayBooking"> | number
     rejectionReason?: StringNullableWithAggregatesFilter<"PayBooking"> | string | null
+    revisionsUsed?: IntWithAggregatesFilter<"PayBooking"> | number
+    isFrozen?: BoolWithAggregatesFilter<"PayBooking"> | boolean
+    freezeReason?: StringNullableWithAggregatesFilter<"PayBooking"> | string | null
+    workStartedAt?: DateTimeNullableWithAggregatesFilter<"PayBooking"> | Date | string | null
+    completedAt?: DateTimeNullableWithAggregatesFilter<"PayBooking"> | Date | string | null
     expiresAt?: DateTimeWithAggregatesFilter<"PayBooking"> | Date | string
     version?: IntWithAggregatesFilter<"PayBooking"> | number
     createdAt?: DateTimeWithAggregatesFilter<"PayBooking"> | Date | string
@@ -22722,6 +32395,885 @@ export namespace Prisma {
     bookingId?: StringNullableWithAggregatesFilter<"PayNotification"> | string | null
     readAt?: DateTimeNullableWithAggregatesFilter<"PayNotification"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"PayNotification"> | Date | string
+  }
+
+  export type PayAgreementWhereInput = {
+    AND?: PayAgreementWhereInput | PayAgreementWhereInput[]
+    OR?: PayAgreementWhereInput[]
+    NOT?: PayAgreementWhereInput | PayAgreementWhereInput[]
+    id?: StringFilter<"PayAgreement"> | string
+    agreementId?: StringFilter<"PayAgreement"> | string
+    bookingId?: StringFilter<"PayAgreement"> | string
+    bookingVersion?: IntFilter<"PayAgreement"> | number
+    version?: IntFilter<"PayAgreement"> | number
+    isActive?: BoolFilter<"PayAgreement"> | boolean
+    idempotencyKey?: StringFilter<"PayAgreement"> | string
+    templateVersion?: StringFilter<"PayAgreement"> | string
+    status?: StringFilter<"PayAgreement"> | string
+    termsSnapshotJson?: StringFilter<"PayAgreement"> | string
+    pdfBucket?: StringNullableFilter<"PayAgreement"> | string | null
+    pdfObjectKey?: StringNullableFilter<"PayAgreement"> | string | null
+    pdfSha256?: StringNullableFilter<"PayAgreement"> | string | null
+    pdfSizeBytes?: IntNullableFilter<"PayAgreement"> | number | null
+    signedPdfBucket?: StringNullableFilter<"PayAgreement"> | string | null
+    signedPdfObjectKey?: StringNullableFilter<"PayAgreement"> | string | null
+    signedPdfSha256?: StringNullableFilter<"PayAgreement"> | string | null
+    provider?: StringFilter<"PayAgreement"> | string
+    providerEnvelopeId?: StringNullableFilter<"PayAgreement"> | string | null
+    brandSignedAt?: DateTimeNullableFilter<"PayAgreement"> | Date | string | null
+    brandSignerId?: StringNullableFilter<"PayAgreement"> | string | null
+    brandSignatureEvidenceJson?: StringNullableFilter<"PayAgreement"> | string | null
+    creatorSignedAt?: DateTimeNullableFilter<"PayAgreement"> | Date | string | null
+    creatorSignerId?: StringNullableFilter<"PayAgreement"> | string | null
+    creatorSignatureEvidenceJson?: StringNullableFilter<"PayAgreement"> | string | null
+    expiresAt?: DateTimeFilter<"PayAgreement"> | Date | string
+    signedAt?: DateTimeNullableFilter<"PayAgreement"> | Date | string | null
+    createdAt?: DateTimeFilter<"PayAgreement"> | Date | string
+    updatedAt?: DateTimeFilter<"PayAgreement"> | Date | string
+  }
+
+  export type PayAgreementOrderByWithRelationInput = {
+    id?: SortOrder
+    agreementId?: SortOrder
+    bookingId?: SortOrder
+    bookingVersion?: SortOrder
+    version?: SortOrder
+    isActive?: SortOrder
+    idempotencyKey?: SortOrder
+    templateVersion?: SortOrder
+    status?: SortOrder
+    termsSnapshotJson?: SortOrder
+    pdfBucket?: SortOrder
+    pdfObjectKey?: SortOrder
+    pdfSha256?: SortOrder
+    pdfSizeBytes?: SortOrder
+    signedPdfBucket?: SortOrder
+    signedPdfObjectKey?: SortOrder
+    signedPdfSha256?: SortOrder
+    provider?: SortOrder
+    providerEnvelopeId?: SortOrder
+    brandSignedAt?: SortOrder
+    brandSignerId?: SortOrder
+    brandSignatureEvidenceJson?: SortOrder
+    creatorSignedAt?: SortOrder
+    creatorSignerId?: SortOrder
+    creatorSignatureEvidenceJson?: SortOrder
+    expiresAt?: SortOrder
+    signedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayAgreementWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    agreementId?: string
+    idempotencyKey?: string
+    AND?: PayAgreementWhereInput | PayAgreementWhereInput[]
+    OR?: PayAgreementWhereInput[]
+    NOT?: PayAgreementWhereInput | PayAgreementWhereInput[]
+    bookingId?: StringFilter<"PayAgreement"> | string
+    bookingVersion?: IntFilter<"PayAgreement"> | number
+    version?: IntFilter<"PayAgreement"> | number
+    isActive?: BoolFilter<"PayAgreement"> | boolean
+    templateVersion?: StringFilter<"PayAgreement"> | string
+    status?: StringFilter<"PayAgreement"> | string
+    termsSnapshotJson?: StringFilter<"PayAgreement"> | string
+    pdfBucket?: StringNullableFilter<"PayAgreement"> | string | null
+    pdfObjectKey?: StringNullableFilter<"PayAgreement"> | string | null
+    pdfSha256?: StringNullableFilter<"PayAgreement"> | string | null
+    pdfSizeBytes?: IntNullableFilter<"PayAgreement"> | number | null
+    signedPdfBucket?: StringNullableFilter<"PayAgreement"> | string | null
+    signedPdfObjectKey?: StringNullableFilter<"PayAgreement"> | string | null
+    signedPdfSha256?: StringNullableFilter<"PayAgreement"> | string | null
+    provider?: StringFilter<"PayAgreement"> | string
+    providerEnvelopeId?: StringNullableFilter<"PayAgreement"> | string | null
+    brandSignedAt?: DateTimeNullableFilter<"PayAgreement"> | Date | string | null
+    brandSignerId?: StringNullableFilter<"PayAgreement"> | string | null
+    brandSignatureEvidenceJson?: StringNullableFilter<"PayAgreement"> | string | null
+    creatorSignedAt?: DateTimeNullableFilter<"PayAgreement"> | Date | string | null
+    creatorSignerId?: StringNullableFilter<"PayAgreement"> | string | null
+    creatorSignatureEvidenceJson?: StringNullableFilter<"PayAgreement"> | string | null
+    expiresAt?: DateTimeFilter<"PayAgreement"> | Date | string
+    signedAt?: DateTimeNullableFilter<"PayAgreement"> | Date | string | null
+    createdAt?: DateTimeFilter<"PayAgreement"> | Date | string
+    updatedAt?: DateTimeFilter<"PayAgreement"> | Date | string
+  }, "id" | "agreementId" | "idempotencyKey">
+
+  export type PayAgreementOrderByWithAggregationInput = {
+    id?: SortOrder
+    agreementId?: SortOrder
+    bookingId?: SortOrder
+    bookingVersion?: SortOrder
+    version?: SortOrder
+    isActive?: SortOrder
+    idempotencyKey?: SortOrder
+    templateVersion?: SortOrder
+    status?: SortOrder
+    termsSnapshotJson?: SortOrder
+    pdfBucket?: SortOrder
+    pdfObjectKey?: SortOrder
+    pdfSha256?: SortOrder
+    pdfSizeBytes?: SortOrder
+    signedPdfBucket?: SortOrder
+    signedPdfObjectKey?: SortOrder
+    signedPdfSha256?: SortOrder
+    provider?: SortOrder
+    providerEnvelopeId?: SortOrder
+    brandSignedAt?: SortOrder
+    brandSignerId?: SortOrder
+    brandSignatureEvidenceJson?: SortOrder
+    creatorSignedAt?: SortOrder
+    creatorSignerId?: SortOrder
+    creatorSignatureEvidenceJson?: SortOrder
+    expiresAt?: SortOrder
+    signedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: PayAgreementCountOrderByAggregateInput
+    _avg?: PayAgreementAvgOrderByAggregateInput
+    _max?: PayAgreementMaxOrderByAggregateInput
+    _min?: PayAgreementMinOrderByAggregateInput
+    _sum?: PayAgreementSumOrderByAggregateInput
+  }
+
+  export type PayAgreementScalarWhereWithAggregatesInput = {
+    AND?: PayAgreementScalarWhereWithAggregatesInput | PayAgreementScalarWhereWithAggregatesInput[]
+    OR?: PayAgreementScalarWhereWithAggregatesInput[]
+    NOT?: PayAgreementScalarWhereWithAggregatesInput | PayAgreementScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PayAgreement"> | string
+    agreementId?: StringWithAggregatesFilter<"PayAgreement"> | string
+    bookingId?: StringWithAggregatesFilter<"PayAgreement"> | string
+    bookingVersion?: IntWithAggregatesFilter<"PayAgreement"> | number
+    version?: IntWithAggregatesFilter<"PayAgreement"> | number
+    isActive?: BoolWithAggregatesFilter<"PayAgreement"> | boolean
+    idempotencyKey?: StringWithAggregatesFilter<"PayAgreement"> | string
+    templateVersion?: StringWithAggregatesFilter<"PayAgreement"> | string
+    status?: StringWithAggregatesFilter<"PayAgreement"> | string
+    termsSnapshotJson?: StringWithAggregatesFilter<"PayAgreement"> | string
+    pdfBucket?: StringNullableWithAggregatesFilter<"PayAgreement"> | string | null
+    pdfObjectKey?: StringNullableWithAggregatesFilter<"PayAgreement"> | string | null
+    pdfSha256?: StringNullableWithAggregatesFilter<"PayAgreement"> | string | null
+    pdfSizeBytes?: IntNullableWithAggregatesFilter<"PayAgreement"> | number | null
+    signedPdfBucket?: StringNullableWithAggregatesFilter<"PayAgreement"> | string | null
+    signedPdfObjectKey?: StringNullableWithAggregatesFilter<"PayAgreement"> | string | null
+    signedPdfSha256?: StringNullableWithAggregatesFilter<"PayAgreement"> | string | null
+    provider?: StringWithAggregatesFilter<"PayAgreement"> | string
+    providerEnvelopeId?: StringNullableWithAggregatesFilter<"PayAgreement"> | string | null
+    brandSignedAt?: DateTimeNullableWithAggregatesFilter<"PayAgreement"> | Date | string | null
+    brandSignerId?: StringNullableWithAggregatesFilter<"PayAgreement"> | string | null
+    brandSignatureEvidenceJson?: StringNullableWithAggregatesFilter<"PayAgreement"> | string | null
+    creatorSignedAt?: DateTimeNullableWithAggregatesFilter<"PayAgreement"> | Date | string | null
+    creatorSignerId?: StringNullableWithAggregatesFilter<"PayAgreement"> | string | null
+    creatorSignatureEvidenceJson?: StringNullableWithAggregatesFilter<"PayAgreement"> | string | null
+    expiresAt?: DateTimeWithAggregatesFilter<"PayAgreement"> | Date | string
+    signedAt?: DateTimeNullableWithAggregatesFilter<"PayAgreement"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PayAgreement"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"PayAgreement"> | Date | string
+  }
+
+  export type PayAgreementCallbackWhereInput = {
+    AND?: PayAgreementCallbackWhereInput | PayAgreementCallbackWhereInput[]
+    OR?: PayAgreementCallbackWhereInput[]
+    NOT?: PayAgreementCallbackWhereInput | PayAgreementCallbackWhereInput[]
+    id?: StringFilter<"PayAgreementCallback"> | string
+    callbackId?: StringFilter<"PayAgreementCallback"> | string
+    agreementId?: StringFilter<"PayAgreementCallback"> | string
+    provider?: StringFilter<"PayAgreementCallback"> | string
+    signerRole?: StringFilter<"PayAgreementCallback"> | string
+    payloadHash?: StringFilter<"PayAgreementCallback"> | string
+    processedAt?: DateTimeFilter<"PayAgreementCallback"> | Date | string
+  }
+
+  export type PayAgreementCallbackOrderByWithRelationInput = {
+    id?: SortOrder
+    callbackId?: SortOrder
+    agreementId?: SortOrder
+    provider?: SortOrder
+    signerRole?: SortOrder
+    payloadHash?: SortOrder
+    processedAt?: SortOrder
+  }
+
+  export type PayAgreementCallbackWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    callbackId?: string
+    AND?: PayAgreementCallbackWhereInput | PayAgreementCallbackWhereInput[]
+    OR?: PayAgreementCallbackWhereInput[]
+    NOT?: PayAgreementCallbackWhereInput | PayAgreementCallbackWhereInput[]
+    agreementId?: StringFilter<"PayAgreementCallback"> | string
+    provider?: StringFilter<"PayAgreementCallback"> | string
+    signerRole?: StringFilter<"PayAgreementCallback"> | string
+    payloadHash?: StringFilter<"PayAgreementCallback"> | string
+    processedAt?: DateTimeFilter<"PayAgreementCallback"> | Date | string
+  }, "id" | "callbackId">
+
+  export type PayAgreementCallbackOrderByWithAggregationInput = {
+    id?: SortOrder
+    callbackId?: SortOrder
+    agreementId?: SortOrder
+    provider?: SortOrder
+    signerRole?: SortOrder
+    payloadHash?: SortOrder
+    processedAt?: SortOrder
+    _count?: PayAgreementCallbackCountOrderByAggregateInput
+    _max?: PayAgreementCallbackMaxOrderByAggregateInput
+    _min?: PayAgreementCallbackMinOrderByAggregateInput
+  }
+
+  export type PayAgreementCallbackScalarWhereWithAggregatesInput = {
+    AND?: PayAgreementCallbackScalarWhereWithAggregatesInput | PayAgreementCallbackScalarWhereWithAggregatesInput[]
+    OR?: PayAgreementCallbackScalarWhereWithAggregatesInput[]
+    NOT?: PayAgreementCallbackScalarWhereWithAggregatesInput | PayAgreementCallbackScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PayAgreementCallback"> | string
+    callbackId?: StringWithAggregatesFilter<"PayAgreementCallback"> | string
+    agreementId?: StringWithAggregatesFilter<"PayAgreementCallback"> | string
+    provider?: StringWithAggregatesFilter<"PayAgreementCallback"> | string
+    signerRole?: StringWithAggregatesFilter<"PayAgreementCallback"> | string
+    payloadHash?: StringWithAggregatesFilter<"PayAgreementCallback"> | string
+    processedAt?: DateTimeWithAggregatesFilter<"PayAgreementCallback"> | Date | string
+  }
+
+  export type PayPaymentAttemptWhereInput = {
+    AND?: PayPaymentAttemptWhereInput | PayPaymentAttemptWhereInput[]
+    OR?: PayPaymentAttemptWhereInput[]
+    NOT?: PayPaymentAttemptWhereInput | PayPaymentAttemptWhereInput[]
+    id?: StringFilter<"PayPaymentAttempt"> | string
+    attemptId?: StringFilter<"PayPaymentAttempt"> | string
+    bookingId?: StringFilter<"PayPaymentAttempt"> | string
+    agreementId?: StringFilter<"PayPaymentAttempt"> | string
+    agreementVersion?: IntFilter<"PayPaymentAttempt"> | number
+    brandId?: StringFilter<"PayPaymentAttempt"> | string
+    creatorId?: StringFilter<"PayPaymentAttempt"> | string
+    idempotencyKey?: StringFilter<"PayPaymentAttempt"> | string
+    provider?: StringFilter<"PayPaymentAttempt"> | string
+    providerOrderId?: StringNullableFilter<"PayPaymentAttempt"> | string | null
+    providerPaymentId?: StringNullableFilter<"PayPaymentAttempt"> | string | null
+    amountPaise?: BigIntFilter<"PayPaymentAttempt"> | bigint | number
+    currency?: StringFilter<"PayPaymentAttempt"> | string
+    status?: StringFilter<"PayPaymentAttempt"> | string
+    isActive?: BoolFilter<"PayPaymentAttempt"> | boolean
+    holdOrSettlementStatus?: StringFilter<"PayPaymentAttempt"> | string
+    receiptNumber?: StringNullableFilter<"PayPaymentAttempt"> | string | null
+    lastError?: StringNullableFilter<"PayPaymentAttempt"> | string | null
+    capturedAt?: DateTimeNullableFilter<"PayPaymentAttempt"> | Date | string | null
+    expiresAt?: DateTimeFilter<"PayPaymentAttempt"> | Date | string
+    version?: IntFilter<"PayPaymentAttempt"> | number
+    createdAt?: DateTimeFilter<"PayPaymentAttempt"> | Date | string
+    updatedAt?: DateTimeFilter<"PayPaymentAttempt"> | Date | string
+  }
+
+  export type PayPaymentAttemptOrderByWithRelationInput = {
+    id?: SortOrder
+    attemptId?: SortOrder
+    bookingId?: SortOrder
+    agreementId?: SortOrder
+    agreementVersion?: SortOrder
+    brandId?: SortOrder
+    creatorId?: SortOrder
+    idempotencyKey?: SortOrder
+    provider?: SortOrder
+    providerOrderId?: SortOrder
+    providerPaymentId?: SortOrder
+    amountPaise?: SortOrder
+    currency?: SortOrder
+    status?: SortOrder
+    isActive?: SortOrder
+    holdOrSettlementStatus?: SortOrder
+    receiptNumber?: SortOrder
+    lastError?: SortOrder
+    capturedAt?: SortOrder
+    expiresAt?: SortOrder
+    version?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayPaymentAttemptWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    attemptId?: string
+    idempotencyKey?: string
+    AND?: PayPaymentAttemptWhereInput | PayPaymentAttemptWhereInput[]
+    OR?: PayPaymentAttemptWhereInput[]
+    NOT?: PayPaymentAttemptWhereInput | PayPaymentAttemptWhereInput[]
+    bookingId?: StringFilter<"PayPaymentAttempt"> | string
+    agreementId?: StringFilter<"PayPaymentAttempt"> | string
+    agreementVersion?: IntFilter<"PayPaymentAttempt"> | number
+    brandId?: StringFilter<"PayPaymentAttempt"> | string
+    creatorId?: StringFilter<"PayPaymentAttempt"> | string
+    provider?: StringFilter<"PayPaymentAttempt"> | string
+    providerOrderId?: StringNullableFilter<"PayPaymentAttempt"> | string | null
+    providerPaymentId?: StringNullableFilter<"PayPaymentAttempt"> | string | null
+    amountPaise?: BigIntFilter<"PayPaymentAttempt"> | bigint | number
+    currency?: StringFilter<"PayPaymentAttempt"> | string
+    status?: StringFilter<"PayPaymentAttempt"> | string
+    isActive?: BoolFilter<"PayPaymentAttempt"> | boolean
+    holdOrSettlementStatus?: StringFilter<"PayPaymentAttempt"> | string
+    receiptNumber?: StringNullableFilter<"PayPaymentAttempt"> | string | null
+    lastError?: StringNullableFilter<"PayPaymentAttempt"> | string | null
+    capturedAt?: DateTimeNullableFilter<"PayPaymentAttempt"> | Date | string | null
+    expiresAt?: DateTimeFilter<"PayPaymentAttempt"> | Date | string
+    version?: IntFilter<"PayPaymentAttempt"> | number
+    createdAt?: DateTimeFilter<"PayPaymentAttempt"> | Date | string
+    updatedAt?: DateTimeFilter<"PayPaymentAttempt"> | Date | string
+  }, "id" | "attemptId" | "idempotencyKey">
+
+  export type PayPaymentAttemptOrderByWithAggregationInput = {
+    id?: SortOrder
+    attemptId?: SortOrder
+    bookingId?: SortOrder
+    agreementId?: SortOrder
+    agreementVersion?: SortOrder
+    brandId?: SortOrder
+    creatorId?: SortOrder
+    idempotencyKey?: SortOrder
+    provider?: SortOrder
+    providerOrderId?: SortOrder
+    providerPaymentId?: SortOrder
+    amountPaise?: SortOrder
+    currency?: SortOrder
+    status?: SortOrder
+    isActive?: SortOrder
+    holdOrSettlementStatus?: SortOrder
+    receiptNumber?: SortOrder
+    lastError?: SortOrder
+    capturedAt?: SortOrder
+    expiresAt?: SortOrder
+    version?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: PayPaymentAttemptCountOrderByAggregateInput
+    _avg?: PayPaymentAttemptAvgOrderByAggregateInput
+    _max?: PayPaymentAttemptMaxOrderByAggregateInput
+    _min?: PayPaymentAttemptMinOrderByAggregateInput
+    _sum?: PayPaymentAttemptSumOrderByAggregateInput
+  }
+
+  export type PayPaymentAttemptScalarWhereWithAggregatesInput = {
+    AND?: PayPaymentAttemptScalarWhereWithAggregatesInput | PayPaymentAttemptScalarWhereWithAggregatesInput[]
+    OR?: PayPaymentAttemptScalarWhereWithAggregatesInput[]
+    NOT?: PayPaymentAttemptScalarWhereWithAggregatesInput | PayPaymentAttemptScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PayPaymentAttempt"> | string
+    attemptId?: StringWithAggregatesFilter<"PayPaymentAttempt"> | string
+    bookingId?: StringWithAggregatesFilter<"PayPaymentAttempt"> | string
+    agreementId?: StringWithAggregatesFilter<"PayPaymentAttempt"> | string
+    agreementVersion?: IntWithAggregatesFilter<"PayPaymentAttempt"> | number
+    brandId?: StringWithAggregatesFilter<"PayPaymentAttempt"> | string
+    creatorId?: StringWithAggregatesFilter<"PayPaymentAttempt"> | string
+    idempotencyKey?: StringWithAggregatesFilter<"PayPaymentAttempt"> | string
+    provider?: StringWithAggregatesFilter<"PayPaymentAttempt"> | string
+    providerOrderId?: StringNullableWithAggregatesFilter<"PayPaymentAttempt"> | string | null
+    providerPaymentId?: StringNullableWithAggregatesFilter<"PayPaymentAttempt"> | string | null
+    amountPaise?: BigIntWithAggregatesFilter<"PayPaymentAttempt"> | bigint | number
+    currency?: StringWithAggregatesFilter<"PayPaymentAttempt"> | string
+    status?: StringWithAggregatesFilter<"PayPaymentAttempt"> | string
+    isActive?: BoolWithAggregatesFilter<"PayPaymentAttempt"> | boolean
+    holdOrSettlementStatus?: StringWithAggregatesFilter<"PayPaymentAttempt"> | string
+    receiptNumber?: StringNullableWithAggregatesFilter<"PayPaymentAttempt"> | string | null
+    lastError?: StringNullableWithAggregatesFilter<"PayPaymentAttempt"> | string | null
+    capturedAt?: DateTimeNullableWithAggregatesFilter<"PayPaymentAttempt"> | Date | string | null
+    expiresAt?: DateTimeWithAggregatesFilter<"PayPaymentAttempt"> | Date | string
+    version?: IntWithAggregatesFilter<"PayPaymentAttempt"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"PayPaymentAttempt"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"PayPaymentAttempt"> | Date | string
+  }
+
+  export type PayWebhookEventWhereInput = {
+    AND?: PayWebhookEventWhereInput | PayWebhookEventWhereInput[]
+    OR?: PayWebhookEventWhereInput[]
+    NOT?: PayWebhookEventWhereInput | PayWebhookEventWhereInput[]
+    id?: StringFilter<"PayWebhookEvent"> | string
+    eventId?: StringFilter<"PayWebhookEvent"> | string
+    provider?: StringFilter<"PayWebhookEvent"> | string
+    eventType?: StringFilter<"PayWebhookEvent"> | string
+    orderId?: StringNullableFilter<"PayWebhookEvent"> | string | null
+    paymentId?: StringNullableFilter<"PayWebhookEvent"> | string | null
+    amountPaise?: BigIntNullableFilter<"PayWebhookEvent"> | bigint | number | null
+    currency?: StringNullableFilter<"PayWebhookEvent"> | string | null
+    payloadHash?: StringFilter<"PayWebhookEvent"> | string
+    status?: StringFilter<"PayWebhookEvent"> | string
+    businessOpId?: StringNullableFilter<"PayWebhookEvent"> | string | null
+    errorDetail?: StringNullableFilter<"PayWebhookEvent"> | string | null
+    processedAt?: DateTimeNullableFilter<"PayWebhookEvent"> | Date | string | null
+    createdAt?: DateTimeFilter<"PayWebhookEvent"> | Date | string
+  }
+
+  export type PayWebhookEventOrderByWithRelationInput = {
+    id?: SortOrder
+    eventId?: SortOrder
+    provider?: SortOrder
+    eventType?: SortOrder
+    orderId?: SortOrder
+    paymentId?: SortOrder
+    amountPaise?: SortOrder
+    currency?: SortOrder
+    payloadHash?: SortOrder
+    status?: SortOrder
+    businessOpId?: SortOrder
+    errorDetail?: SortOrder
+    processedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PayWebhookEventWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    eventId?: string
+    AND?: PayWebhookEventWhereInput | PayWebhookEventWhereInput[]
+    OR?: PayWebhookEventWhereInput[]
+    NOT?: PayWebhookEventWhereInput | PayWebhookEventWhereInput[]
+    provider?: StringFilter<"PayWebhookEvent"> | string
+    eventType?: StringFilter<"PayWebhookEvent"> | string
+    orderId?: StringNullableFilter<"PayWebhookEvent"> | string | null
+    paymentId?: StringNullableFilter<"PayWebhookEvent"> | string | null
+    amountPaise?: BigIntNullableFilter<"PayWebhookEvent"> | bigint | number | null
+    currency?: StringNullableFilter<"PayWebhookEvent"> | string | null
+    payloadHash?: StringFilter<"PayWebhookEvent"> | string
+    status?: StringFilter<"PayWebhookEvent"> | string
+    businessOpId?: StringNullableFilter<"PayWebhookEvent"> | string | null
+    errorDetail?: StringNullableFilter<"PayWebhookEvent"> | string | null
+    processedAt?: DateTimeNullableFilter<"PayWebhookEvent"> | Date | string | null
+    createdAt?: DateTimeFilter<"PayWebhookEvent"> | Date | string
+  }, "id" | "eventId">
+
+  export type PayWebhookEventOrderByWithAggregationInput = {
+    id?: SortOrder
+    eventId?: SortOrder
+    provider?: SortOrder
+    eventType?: SortOrder
+    orderId?: SortOrder
+    paymentId?: SortOrder
+    amountPaise?: SortOrder
+    currency?: SortOrder
+    payloadHash?: SortOrder
+    status?: SortOrder
+    businessOpId?: SortOrder
+    errorDetail?: SortOrder
+    processedAt?: SortOrder
+    createdAt?: SortOrder
+    _count?: PayWebhookEventCountOrderByAggregateInput
+    _avg?: PayWebhookEventAvgOrderByAggregateInput
+    _max?: PayWebhookEventMaxOrderByAggregateInput
+    _min?: PayWebhookEventMinOrderByAggregateInput
+    _sum?: PayWebhookEventSumOrderByAggregateInput
+  }
+
+  export type PayWebhookEventScalarWhereWithAggregatesInput = {
+    AND?: PayWebhookEventScalarWhereWithAggregatesInput | PayWebhookEventScalarWhereWithAggregatesInput[]
+    OR?: PayWebhookEventScalarWhereWithAggregatesInput[]
+    NOT?: PayWebhookEventScalarWhereWithAggregatesInput | PayWebhookEventScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PayWebhookEvent"> | string
+    eventId?: StringWithAggregatesFilter<"PayWebhookEvent"> | string
+    provider?: StringWithAggregatesFilter<"PayWebhookEvent"> | string
+    eventType?: StringWithAggregatesFilter<"PayWebhookEvent"> | string
+    orderId?: StringNullableWithAggregatesFilter<"PayWebhookEvent"> | string | null
+    paymentId?: StringNullableWithAggregatesFilter<"PayWebhookEvent"> | string | null
+    amountPaise?: BigIntNullableWithAggregatesFilter<"PayWebhookEvent"> | bigint | number | null
+    currency?: StringNullableWithAggregatesFilter<"PayWebhookEvent"> | string | null
+    payloadHash?: StringWithAggregatesFilter<"PayWebhookEvent"> | string
+    status?: StringWithAggregatesFilter<"PayWebhookEvent"> | string
+    businessOpId?: StringNullableWithAggregatesFilter<"PayWebhookEvent"> | string | null
+    errorDetail?: StringNullableWithAggregatesFilter<"PayWebhookEvent"> | string | null
+    processedAt?: DateTimeNullableWithAggregatesFilter<"PayWebhookEvent"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PayWebhookEvent"> | Date | string
+  }
+
+  export type PayReconciliationItemWhereInput = {
+    AND?: PayReconciliationItemWhereInput | PayReconciliationItemWhereInput[]
+    OR?: PayReconciliationItemWhereInput[]
+    NOT?: PayReconciliationItemWhereInput | PayReconciliationItemWhereInput[]
+    id?: StringFilter<"PayReconciliationItem"> | string
+    reconId?: StringFilter<"PayReconciliationItem"> | string
+    bookingId?: StringNullableFilter<"PayReconciliationItem"> | string | null
+    attemptId?: StringNullableFilter<"PayReconciliationItem"> | string | null
+    orderId?: StringNullableFilter<"PayReconciliationItem"> | string | null
+    paymentId?: StringNullableFilter<"PayReconciliationItem"> | string | null
+    kind?: StringFilter<"PayReconciliationItem"> | string
+    severity?: StringFilter<"PayReconciliationItem"> | string
+    status?: StringFilter<"PayReconciliationItem"> | string
+    expectedAmountPaise?: BigIntNullableFilter<"PayReconciliationItem"> | bigint | number | null
+    actualAmountPaise?: BigIntNullableFilter<"PayReconciliationItem"> | bigint | number | null
+    detail?: StringFilter<"PayReconciliationItem"> | string
+    createdAt?: DateTimeFilter<"PayReconciliationItem"> | Date | string
+    resolvedAt?: DateTimeNullableFilter<"PayReconciliationItem"> | Date | string | null
+  }
+
+  export type PayReconciliationItemOrderByWithRelationInput = {
+    id?: SortOrder
+    reconId?: SortOrder
+    bookingId?: SortOrder
+    attemptId?: SortOrder
+    orderId?: SortOrder
+    paymentId?: SortOrder
+    kind?: SortOrder
+    severity?: SortOrder
+    status?: SortOrder
+    expectedAmountPaise?: SortOrder
+    actualAmountPaise?: SortOrder
+    detail?: SortOrder
+    createdAt?: SortOrder
+    resolvedAt?: SortOrder
+  }
+
+  export type PayReconciliationItemWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    reconId?: string
+    AND?: PayReconciliationItemWhereInput | PayReconciliationItemWhereInput[]
+    OR?: PayReconciliationItemWhereInput[]
+    NOT?: PayReconciliationItemWhereInput | PayReconciliationItemWhereInput[]
+    bookingId?: StringNullableFilter<"PayReconciliationItem"> | string | null
+    attemptId?: StringNullableFilter<"PayReconciliationItem"> | string | null
+    orderId?: StringNullableFilter<"PayReconciliationItem"> | string | null
+    paymentId?: StringNullableFilter<"PayReconciliationItem"> | string | null
+    kind?: StringFilter<"PayReconciliationItem"> | string
+    severity?: StringFilter<"PayReconciliationItem"> | string
+    status?: StringFilter<"PayReconciliationItem"> | string
+    expectedAmountPaise?: BigIntNullableFilter<"PayReconciliationItem"> | bigint | number | null
+    actualAmountPaise?: BigIntNullableFilter<"PayReconciliationItem"> | bigint | number | null
+    detail?: StringFilter<"PayReconciliationItem"> | string
+    createdAt?: DateTimeFilter<"PayReconciliationItem"> | Date | string
+    resolvedAt?: DateTimeNullableFilter<"PayReconciliationItem"> | Date | string | null
+  }, "id" | "reconId">
+
+  export type PayReconciliationItemOrderByWithAggregationInput = {
+    id?: SortOrder
+    reconId?: SortOrder
+    bookingId?: SortOrder
+    attemptId?: SortOrder
+    orderId?: SortOrder
+    paymentId?: SortOrder
+    kind?: SortOrder
+    severity?: SortOrder
+    status?: SortOrder
+    expectedAmountPaise?: SortOrder
+    actualAmountPaise?: SortOrder
+    detail?: SortOrder
+    createdAt?: SortOrder
+    resolvedAt?: SortOrder
+    _count?: PayReconciliationItemCountOrderByAggregateInput
+    _avg?: PayReconciliationItemAvgOrderByAggregateInput
+    _max?: PayReconciliationItemMaxOrderByAggregateInput
+    _min?: PayReconciliationItemMinOrderByAggregateInput
+    _sum?: PayReconciliationItemSumOrderByAggregateInput
+  }
+
+  export type PayReconciliationItemScalarWhereWithAggregatesInput = {
+    AND?: PayReconciliationItemScalarWhereWithAggregatesInput | PayReconciliationItemScalarWhereWithAggregatesInput[]
+    OR?: PayReconciliationItemScalarWhereWithAggregatesInput[]
+    NOT?: PayReconciliationItemScalarWhereWithAggregatesInput | PayReconciliationItemScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PayReconciliationItem"> | string
+    reconId?: StringWithAggregatesFilter<"PayReconciliationItem"> | string
+    bookingId?: StringNullableWithAggregatesFilter<"PayReconciliationItem"> | string | null
+    attemptId?: StringNullableWithAggregatesFilter<"PayReconciliationItem"> | string | null
+    orderId?: StringNullableWithAggregatesFilter<"PayReconciliationItem"> | string | null
+    paymentId?: StringNullableWithAggregatesFilter<"PayReconciliationItem"> | string | null
+    kind?: StringWithAggregatesFilter<"PayReconciliationItem"> | string
+    severity?: StringWithAggregatesFilter<"PayReconciliationItem"> | string
+    status?: StringWithAggregatesFilter<"PayReconciliationItem"> | string
+    expectedAmountPaise?: BigIntNullableWithAggregatesFilter<"PayReconciliationItem"> | bigint | number | null
+    actualAmountPaise?: BigIntNullableWithAggregatesFilter<"PayReconciliationItem"> | bigint | number | null
+    detail?: StringWithAggregatesFilter<"PayReconciliationItem"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"PayReconciliationItem"> | Date | string
+    resolvedAt?: DateTimeNullableWithAggregatesFilter<"PayReconciliationItem"> | Date | string | null
+  }
+
+  export type PayDeliverableSubmissionWhereInput = {
+    AND?: PayDeliverableSubmissionWhereInput | PayDeliverableSubmissionWhereInput[]
+    OR?: PayDeliverableSubmissionWhereInput[]
+    NOT?: PayDeliverableSubmissionWhereInput | PayDeliverableSubmissionWhereInput[]
+    id?: StringFilter<"PayDeliverableSubmission"> | string
+    submissionId?: StringFilter<"PayDeliverableSubmission"> | string
+    bookingId?: StringFilter<"PayDeliverableSubmission"> | string
+    kind?: StringFilter<"PayDeliverableSubmission"> | string
+    version?: IntFilter<"PayDeliverableSubmission"> | number
+    status?: StringFilter<"PayDeliverableSubmission"> | string
+    submittedBy?: StringFilter<"PayDeliverableSubmission"> | string
+    assetId?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    assetVersion?: IntNullableFilter<"PayDeliverableSubmission"> | number | null
+    fileName?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    contentType?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    sizeBytes?: IntNullableFilter<"PayDeliverableSubmission"> | number | null
+    scriptText?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    notes?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    reviewDecision?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    reviewReason?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    reviewedBy?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"PayDeliverableSubmission"> | Date | string | null
+    reviewDeadlineAt?: DateTimeNullableFilter<"PayDeliverableSubmission"> | Date | string | null
+    createdAt?: DateTimeFilter<"PayDeliverableSubmission"> | Date | string
+    updatedAt?: DateTimeFilter<"PayDeliverableSubmission"> | Date | string
+  }
+
+  export type PayDeliverableSubmissionOrderByWithRelationInput = {
+    id?: SortOrder
+    submissionId?: SortOrder
+    bookingId?: SortOrder
+    kind?: SortOrder
+    version?: SortOrder
+    status?: SortOrder
+    submittedBy?: SortOrder
+    assetId?: SortOrder
+    assetVersion?: SortOrder
+    fileName?: SortOrder
+    contentType?: SortOrder
+    sizeBytes?: SortOrder
+    scriptText?: SortOrder
+    notes?: SortOrder
+    reviewDecision?: SortOrder
+    reviewReason?: SortOrder
+    reviewedBy?: SortOrder
+    reviewedAt?: SortOrder
+    reviewDeadlineAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayDeliverableSubmissionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    submissionId?: string
+    bookingId_kind_version?: PayDeliverableSubmissionBookingIdKindVersionCompoundUniqueInput
+    AND?: PayDeliverableSubmissionWhereInput | PayDeliverableSubmissionWhereInput[]
+    OR?: PayDeliverableSubmissionWhereInput[]
+    NOT?: PayDeliverableSubmissionWhereInput | PayDeliverableSubmissionWhereInput[]
+    bookingId?: StringFilter<"PayDeliverableSubmission"> | string
+    kind?: StringFilter<"PayDeliverableSubmission"> | string
+    version?: IntFilter<"PayDeliverableSubmission"> | number
+    status?: StringFilter<"PayDeliverableSubmission"> | string
+    submittedBy?: StringFilter<"PayDeliverableSubmission"> | string
+    assetId?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    assetVersion?: IntNullableFilter<"PayDeliverableSubmission"> | number | null
+    fileName?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    contentType?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    sizeBytes?: IntNullableFilter<"PayDeliverableSubmission"> | number | null
+    scriptText?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    notes?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    reviewDecision?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    reviewReason?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    reviewedBy?: StringNullableFilter<"PayDeliverableSubmission"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"PayDeliverableSubmission"> | Date | string | null
+    reviewDeadlineAt?: DateTimeNullableFilter<"PayDeliverableSubmission"> | Date | string | null
+    createdAt?: DateTimeFilter<"PayDeliverableSubmission"> | Date | string
+    updatedAt?: DateTimeFilter<"PayDeliverableSubmission"> | Date | string
+  }, "id" | "submissionId" | "bookingId_kind_version">
+
+  export type PayDeliverableSubmissionOrderByWithAggregationInput = {
+    id?: SortOrder
+    submissionId?: SortOrder
+    bookingId?: SortOrder
+    kind?: SortOrder
+    version?: SortOrder
+    status?: SortOrder
+    submittedBy?: SortOrder
+    assetId?: SortOrder
+    assetVersion?: SortOrder
+    fileName?: SortOrder
+    contentType?: SortOrder
+    sizeBytes?: SortOrder
+    scriptText?: SortOrder
+    notes?: SortOrder
+    reviewDecision?: SortOrder
+    reviewReason?: SortOrder
+    reviewedBy?: SortOrder
+    reviewedAt?: SortOrder
+    reviewDeadlineAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: PayDeliverableSubmissionCountOrderByAggregateInput
+    _avg?: PayDeliverableSubmissionAvgOrderByAggregateInput
+    _max?: PayDeliverableSubmissionMaxOrderByAggregateInput
+    _min?: PayDeliverableSubmissionMinOrderByAggregateInput
+    _sum?: PayDeliverableSubmissionSumOrderByAggregateInput
+  }
+
+  export type PayDeliverableSubmissionScalarWhereWithAggregatesInput = {
+    AND?: PayDeliverableSubmissionScalarWhereWithAggregatesInput | PayDeliverableSubmissionScalarWhereWithAggregatesInput[]
+    OR?: PayDeliverableSubmissionScalarWhereWithAggregatesInput[]
+    NOT?: PayDeliverableSubmissionScalarWhereWithAggregatesInput | PayDeliverableSubmissionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PayDeliverableSubmission"> | string
+    submissionId?: StringWithAggregatesFilter<"PayDeliverableSubmission"> | string
+    bookingId?: StringWithAggregatesFilter<"PayDeliverableSubmission"> | string
+    kind?: StringWithAggregatesFilter<"PayDeliverableSubmission"> | string
+    version?: IntWithAggregatesFilter<"PayDeliverableSubmission"> | number
+    status?: StringWithAggregatesFilter<"PayDeliverableSubmission"> | string
+    submittedBy?: StringWithAggregatesFilter<"PayDeliverableSubmission"> | string
+    assetId?: StringNullableWithAggregatesFilter<"PayDeliverableSubmission"> | string | null
+    assetVersion?: IntNullableWithAggregatesFilter<"PayDeliverableSubmission"> | number | null
+    fileName?: StringNullableWithAggregatesFilter<"PayDeliverableSubmission"> | string | null
+    contentType?: StringNullableWithAggregatesFilter<"PayDeliverableSubmission"> | string | null
+    sizeBytes?: IntNullableWithAggregatesFilter<"PayDeliverableSubmission"> | number | null
+    scriptText?: StringNullableWithAggregatesFilter<"PayDeliverableSubmission"> | string | null
+    notes?: StringNullableWithAggregatesFilter<"PayDeliverableSubmission"> | string | null
+    reviewDecision?: StringNullableWithAggregatesFilter<"PayDeliverableSubmission"> | string | null
+    reviewReason?: StringNullableWithAggregatesFilter<"PayDeliverableSubmission"> | string | null
+    reviewedBy?: StringNullableWithAggregatesFilter<"PayDeliverableSubmission"> | string | null
+    reviewedAt?: DateTimeNullableWithAggregatesFilter<"PayDeliverableSubmission"> | Date | string | null
+    reviewDeadlineAt?: DateTimeNullableWithAggregatesFilter<"PayDeliverableSubmission"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PayDeliverableSubmission"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"PayDeliverableSubmission"> | Date | string
+  }
+
+  export type PayDeliverableCommentWhereInput = {
+    AND?: PayDeliverableCommentWhereInput | PayDeliverableCommentWhereInput[]
+    OR?: PayDeliverableCommentWhereInput[]
+    NOT?: PayDeliverableCommentWhereInput | PayDeliverableCommentWhereInput[]
+    id?: StringFilter<"PayDeliverableComment"> | string
+    commentId?: StringFilter<"PayDeliverableComment"> | string
+    bookingId?: StringFilter<"PayDeliverableComment"> | string
+    submissionId?: StringFilter<"PayDeliverableComment"> | string
+    submissionVersion?: IntFilter<"PayDeliverableComment"> | number
+    authorId?: StringFilter<"PayDeliverableComment"> | string
+    authorRole?: StringFilter<"PayDeliverableComment"> | string
+    body?: StringFilter<"PayDeliverableComment"> | string
+    createdAt?: DateTimeFilter<"PayDeliverableComment"> | Date | string
+  }
+
+  export type PayDeliverableCommentOrderByWithRelationInput = {
+    id?: SortOrder
+    commentId?: SortOrder
+    bookingId?: SortOrder
+    submissionId?: SortOrder
+    submissionVersion?: SortOrder
+    authorId?: SortOrder
+    authorRole?: SortOrder
+    body?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PayDeliverableCommentWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    commentId?: string
+    AND?: PayDeliverableCommentWhereInput | PayDeliverableCommentWhereInput[]
+    OR?: PayDeliverableCommentWhereInput[]
+    NOT?: PayDeliverableCommentWhereInput | PayDeliverableCommentWhereInput[]
+    bookingId?: StringFilter<"PayDeliverableComment"> | string
+    submissionId?: StringFilter<"PayDeliverableComment"> | string
+    submissionVersion?: IntFilter<"PayDeliverableComment"> | number
+    authorId?: StringFilter<"PayDeliverableComment"> | string
+    authorRole?: StringFilter<"PayDeliverableComment"> | string
+    body?: StringFilter<"PayDeliverableComment"> | string
+    createdAt?: DateTimeFilter<"PayDeliverableComment"> | Date | string
+  }, "id" | "commentId">
+
+  export type PayDeliverableCommentOrderByWithAggregationInput = {
+    id?: SortOrder
+    commentId?: SortOrder
+    bookingId?: SortOrder
+    submissionId?: SortOrder
+    submissionVersion?: SortOrder
+    authorId?: SortOrder
+    authorRole?: SortOrder
+    body?: SortOrder
+    createdAt?: SortOrder
+    _count?: PayDeliverableCommentCountOrderByAggregateInput
+    _avg?: PayDeliverableCommentAvgOrderByAggregateInput
+    _max?: PayDeliverableCommentMaxOrderByAggregateInput
+    _min?: PayDeliverableCommentMinOrderByAggregateInput
+    _sum?: PayDeliverableCommentSumOrderByAggregateInput
+  }
+
+  export type PayDeliverableCommentScalarWhereWithAggregatesInput = {
+    AND?: PayDeliverableCommentScalarWhereWithAggregatesInput | PayDeliverableCommentScalarWhereWithAggregatesInput[]
+    OR?: PayDeliverableCommentScalarWhereWithAggregatesInput[]
+    NOT?: PayDeliverableCommentScalarWhereWithAggregatesInput | PayDeliverableCommentScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PayDeliverableComment"> | string
+    commentId?: StringWithAggregatesFilter<"PayDeliverableComment"> | string
+    bookingId?: StringWithAggregatesFilter<"PayDeliverableComment"> | string
+    submissionId?: StringWithAggregatesFilter<"PayDeliverableComment"> | string
+    submissionVersion?: IntWithAggregatesFilter<"PayDeliverableComment"> | number
+    authorId?: StringWithAggregatesFilter<"PayDeliverableComment"> | string
+    authorRole?: StringWithAggregatesFilter<"PayDeliverableComment"> | string
+    body?: StringWithAggregatesFilter<"PayDeliverableComment"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"PayDeliverableComment"> | Date | string
+  }
+
+  export type PayLiveLinkVerificationWhereInput = {
+    AND?: PayLiveLinkVerificationWhereInput | PayLiveLinkVerificationWhereInput[]
+    OR?: PayLiveLinkVerificationWhereInput[]
+    NOT?: PayLiveLinkVerificationWhereInput | PayLiveLinkVerificationWhereInput[]
+    id?: StringFilter<"PayLiveLinkVerification"> | string
+    verificationId?: StringFilter<"PayLiveLinkVerification"> | string
+    bookingId?: StringFilter<"PayLiveLinkVerification"> | string
+    creatorId?: StringFilter<"PayLiveLinkVerification"> | string
+    platform?: StringFilter<"PayLiveLinkVerification"> | string
+    submittedUrl?: StringFilter<"PayLiveLinkVerification"> | string
+    extractedMediaId?: StringNullableFilter<"PayLiveLinkVerification"> | string | null
+    status?: StringFilter<"PayLiveLinkVerification"> | string
+    verificationSource?: StringFilter<"PayLiveLinkVerification"> | string
+    evidenceJson?: StringFilter<"PayLiveLinkVerification"> | string
+    verifiedAt?: DateTimeNullableFilter<"PayLiveLinkVerification"> | Date | string | null
+    createdAt?: DateTimeFilter<"PayLiveLinkVerification"> | Date | string
+    updatedAt?: DateTimeFilter<"PayLiveLinkVerification"> | Date | string
+  }
+
+  export type PayLiveLinkVerificationOrderByWithRelationInput = {
+    id?: SortOrder
+    verificationId?: SortOrder
+    bookingId?: SortOrder
+    creatorId?: SortOrder
+    platform?: SortOrder
+    submittedUrl?: SortOrder
+    extractedMediaId?: SortOrder
+    status?: SortOrder
+    verificationSource?: SortOrder
+    evidenceJson?: SortOrder
+    verifiedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayLiveLinkVerificationWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    verificationId?: string
+    AND?: PayLiveLinkVerificationWhereInput | PayLiveLinkVerificationWhereInput[]
+    OR?: PayLiveLinkVerificationWhereInput[]
+    NOT?: PayLiveLinkVerificationWhereInput | PayLiveLinkVerificationWhereInput[]
+    bookingId?: StringFilter<"PayLiveLinkVerification"> | string
+    creatorId?: StringFilter<"PayLiveLinkVerification"> | string
+    platform?: StringFilter<"PayLiveLinkVerification"> | string
+    submittedUrl?: StringFilter<"PayLiveLinkVerification"> | string
+    extractedMediaId?: StringNullableFilter<"PayLiveLinkVerification"> | string | null
+    status?: StringFilter<"PayLiveLinkVerification"> | string
+    verificationSource?: StringFilter<"PayLiveLinkVerification"> | string
+    evidenceJson?: StringFilter<"PayLiveLinkVerification"> | string
+    verifiedAt?: DateTimeNullableFilter<"PayLiveLinkVerification"> | Date | string | null
+    createdAt?: DateTimeFilter<"PayLiveLinkVerification"> | Date | string
+    updatedAt?: DateTimeFilter<"PayLiveLinkVerification"> | Date | string
+  }, "id" | "verificationId">
+
+  export type PayLiveLinkVerificationOrderByWithAggregationInput = {
+    id?: SortOrder
+    verificationId?: SortOrder
+    bookingId?: SortOrder
+    creatorId?: SortOrder
+    platform?: SortOrder
+    submittedUrl?: SortOrder
+    extractedMediaId?: SortOrder
+    status?: SortOrder
+    verificationSource?: SortOrder
+    evidenceJson?: SortOrder
+    verifiedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: PayLiveLinkVerificationCountOrderByAggregateInput
+    _max?: PayLiveLinkVerificationMaxOrderByAggregateInput
+    _min?: PayLiveLinkVerificationMinOrderByAggregateInput
+  }
+
+  export type PayLiveLinkVerificationScalarWhereWithAggregatesInput = {
+    AND?: PayLiveLinkVerificationScalarWhereWithAggregatesInput | PayLiveLinkVerificationScalarWhereWithAggregatesInput[]
+    OR?: PayLiveLinkVerificationScalarWhereWithAggregatesInput[]
+    NOT?: PayLiveLinkVerificationScalarWhereWithAggregatesInput | PayLiveLinkVerificationScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PayLiveLinkVerification"> | string
+    verificationId?: StringWithAggregatesFilter<"PayLiveLinkVerification"> | string
+    bookingId?: StringWithAggregatesFilter<"PayLiveLinkVerification"> | string
+    creatorId?: StringWithAggregatesFilter<"PayLiveLinkVerification"> | string
+    platform?: StringWithAggregatesFilter<"PayLiveLinkVerification"> | string
+    submittedUrl?: StringWithAggregatesFilter<"PayLiveLinkVerification"> | string
+    extractedMediaId?: StringNullableWithAggregatesFilter<"PayLiveLinkVerification"> | string | null
+    status?: StringWithAggregatesFilter<"PayLiveLinkVerification"> | string
+    verificationSource?: StringWithAggregatesFilter<"PayLiveLinkVerification"> | string
+    evidenceJson?: StringWithAggregatesFilter<"PayLiveLinkVerification"> | string
+    verifiedAt?: DateTimeNullableWithAggregatesFilter<"PayLiveLinkVerification"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PayLiveLinkVerification"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"PayLiveLinkVerification"> | Date | string
   }
 
   export type PayConfigVersionCreateInput = {
@@ -24023,6 +34575,11 @@ export namespace Prisma {
     counterRound?: number
     contactMaskedCount?: number
     rejectionReason?: string | null
+    revisionsUsed?: number
+    isFrozen?: boolean
+    freezeReason?: string | null
+    workStartedAt?: Date | string | null
+    completedAt?: Date | string | null
     expiresAt: Date | string
     version?: number
     createdAt?: Date | string
@@ -24058,6 +34615,11 @@ export namespace Prisma {
     counterRound?: number
     contactMaskedCount?: number
     rejectionReason?: string | null
+    revisionsUsed?: number
+    isFrozen?: boolean
+    freezeReason?: string | null
+    workStartedAt?: Date | string | null
+    completedAt?: Date | string | null
     expiresAt: Date | string
     version?: number
     createdAt?: Date | string
@@ -24092,6 +34654,11 @@ export namespace Prisma {
     counterRound?: IntFieldUpdateOperationsInput | number
     contactMaskedCount?: IntFieldUpdateOperationsInput | number
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    revisionsUsed?: IntFieldUpdateOperationsInput | number
+    isFrozen?: BoolFieldUpdateOperationsInput | boolean
+    freezeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    workStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24126,6 +34693,11 @@ export namespace Prisma {
     counterRound?: IntFieldUpdateOperationsInput | number
     contactMaskedCount?: IntFieldUpdateOperationsInput | number
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    revisionsUsed?: IntFieldUpdateOperationsInput | number
+    isFrozen?: BoolFieldUpdateOperationsInput | boolean
+    freezeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    workStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24161,6 +34733,11 @@ export namespace Prisma {
     counterRound?: number
     contactMaskedCount?: number
     rejectionReason?: string | null
+    revisionsUsed?: number
+    isFrozen?: boolean
+    freezeReason?: string | null
+    workStartedAt?: Date | string | null
+    completedAt?: Date | string | null
     expiresAt: Date | string
     version?: number
     createdAt?: Date | string
@@ -24195,6 +34772,11 @@ export namespace Prisma {
     counterRound?: IntFieldUpdateOperationsInput | number
     contactMaskedCount?: IntFieldUpdateOperationsInput | number
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    revisionsUsed?: IntFieldUpdateOperationsInput | number
+    isFrozen?: BoolFieldUpdateOperationsInput | boolean
+    freezeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    workStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24229,6 +34811,11 @@ export namespace Prisma {
     counterRound?: IntFieldUpdateOperationsInput | number
     contactMaskedCount?: IntFieldUpdateOperationsInput | number
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    revisionsUsed?: IntFieldUpdateOperationsInput | number
+    isFrozen?: BoolFieldUpdateOperationsInput | boolean
+    freezeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    workStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24414,6 +35001,1052 @@ export namespace Prisma {
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
     readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayAgreementCreateInput = {
+    id?: string
+    agreementId: string
+    bookingId: string
+    bookingVersion: number
+    version?: number
+    isActive?: boolean
+    idempotencyKey: string
+    templateVersion: string
+    status: string
+    termsSnapshotJson: string
+    pdfBucket?: string | null
+    pdfObjectKey?: string | null
+    pdfSha256?: string | null
+    pdfSizeBytes?: number | null
+    signedPdfBucket?: string | null
+    signedPdfObjectKey?: string | null
+    signedPdfSha256?: string | null
+    provider?: string
+    providerEnvelopeId?: string | null
+    brandSignedAt?: Date | string | null
+    brandSignerId?: string | null
+    brandSignatureEvidenceJson?: string | null
+    creatorSignedAt?: Date | string | null
+    creatorSignerId?: string | null
+    creatorSignatureEvidenceJson?: string | null
+    expiresAt: Date | string
+    signedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayAgreementUncheckedCreateInput = {
+    id?: string
+    agreementId: string
+    bookingId: string
+    bookingVersion: number
+    version?: number
+    isActive?: boolean
+    idempotencyKey: string
+    templateVersion: string
+    status: string
+    termsSnapshotJson: string
+    pdfBucket?: string | null
+    pdfObjectKey?: string | null
+    pdfSha256?: string | null
+    pdfSizeBytes?: number | null
+    signedPdfBucket?: string | null
+    signedPdfObjectKey?: string | null
+    signedPdfSha256?: string | null
+    provider?: string
+    providerEnvelopeId?: string | null
+    brandSignedAt?: Date | string | null
+    brandSignerId?: string | null
+    brandSignatureEvidenceJson?: string | null
+    creatorSignedAt?: Date | string | null
+    creatorSignerId?: string | null
+    creatorSignatureEvidenceJson?: string | null
+    expiresAt: Date | string
+    signedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayAgreementUpdateInput = {
+    agreementId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    bookingVersion?: IntFieldUpdateOperationsInput | number
+    version?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    idempotencyKey?: StringFieldUpdateOperationsInput | string
+    templateVersion?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    termsSnapshotJson?: StringFieldUpdateOperationsInput | string
+    pdfBucket?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfObjectKey?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfSizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    signedPdfBucket?: NullableStringFieldUpdateOperationsInput | string | null
+    signedPdfObjectKey?: NullableStringFieldUpdateOperationsInput | string | null
+    signedPdfSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    provider?: StringFieldUpdateOperationsInput | string
+    providerEnvelopeId?: NullableStringFieldUpdateOperationsInput | string | null
+    brandSignedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    brandSignerId?: NullableStringFieldUpdateOperationsInput | string | null
+    brandSignatureEvidenceJson?: NullableStringFieldUpdateOperationsInput | string | null
+    creatorSignedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creatorSignerId?: NullableStringFieldUpdateOperationsInput | string | null
+    creatorSignatureEvidenceJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    signedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayAgreementUncheckedUpdateInput = {
+    agreementId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    bookingVersion?: IntFieldUpdateOperationsInput | number
+    version?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    idempotencyKey?: StringFieldUpdateOperationsInput | string
+    templateVersion?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    termsSnapshotJson?: StringFieldUpdateOperationsInput | string
+    pdfBucket?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfObjectKey?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfSizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    signedPdfBucket?: NullableStringFieldUpdateOperationsInput | string | null
+    signedPdfObjectKey?: NullableStringFieldUpdateOperationsInput | string | null
+    signedPdfSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    provider?: StringFieldUpdateOperationsInput | string
+    providerEnvelopeId?: NullableStringFieldUpdateOperationsInput | string | null
+    brandSignedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    brandSignerId?: NullableStringFieldUpdateOperationsInput | string | null
+    brandSignatureEvidenceJson?: NullableStringFieldUpdateOperationsInput | string | null
+    creatorSignedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creatorSignerId?: NullableStringFieldUpdateOperationsInput | string | null
+    creatorSignatureEvidenceJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    signedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayAgreementCreateManyInput = {
+    id?: string
+    agreementId: string
+    bookingId: string
+    bookingVersion: number
+    version?: number
+    isActive?: boolean
+    idempotencyKey: string
+    templateVersion: string
+    status: string
+    termsSnapshotJson: string
+    pdfBucket?: string | null
+    pdfObjectKey?: string | null
+    pdfSha256?: string | null
+    pdfSizeBytes?: number | null
+    signedPdfBucket?: string | null
+    signedPdfObjectKey?: string | null
+    signedPdfSha256?: string | null
+    provider?: string
+    providerEnvelopeId?: string | null
+    brandSignedAt?: Date | string | null
+    brandSignerId?: string | null
+    brandSignatureEvidenceJson?: string | null
+    creatorSignedAt?: Date | string | null
+    creatorSignerId?: string | null
+    creatorSignatureEvidenceJson?: string | null
+    expiresAt: Date | string
+    signedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayAgreementUpdateManyMutationInput = {
+    agreementId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    bookingVersion?: IntFieldUpdateOperationsInput | number
+    version?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    idempotencyKey?: StringFieldUpdateOperationsInput | string
+    templateVersion?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    termsSnapshotJson?: StringFieldUpdateOperationsInput | string
+    pdfBucket?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfObjectKey?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfSizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    signedPdfBucket?: NullableStringFieldUpdateOperationsInput | string | null
+    signedPdfObjectKey?: NullableStringFieldUpdateOperationsInput | string | null
+    signedPdfSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    provider?: StringFieldUpdateOperationsInput | string
+    providerEnvelopeId?: NullableStringFieldUpdateOperationsInput | string | null
+    brandSignedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    brandSignerId?: NullableStringFieldUpdateOperationsInput | string | null
+    brandSignatureEvidenceJson?: NullableStringFieldUpdateOperationsInput | string | null
+    creatorSignedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creatorSignerId?: NullableStringFieldUpdateOperationsInput | string | null
+    creatorSignatureEvidenceJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    signedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayAgreementUncheckedUpdateManyInput = {
+    agreementId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    bookingVersion?: IntFieldUpdateOperationsInput | number
+    version?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    idempotencyKey?: StringFieldUpdateOperationsInput | string
+    templateVersion?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    termsSnapshotJson?: StringFieldUpdateOperationsInput | string
+    pdfBucket?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfObjectKey?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfSizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    signedPdfBucket?: NullableStringFieldUpdateOperationsInput | string | null
+    signedPdfObjectKey?: NullableStringFieldUpdateOperationsInput | string | null
+    signedPdfSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    provider?: StringFieldUpdateOperationsInput | string
+    providerEnvelopeId?: NullableStringFieldUpdateOperationsInput | string | null
+    brandSignedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    brandSignerId?: NullableStringFieldUpdateOperationsInput | string | null
+    brandSignatureEvidenceJson?: NullableStringFieldUpdateOperationsInput | string | null
+    creatorSignedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creatorSignerId?: NullableStringFieldUpdateOperationsInput | string | null
+    creatorSignatureEvidenceJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    signedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayAgreementCallbackCreateInput = {
+    id?: string
+    callbackId: string
+    agreementId: string
+    provider: string
+    signerRole: string
+    payloadHash: string
+    processedAt?: Date | string
+  }
+
+  export type PayAgreementCallbackUncheckedCreateInput = {
+    id?: string
+    callbackId: string
+    agreementId: string
+    provider: string
+    signerRole: string
+    payloadHash: string
+    processedAt?: Date | string
+  }
+
+  export type PayAgreementCallbackUpdateInput = {
+    callbackId?: StringFieldUpdateOperationsInput | string
+    agreementId?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    signerRole?: StringFieldUpdateOperationsInput | string
+    payloadHash?: StringFieldUpdateOperationsInput | string
+    processedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayAgreementCallbackUncheckedUpdateInput = {
+    callbackId?: StringFieldUpdateOperationsInput | string
+    agreementId?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    signerRole?: StringFieldUpdateOperationsInput | string
+    payloadHash?: StringFieldUpdateOperationsInput | string
+    processedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayAgreementCallbackCreateManyInput = {
+    id?: string
+    callbackId: string
+    agreementId: string
+    provider: string
+    signerRole: string
+    payloadHash: string
+    processedAt?: Date | string
+  }
+
+  export type PayAgreementCallbackUpdateManyMutationInput = {
+    callbackId?: StringFieldUpdateOperationsInput | string
+    agreementId?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    signerRole?: StringFieldUpdateOperationsInput | string
+    payloadHash?: StringFieldUpdateOperationsInput | string
+    processedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayAgreementCallbackUncheckedUpdateManyInput = {
+    callbackId?: StringFieldUpdateOperationsInput | string
+    agreementId?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    signerRole?: StringFieldUpdateOperationsInput | string
+    payloadHash?: StringFieldUpdateOperationsInput | string
+    processedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayPaymentAttemptCreateInput = {
+    id?: string
+    attemptId: string
+    bookingId: string
+    agreementId: string
+    agreementVersion: number
+    brandId: string
+    creatorId: string
+    idempotencyKey: string
+    provider?: string
+    providerOrderId?: string | null
+    providerPaymentId?: string | null
+    amountPaise: bigint | number
+    currency?: string
+    status: string
+    isActive?: boolean
+    holdOrSettlementStatus?: string
+    receiptNumber?: string | null
+    lastError?: string | null
+    capturedAt?: Date | string | null
+    expiresAt: Date | string
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayPaymentAttemptUncheckedCreateInput = {
+    id?: string
+    attemptId: string
+    bookingId: string
+    agreementId: string
+    agreementVersion: number
+    brandId: string
+    creatorId: string
+    idempotencyKey: string
+    provider?: string
+    providerOrderId?: string | null
+    providerPaymentId?: string | null
+    amountPaise: bigint | number
+    currency?: string
+    status: string
+    isActive?: boolean
+    holdOrSettlementStatus?: string
+    receiptNumber?: string | null
+    lastError?: string | null
+    capturedAt?: Date | string | null
+    expiresAt: Date | string
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayPaymentAttemptUpdateInput = {
+    attemptId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    agreementId?: StringFieldUpdateOperationsInput | string
+    agreementVersion?: IntFieldUpdateOperationsInput | number
+    brandId?: StringFieldUpdateOperationsInput | string
+    creatorId?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    providerOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    providerPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    amountPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    currency?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    holdOrSettlementStatus?: StringFieldUpdateOperationsInput | string
+    receiptNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    capturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayPaymentAttemptUncheckedUpdateInput = {
+    attemptId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    agreementId?: StringFieldUpdateOperationsInput | string
+    agreementVersion?: IntFieldUpdateOperationsInput | number
+    brandId?: StringFieldUpdateOperationsInput | string
+    creatorId?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    providerOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    providerPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    amountPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    currency?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    holdOrSettlementStatus?: StringFieldUpdateOperationsInput | string
+    receiptNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    capturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayPaymentAttemptCreateManyInput = {
+    id?: string
+    attemptId: string
+    bookingId: string
+    agreementId: string
+    agreementVersion: number
+    brandId: string
+    creatorId: string
+    idempotencyKey: string
+    provider?: string
+    providerOrderId?: string | null
+    providerPaymentId?: string | null
+    amountPaise: bigint | number
+    currency?: string
+    status: string
+    isActive?: boolean
+    holdOrSettlementStatus?: string
+    receiptNumber?: string | null
+    lastError?: string | null
+    capturedAt?: Date | string | null
+    expiresAt: Date | string
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayPaymentAttemptUpdateManyMutationInput = {
+    attemptId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    agreementId?: StringFieldUpdateOperationsInput | string
+    agreementVersion?: IntFieldUpdateOperationsInput | number
+    brandId?: StringFieldUpdateOperationsInput | string
+    creatorId?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    providerOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    providerPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    amountPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    currency?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    holdOrSettlementStatus?: StringFieldUpdateOperationsInput | string
+    receiptNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    capturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayPaymentAttemptUncheckedUpdateManyInput = {
+    attemptId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    agreementId?: StringFieldUpdateOperationsInput | string
+    agreementVersion?: IntFieldUpdateOperationsInput | number
+    brandId?: StringFieldUpdateOperationsInput | string
+    creatorId?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    providerOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    providerPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    amountPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    currency?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    holdOrSettlementStatus?: StringFieldUpdateOperationsInput | string
+    receiptNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    capturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayWebhookEventCreateInput = {
+    id?: string
+    eventId: string
+    provider?: string
+    eventType: string
+    orderId?: string | null
+    paymentId?: string | null
+    amountPaise?: bigint | number | null
+    currency?: string | null
+    payloadHash: string
+    status: string
+    businessOpId?: string | null
+    errorDetail?: string | null
+    processedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type PayWebhookEventUncheckedCreateInput = {
+    id?: string
+    eventId: string
+    provider?: string
+    eventType: string
+    orderId?: string | null
+    paymentId?: string | null
+    amountPaise?: bigint | number | null
+    currency?: string | null
+    payloadHash: string
+    status: string
+    businessOpId?: string | null
+    errorDetail?: string | null
+    processedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type PayWebhookEventUpdateInput = {
+    eventId?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    eventType?: StringFieldUpdateOperationsInput | string
+    orderId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    amountPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    currency?: NullableStringFieldUpdateOperationsInput | string | null
+    payloadHash?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    businessOpId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorDetail?: NullableStringFieldUpdateOperationsInput | string | null
+    processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayWebhookEventUncheckedUpdateInput = {
+    eventId?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    eventType?: StringFieldUpdateOperationsInput | string
+    orderId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    amountPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    currency?: NullableStringFieldUpdateOperationsInput | string | null
+    payloadHash?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    businessOpId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorDetail?: NullableStringFieldUpdateOperationsInput | string | null
+    processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayWebhookEventCreateManyInput = {
+    id?: string
+    eventId: string
+    provider?: string
+    eventType: string
+    orderId?: string | null
+    paymentId?: string | null
+    amountPaise?: bigint | number | null
+    currency?: string | null
+    payloadHash: string
+    status: string
+    businessOpId?: string | null
+    errorDetail?: string | null
+    processedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type PayWebhookEventUpdateManyMutationInput = {
+    eventId?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    eventType?: StringFieldUpdateOperationsInput | string
+    orderId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    amountPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    currency?: NullableStringFieldUpdateOperationsInput | string | null
+    payloadHash?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    businessOpId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorDetail?: NullableStringFieldUpdateOperationsInput | string | null
+    processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayWebhookEventUncheckedUpdateManyInput = {
+    eventId?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    eventType?: StringFieldUpdateOperationsInput | string
+    orderId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    amountPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    currency?: NullableStringFieldUpdateOperationsInput | string | null
+    payloadHash?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    businessOpId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorDetail?: NullableStringFieldUpdateOperationsInput | string | null
+    processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayReconciliationItemCreateInput = {
+    id?: string
+    reconId: string
+    bookingId?: string | null
+    attemptId?: string | null
+    orderId?: string | null
+    paymentId?: string | null
+    kind: string
+    severity?: string
+    status?: string
+    expectedAmountPaise?: bigint | number | null
+    actualAmountPaise?: bigint | number | null
+    detail: string
+    createdAt?: Date | string
+    resolvedAt?: Date | string | null
+  }
+
+  export type PayReconciliationItemUncheckedCreateInput = {
+    id?: string
+    reconId: string
+    bookingId?: string | null
+    attemptId?: string | null
+    orderId?: string | null
+    paymentId?: string | null
+    kind: string
+    severity?: string
+    status?: string
+    expectedAmountPaise?: bigint | number | null
+    actualAmountPaise?: bigint | number | null
+    detail: string
+    createdAt?: Date | string
+    resolvedAt?: Date | string | null
+  }
+
+  export type PayReconciliationItemUpdateInput = {
+    reconId?: StringFieldUpdateOperationsInput | string
+    bookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    attemptId?: NullableStringFieldUpdateOperationsInput | string | null
+    orderId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    severity?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    expectedAmountPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    actualAmountPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    detail?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PayReconciliationItemUncheckedUpdateInput = {
+    reconId?: StringFieldUpdateOperationsInput | string
+    bookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    attemptId?: NullableStringFieldUpdateOperationsInput | string | null
+    orderId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    severity?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    expectedAmountPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    actualAmountPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    detail?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PayReconciliationItemCreateManyInput = {
+    id?: string
+    reconId: string
+    bookingId?: string | null
+    attemptId?: string | null
+    orderId?: string | null
+    paymentId?: string | null
+    kind: string
+    severity?: string
+    status?: string
+    expectedAmountPaise?: bigint | number | null
+    actualAmountPaise?: bigint | number | null
+    detail: string
+    createdAt?: Date | string
+    resolvedAt?: Date | string | null
+  }
+
+  export type PayReconciliationItemUpdateManyMutationInput = {
+    reconId?: StringFieldUpdateOperationsInput | string
+    bookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    attemptId?: NullableStringFieldUpdateOperationsInput | string | null
+    orderId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    severity?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    expectedAmountPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    actualAmountPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    detail?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PayReconciliationItemUncheckedUpdateManyInput = {
+    reconId?: StringFieldUpdateOperationsInput | string
+    bookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    attemptId?: NullableStringFieldUpdateOperationsInput | string | null
+    orderId?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    severity?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    expectedAmountPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    actualAmountPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    detail?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PayDeliverableSubmissionCreateInput = {
+    id?: string
+    submissionId: string
+    bookingId: string
+    kind: string
+    version: number
+    status: string
+    submittedBy: string
+    assetId?: string | null
+    assetVersion?: number | null
+    fileName?: string | null
+    contentType?: string | null
+    sizeBytes?: number | null
+    scriptText?: string | null
+    notes?: string | null
+    reviewDecision?: string | null
+    reviewReason?: string | null
+    reviewedBy?: string | null
+    reviewedAt?: Date | string | null
+    reviewDeadlineAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayDeliverableSubmissionUncheckedCreateInput = {
+    id?: string
+    submissionId: string
+    bookingId: string
+    kind: string
+    version: number
+    status: string
+    submittedBy: string
+    assetId?: string | null
+    assetVersion?: number | null
+    fileName?: string | null
+    contentType?: string | null
+    sizeBytes?: number | null
+    scriptText?: string | null
+    notes?: string | null
+    reviewDecision?: string | null
+    reviewReason?: string | null
+    reviewedBy?: string | null
+    reviewedAt?: Date | string | null
+    reviewDeadlineAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayDeliverableSubmissionUpdateInput = {
+    submissionId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    submittedBy?: StringFieldUpdateOperationsInput | string
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetVersion?: NullableIntFieldUpdateOperationsInput | number | null
+    fileName?: NullableStringFieldUpdateOperationsInput | string | null
+    contentType?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    scriptText?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewReason?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewDeadlineAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayDeliverableSubmissionUncheckedUpdateInput = {
+    submissionId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    submittedBy?: StringFieldUpdateOperationsInput | string
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetVersion?: NullableIntFieldUpdateOperationsInput | number | null
+    fileName?: NullableStringFieldUpdateOperationsInput | string | null
+    contentType?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    scriptText?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewReason?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewDeadlineAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayDeliverableSubmissionCreateManyInput = {
+    id?: string
+    submissionId: string
+    bookingId: string
+    kind: string
+    version: number
+    status: string
+    submittedBy: string
+    assetId?: string | null
+    assetVersion?: number | null
+    fileName?: string | null
+    contentType?: string | null
+    sizeBytes?: number | null
+    scriptText?: string | null
+    notes?: string | null
+    reviewDecision?: string | null
+    reviewReason?: string | null
+    reviewedBy?: string | null
+    reviewedAt?: Date | string | null
+    reviewDeadlineAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayDeliverableSubmissionUpdateManyMutationInput = {
+    submissionId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    submittedBy?: StringFieldUpdateOperationsInput | string
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetVersion?: NullableIntFieldUpdateOperationsInput | number | null
+    fileName?: NullableStringFieldUpdateOperationsInput | string | null
+    contentType?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    scriptText?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewReason?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewDeadlineAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayDeliverableSubmissionUncheckedUpdateManyInput = {
+    submissionId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    submittedBy?: StringFieldUpdateOperationsInput | string
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetVersion?: NullableIntFieldUpdateOperationsInput | number | null
+    fileName?: NullableStringFieldUpdateOperationsInput | string | null
+    contentType?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    scriptText?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewReason?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewDeadlineAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayDeliverableCommentCreateInput = {
+    id?: string
+    commentId: string
+    bookingId: string
+    submissionId: string
+    submissionVersion: number
+    authorId: string
+    authorRole: string
+    body: string
+    createdAt?: Date | string
+  }
+
+  export type PayDeliverableCommentUncheckedCreateInput = {
+    id?: string
+    commentId: string
+    bookingId: string
+    submissionId: string
+    submissionVersion: number
+    authorId: string
+    authorRole: string
+    body: string
+    createdAt?: Date | string
+  }
+
+  export type PayDeliverableCommentUpdateInput = {
+    commentId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    submissionId?: StringFieldUpdateOperationsInput | string
+    submissionVersion?: IntFieldUpdateOperationsInput | number
+    authorId?: StringFieldUpdateOperationsInput | string
+    authorRole?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayDeliverableCommentUncheckedUpdateInput = {
+    commentId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    submissionId?: StringFieldUpdateOperationsInput | string
+    submissionVersion?: IntFieldUpdateOperationsInput | number
+    authorId?: StringFieldUpdateOperationsInput | string
+    authorRole?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayDeliverableCommentCreateManyInput = {
+    id?: string
+    commentId: string
+    bookingId: string
+    submissionId: string
+    submissionVersion: number
+    authorId: string
+    authorRole: string
+    body: string
+    createdAt?: Date | string
+  }
+
+  export type PayDeliverableCommentUpdateManyMutationInput = {
+    commentId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    submissionId?: StringFieldUpdateOperationsInput | string
+    submissionVersion?: IntFieldUpdateOperationsInput | number
+    authorId?: StringFieldUpdateOperationsInput | string
+    authorRole?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayDeliverableCommentUncheckedUpdateManyInput = {
+    commentId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    submissionId?: StringFieldUpdateOperationsInput | string
+    submissionVersion?: IntFieldUpdateOperationsInput | number
+    authorId?: StringFieldUpdateOperationsInput | string
+    authorRole?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayLiveLinkVerificationCreateInput = {
+    id?: string
+    verificationId: string
+    bookingId: string
+    creatorId: string
+    platform: string
+    submittedUrl: string
+    extractedMediaId?: string | null
+    status: string
+    verificationSource: string
+    evidenceJson: string
+    verifiedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayLiveLinkVerificationUncheckedCreateInput = {
+    id?: string
+    verificationId: string
+    bookingId: string
+    creatorId: string
+    platform: string
+    submittedUrl: string
+    extractedMediaId?: string | null
+    status: string
+    verificationSource: string
+    evidenceJson: string
+    verifiedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayLiveLinkVerificationUpdateInput = {
+    verificationId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    creatorId?: StringFieldUpdateOperationsInput | string
+    platform?: StringFieldUpdateOperationsInput | string
+    submittedUrl?: StringFieldUpdateOperationsInput | string
+    extractedMediaId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    verificationSource?: StringFieldUpdateOperationsInput | string
+    evidenceJson?: StringFieldUpdateOperationsInput | string
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayLiveLinkVerificationUncheckedUpdateInput = {
+    verificationId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    creatorId?: StringFieldUpdateOperationsInput | string
+    platform?: StringFieldUpdateOperationsInput | string
+    submittedUrl?: StringFieldUpdateOperationsInput | string
+    extractedMediaId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    verificationSource?: StringFieldUpdateOperationsInput | string
+    evidenceJson?: StringFieldUpdateOperationsInput | string
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayLiveLinkVerificationCreateManyInput = {
+    id?: string
+    verificationId: string
+    bookingId: string
+    creatorId: string
+    platform: string
+    submittedUrl: string
+    extractedMediaId?: string | null
+    status: string
+    verificationSource: string
+    evidenceJson: string
+    verifiedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayLiveLinkVerificationUpdateManyMutationInput = {
+    verificationId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    creatorId?: StringFieldUpdateOperationsInput | string
+    platform?: StringFieldUpdateOperationsInput | string
+    submittedUrl?: StringFieldUpdateOperationsInput | string
+    extractedMediaId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    verificationSource?: StringFieldUpdateOperationsInput | string
+    evidenceJson?: StringFieldUpdateOperationsInput | string
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayLiveLinkVerificationUncheckedUpdateManyInput = {
+    verificationId?: StringFieldUpdateOperationsInput | string
+    bookingId?: StringFieldUpdateOperationsInput | string
+    creatorId?: StringFieldUpdateOperationsInput | string
+    platform?: StringFieldUpdateOperationsInput | string
+    submittedUrl?: StringFieldUpdateOperationsInput | string
+    extractedMediaId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    verificationSource?: StringFieldUpdateOperationsInput | string
+    evidenceJson?: StringFieldUpdateOperationsInput | string
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type StringFilter<$PrismaModel = never> = {
@@ -25366,6 +36999,11 @@ export namespace Prisma {
     counterRound?: SortOrder
     contactMaskedCount?: SortOrder
     rejectionReason?: SortOrder
+    revisionsUsed?: SortOrder
+    isFrozen?: SortOrder
+    freezeReason?: SortOrder
+    workStartedAt?: SortOrder
+    completedAt?: SortOrder
     expiresAt?: SortOrder
     version?: SortOrder
     createdAt?: SortOrder
@@ -25377,6 +37015,7 @@ export namespace Prisma {
     rateCardItemVersion?: SortOrder
     counterRound?: SortOrder
     contactMaskedCount?: SortOrder
+    revisionsUsed?: SortOrder
     version?: SortOrder
   }
 
@@ -25409,6 +37048,11 @@ export namespace Prisma {
     counterRound?: SortOrder
     contactMaskedCount?: SortOrder
     rejectionReason?: SortOrder
+    revisionsUsed?: SortOrder
+    isFrozen?: SortOrder
+    freezeReason?: SortOrder
+    workStartedAt?: SortOrder
+    completedAt?: SortOrder
     expiresAt?: SortOrder
     version?: SortOrder
     createdAt?: SortOrder
@@ -25444,6 +37088,11 @@ export namespace Prisma {
     counterRound?: SortOrder
     contactMaskedCount?: SortOrder
     rejectionReason?: SortOrder
+    revisionsUsed?: SortOrder
+    isFrozen?: SortOrder
+    freezeReason?: SortOrder
+    workStartedAt?: SortOrder
+    completedAt?: SortOrder
     expiresAt?: SortOrder
     version?: SortOrder
     createdAt?: SortOrder
@@ -25455,6 +37104,7 @@ export namespace Prisma {
     rateCardItemVersion?: SortOrder
     counterRound?: SortOrder
     contactMaskedCount?: SortOrder
+    revisionsUsed?: SortOrder
     version?: SortOrder
   }
 
@@ -25539,6 +37189,565 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
+  export type PayAgreementCountOrderByAggregateInput = {
+    id?: SortOrder
+    agreementId?: SortOrder
+    bookingId?: SortOrder
+    bookingVersion?: SortOrder
+    version?: SortOrder
+    isActive?: SortOrder
+    idempotencyKey?: SortOrder
+    templateVersion?: SortOrder
+    status?: SortOrder
+    termsSnapshotJson?: SortOrder
+    pdfBucket?: SortOrder
+    pdfObjectKey?: SortOrder
+    pdfSha256?: SortOrder
+    pdfSizeBytes?: SortOrder
+    signedPdfBucket?: SortOrder
+    signedPdfObjectKey?: SortOrder
+    signedPdfSha256?: SortOrder
+    provider?: SortOrder
+    providerEnvelopeId?: SortOrder
+    brandSignedAt?: SortOrder
+    brandSignerId?: SortOrder
+    brandSignatureEvidenceJson?: SortOrder
+    creatorSignedAt?: SortOrder
+    creatorSignerId?: SortOrder
+    creatorSignatureEvidenceJson?: SortOrder
+    expiresAt?: SortOrder
+    signedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayAgreementAvgOrderByAggregateInput = {
+    bookingVersion?: SortOrder
+    version?: SortOrder
+    pdfSizeBytes?: SortOrder
+  }
+
+  export type PayAgreementMaxOrderByAggregateInput = {
+    id?: SortOrder
+    agreementId?: SortOrder
+    bookingId?: SortOrder
+    bookingVersion?: SortOrder
+    version?: SortOrder
+    isActive?: SortOrder
+    idempotencyKey?: SortOrder
+    templateVersion?: SortOrder
+    status?: SortOrder
+    termsSnapshotJson?: SortOrder
+    pdfBucket?: SortOrder
+    pdfObjectKey?: SortOrder
+    pdfSha256?: SortOrder
+    pdfSizeBytes?: SortOrder
+    signedPdfBucket?: SortOrder
+    signedPdfObjectKey?: SortOrder
+    signedPdfSha256?: SortOrder
+    provider?: SortOrder
+    providerEnvelopeId?: SortOrder
+    brandSignedAt?: SortOrder
+    brandSignerId?: SortOrder
+    brandSignatureEvidenceJson?: SortOrder
+    creatorSignedAt?: SortOrder
+    creatorSignerId?: SortOrder
+    creatorSignatureEvidenceJson?: SortOrder
+    expiresAt?: SortOrder
+    signedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayAgreementMinOrderByAggregateInput = {
+    id?: SortOrder
+    agreementId?: SortOrder
+    bookingId?: SortOrder
+    bookingVersion?: SortOrder
+    version?: SortOrder
+    isActive?: SortOrder
+    idempotencyKey?: SortOrder
+    templateVersion?: SortOrder
+    status?: SortOrder
+    termsSnapshotJson?: SortOrder
+    pdfBucket?: SortOrder
+    pdfObjectKey?: SortOrder
+    pdfSha256?: SortOrder
+    pdfSizeBytes?: SortOrder
+    signedPdfBucket?: SortOrder
+    signedPdfObjectKey?: SortOrder
+    signedPdfSha256?: SortOrder
+    provider?: SortOrder
+    providerEnvelopeId?: SortOrder
+    brandSignedAt?: SortOrder
+    brandSignerId?: SortOrder
+    brandSignatureEvidenceJson?: SortOrder
+    creatorSignedAt?: SortOrder
+    creatorSignerId?: SortOrder
+    creatorSignatureEvidenceJson?: SortOrder
+    expiresAt?: SortOrder
+    signedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayAgreementSumOrderByAggregateInput = {
+    bookingVersion?: SortOrder
+    version?: SortOrder
+    pdfSizeBytes?: SortOrder
+  }
+
+  export type PayAgreementCallbackCountOrderByAggregateInput = {
+    id?: SortOrder
+    callbackId?: SortOrder
+    agreementId?: SortOrder
+    provider?: SortOrder
+    signerRole?: SortOrder
+    payloadHash?: SortOrder
+    processedAt?: SortOrder
+  }
+
+  export type PayAgreementCallbackMaxOrderByAggregateInput = {
+    id?: SortOrder
+    callbackId?: SortOrder
+    agreementId?: SortOrder
+    provider?: SortOrder
+    signerRole?: SortOrder
+    payloadHash?: SortOrder
+    processedAt?: SortOrder
+  }
+
+  export type PayAgreementCallbackMinOrderByAggregateInput = {
+    id?: SortOrder
+    callbackId?: SortOrder
+    agreementId?: SortOrder
+    provider?: SortOrder
+    signerRole?: SortOrder
+    payloadHash?: SortOrder
+    processedAt?: SortOrder
+  }
+
+  export type PayPaymentAttemptCountOrderByAggregateInput = {
+    id?: SortOrder
+    attemptId?: SortOrder
+    bookingId?: SortOrder
+    agreementId?: SortOrder
+    agreementVersion?: SortOrder
+    brandId?: SortOrder
+    creatorId?: SortOrder
+    idempotencyKey?: SortOrder
+    provider?: SortOrder
+    providerOrderId?: SortOrder
+    providerPaymentId?: SortOrder
+    amountPaise?: SortOrder
+    currency?: SortOrder
+    status?: SortOrder
+    isActive?: SortOrder
+    holdOrSettlementStatus?: SortOrder
+    receiptNumber?: SortOrder
+    lastError?: SortOrder
+    capturedAt?: SortOrder
+    expiresAt?: SortOrder
+    version?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayPaymentAttemptAvgOrderByAggregateInput = {
+    agreementVersion?: SortOrder
+    amountPaise?: SortOrder
+    version?: SortOrder
+  }
+
+  export type PayPaymentAttemptMaxOrderByAggregateInput = {
+    id?: SortOrder
+    attemptId?: SortOrder
+    bookingId?: SortOrder
+    agreementId?: SortOrder
+    agreementVersion?: SortOrder
+    brandId?: SortOrder
+    creatorId?: SortOrder
+    idempotencyKey?: SortOrder
+    provider?: SortOrder
+    providerOrderId?: SortOrder
+    providerPaymentId?: SortOrder
+    amountPaise?: SortOrder
+    currency?: SortOrder
+    status?: SortOrder
+    isActive?: SortOrder
+    holdOrSettlementStatus?: SortOrder
+    receiptNumber?: SortOrder
+    lastError?: SortOrder
+    capturedAt?: SortOrder
+    expiresAt?: SortOrder
+    version?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayPaymentAttemptMinOrderByAggregateInput = {
+    id?: SortOrder
+    attemptId?: SortOrder
+    bookingId?: SortOrder
+    agreementId?: SortOrder
+    agreementVersion?: SortOrder
+    brandId?: SortOrder
+    creatorId?: SortOrder
+    idempotencyKey?: SortOrder
+    provider?: SortOrder
+    providerOrderId?: SortOrder
+    providerPaymentId?: SortOrder
+    amountPaise?: SortOrder
+    currency?: SortOrder
+    status?: SortOrder
+    isActive?: SortOrder
+    holdOrSettlementStatus?: SortOrder
+    receiptNumber?: SortOrder
+    lastError?: SortOrder
+    capturedAt?: SortOrder
+    expiresAt?: SortOrder
+    version?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayPaymentAttemptSumOrderByAggregateInput = {
+    agreementVersion?: SortOrder
+    amountPaise?: SortOrder
+    version?: SortOrder
+  }
+
+  export type BigIntNullableFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntNullableFilter<$PrismaModel> | bigint | number | null
+    isSet?: boolean
+  }
+
+  export type PayWebhookEventCountOrderByAggregateInput = {
+    id?: SortOrder
+    eventId?: SortOrder
+    provider?: SortOrder
+    eventType?: SortOrder
+    orderId?: SortOrder
+    paymentId?: SortOrder
+    amountPaise?: SortOrder
+    currency?: SortOrder
+    payloadHash?: SortOrder
+    status?: SortOrder
+    businessOpId?: SortOrder
+    errorDetail?: SortOrder
+    processedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PayWebhookEventAvgOrderByAggregateInput = {
+    amountPaise?: SortOrder
+  }
+
+  export type PayWebhookEventMaxOrderByAggregateInput = {
+    id?: SortOrder
+    eventId?: SortOrder
+    provider?: SortOrder
+    eventType?: SortOrder
+    orderId?: SortOrder
+    paymentId?: SortOrder
+    amountPaise?: SortOrder
+    currency?: SortOrder
+    payloadHash?: SortOrder
+    status?: SortOrder
+    businessOpId?: SortOrder
+    errorDetail?: SortOrder
+    processedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PayWebhookEventMinOrderByAggregateInput = {
+    id?: SortOrder
+    eventId?: SortOrder
+    provider?: SortOrder
+    eventType?: SortOrder
+    orderId?: SortOrder
+    paymentId?: SortOrder
+    amountPaise?: SortOrder
+    currency?: SortOrder
+    payloadHash?: SortOrder
+    status?: SortOrder
+    businessOpId?: SortOrder
+    errorDetail?: SortOrder
+    processedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PayWebhookEventSumOrderByAggregateInput = {
+    amountPaise?: SortOrder
+  }
+
+  export type BigIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntNullableWithAggregatesFilter<$PrismaModel> | bigint | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedBigIntNullableFilter<$PrismaModel>
+    _min?: NestedBigIntNullableFilter<$PrismaModel>
+    _max?: NestedBigIntNullableFilter<$PrismaModel>
+    isSet?: boolean
+  }
+
+  export type PayReconciliationItemCountOrderByAggregateInput = {
+    id?: SortOrder
+    reconId?: SortOrder
+    bookingId?: SortOrder
+    attemptId?: SortOrder
+    orderId?: SortOrder
+    paymentId?: SortOrder
+    kind?: SortOrder
+    severity?: SortOrder
+    status?: SortOrder
+    expectedAmountPaise?: SortOrder
+    actualAmountPaise?: SortOrder
+    detail?: SortOrder
+    createdAt?: SortOrder
+    resolvedAt?: SortOrder
+  }
+
+  export type PayReconciliationItemAvgOrderByAggregateInput = {
+    expectedAmountPaise?: SortOrder
+    actualAmountPaise?: SortOrder
+  }
+
+  export type PayReconciliationItemMaxOrderByAggregateInput = {
+    id?: SortOrder
+    reconId?: SortOrder
+    bookingId?: SortOrder
+    attemptId?: SortOrder
+    orderId?: SortOrder
+    paymentId?: SortOrder
+    kind?: SortOrder
+    severity?: SortOrder
+    status?: SortOrder
+    expectedAmountPaise?: SortOrder
+    actualAmountPaise?: SortOrder
+    detail?: SortOrder
+    createdAt?: SortOrder
+    resolvedAt?: SortOrder
+  }
+
+  export type PayReconciliationItemMinOrderByAggregateInput = {
+    id?: SortOrder
+    reconId?: SortOrder
+    bookingId?: SortOrder
+    attemptId?: SortOrder
+    orderId?: SortOrder
+    paymentId?: SortOrder
+    kind?: SortOrder
+    severity?: SortOrder
+    status?: SortOrder
+    expectedAmountPaise?: SortOrder
+    actualAmountPaise?: SortOrder
+    detail?: SortOrder
+    createdAt?: SortOrder
+    resolvedAt?: SortOrder
+  }
+
+  export type PayReconciliationItemSumOrderByAggregateInput = {
+    expectedAmountPaise?: SortOrder
+    actualAmountPaise?: SortOrder
+  }
+
+  export type PayDeliverableSubmissionBookingIdKindVersionCompoundUniqueInput = {
+    bookingId: string
+    kind: string
+    version: number
+  }
+
+  export type PayDeliverableSubmissionCountOrderByAggregateInput = {
+    id?: SortOrder
+    submissionId?: SortOrder
+    bookingId?: SortOrder
+    kind?: SortOrder
+    version?: SortOrder
+    status?: SortOrder
+    submittedBy?: SortOrder
+    assetId?: SortOrder
+    assetVersion?: SortOrder
+    fileName?: SortOrder
+    contentType?: SortOrder
+    sizeBytes?: SortOrder
+    scriptText?: SortOrder
+    notes?: SortOrder
+    reviewDecision?: SortOrder
+    reviewReason?: SortOrder
+    reviewedBy?: SortOrder
+    reviewedAt?: SortOrder
+    reviewDeadlineAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayDeliverableSubmissionAvgOrderByAggregateInput = {
+    version?: SortOrder
+    assetVersion?: SortOrder
+    sizeBytes?: SortOrder
+  }
+
+  export type PayDeliverableSubmissionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    submissionId?: SortOrder
+    bookingId?: SortOrder
+    kind?: SortOrder
+    version?: SortOrder
+    status?: SortOrder
+    submittedBy?: SortOrder
+    assetId?: SortOrder
+    assetVersion?: SortOrder
+    fileName?: SortOrder
+    contentType?: SortOrder
+    sizeBytes?: SortOrder
+    scriptText?: SortOrder
+    notes?: SortOrder
+    reviewDecision?: SortOrder
+    reviewReason?: SortOrder
+    reviewedBy?: SortOrder
+    reviewedAt?: SortOrder
+    reviewDeadlineAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayDeliverableSubmissionMinOrderByAggregateInput = {
+    id?: SortOrder
+    submissionId?: SortOrder
+    bookingId?: SortOrder
+    kind?: SortOrder
+    version?: SortOrder
+    status?: SortOrder
+    submittedBy?: SortOrder
+    assetId?: SortOrder
+    assetVersion?: SortOrder
+    fileName?: SortOrder
+    contentType?: SortOrder
+    sizeBytes?: SortOrder
+    scriptText?: SortOrder
+    notes?: SortOrder
+    reviewDecision?: SortOrder
+    reviewReason?: SortOrder
+    reviewedBy?: SortOrder
+    reviewedAt?: SortOrder
+    reviewDeadlineAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayDeliverableSubmissionSumOrderByAggregateInput = {
+    version?: SortOrder
+    assetVersion?: SortOrder
+    sizeBytes?: SortOrder
+  }
+
+  export type PayDeliverableCommentCountOrderByAggregateInput = {
+    id?: SortOrder
+    commentId?: SortOrder
+    bookingId?: SortOrder
+    submissionId?: SortOrder
+    submissionVersion?: SortOrder
+    authorId?: SortOrder
+    authorRole?: SortOrder
+    body?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PayDeliverableCommentAvgOrderByAggregateInput = {
+    submissionVersion?: SortOrder
+  }
+
+  export type PayDeliverableCommentMaxOrderByAggregateInput = {
+    id?: SortOrder
+    commentId?: SortOrder
+    bookingId?: SortOrder
+    submissionId?: SortOrder
+    submissionVersion?: SortOrder
+    authorId?: SortOrder
+    authorRole?: SortOrder
+    body?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PayDeliverableCommentMinOrderByAggregateInput = {
+    id?: SortOrder
+    commentId?: SortOrder
+    bookingId?: SortOrder
+    submissionId?: SortOrder
+    submissionVersion?: SortOrder
+    authorId?: SortOrder
+    authorRole?: SortOrder
+    body?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PayDeliverableCommentSumOrderByAggregateInput = {
+    submissionVersion?: SortOrder
+  }
+
+  export type PayLiveLinkVerificationCountOrderByAggregateInput = {
+    id?: SortOrder
+    verificationId?: SortOrder
+    bookingId?: SortOrder
+    creatorId?: SortOrder
+    platform?: SortOrder
+    submittedUrl?: SortOrder
+    extractedMediaId?: SortOrder
+    status?: SortOrder
+    verificationSource?: SortOrder
+    evidenceJson?: SortOrder
+    verifiedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayLiveLinkVerificationMaxOrderByAggregateInput = {
+    id?: SortOrder
+    verificationId?: SortOrder
+    bookingId?: SortOrder
+    creatorId?: SortOrder
+    platform?: SortOrder
+    submittedUrl?: SortOrder
+    extractedMediaId?: SortOrder
+    status?: SortOrder
+    verificationSource?: SortOrder
+    evidenceJson?: SortOrder
+    verifiedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayLiveLinkVerificationMinOrderByAggregateInput = {
+    id?: SortOrder
+    verificationId?: SortOrder
+    bookingId?: SortOrder
+    creatorId?: SortOrder
+    platform?: SortOrder
+    submittedUrl?: SortOrder
+    extractedMediaId?: SortOrder
+    status?: SortOrder
+    verificationSource?: SortOrder
+    evidenceJson?: SortOrder
+    verifiedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
   export type StringFieldUpdateOperationsInput = {
     set?: string
   }
@@ -25583,6 +37792,15 @@ export namespace Prisma {
     decrement?: number
     multiply?: number
     divide?: number
+    unset?: boolean
+  }
+
+  export type NullableBigIntFieldUpdateOperationsInput = {
+    set?: bigint | number | null
+    increment?: bigint | number
+    decrement?: bigint | number
+    multiply?: bigint | number
+    divide?: bigint | number
     unset?: boolean
   }
 
@@ -25818,6 +38036,35 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+    isSet?: boolean
+  }
+
+  export type NestedBigIntNullableFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntNullableFilter<$PrismaModel> | bigint | number | null
+    isSet?: boolean
+  }
+
+  export type NestedBigIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntNullableWithAggregatesFilter<$PrismaModel> | bigint | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedBigIntNullableFilter<$PrismaModel>
+    _min?: NestedBigIntNullableFilter<$PrismaModel>
+    _max?: NestedBigIntNullableFilter<$PrismaModel>
     isSet?: boolean
   }
 

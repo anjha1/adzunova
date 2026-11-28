@@ -43,6 +43,11 @@ export type AssetEvent = $Result.DefaultSelection<Prisma.$AssetEventPayload>
  * 
  */
 export type UploadSession = $Result.DefaultSelection<Prisma.$UploadSessionPayload>
+/**
+ * Model StorageScanJob
+ * 
+ */
+export type StorageScanJob = $Result.DefaultSelection<Prisma.$StorageScanJobPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -188,6 +193,16 @@ export class PrismaClient<
     * ```
     */
   get uploadSession(): Prisma.UploadSessionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.storageScanJob`: Exposes CRUD operations for the **StorageScanJob** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more StorageScanJobs
+    * const storageScanJobs = await prisma.storageScanJob.findMany()
+    * ```
+    */
+  get storageScanJob(): Prisma.StorageScanJobDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -634,7 +649,8 @@ export namespace Prisma {
     AssetBlob: 'AssetBlob',
     AssetLink: 'AssetLink',
     AssetEvent: 'AssetEvent',
-    UploadSession: 'UploadSession'
+    UploadSession: 'UploadSession',
+    StorageScanJob: 'StorageScanJob'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -653,7 +669,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "mediaAsset" | "assetVersion" | "assetBlob" | "assetLink" | "assetEvent" | "uploadSession"
+      modelProps: "mediaAsset" | "assetVersion" | "assetBlob" | "assetLink" | "assetEvent" | "uploadSession" | "storageScanJob"
       txIsolationLevel: never
     }
     model: {
@@ -1101,6 +1117,80 @@ export namespace Prisma {
           }
         }
       }
+      StorageScanJob: {
+        payload: Prisma.$StorageScanJobPayload<ExtArgs>
+        fields: Prisma.StorageScanJobFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.StorageScanJobFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StorageScanJobPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.StorageScanJobFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StorageScanJobPayload>
+          }
+          findFirst: {
+            args: Prisma.StorageScanJobFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StorageScanJobPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.StorageScanJobFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StorageScanJobPayload>
+          }
+          findMany: {
+            args: Prisma.StorageScanJobFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StorageScanJobPayload>[]
+          }
+          create: {
+            args: Prisma.StorageScanJobCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StorageScanJobPayload>
+          }
+          createMany: {
+            args: Prisma.StorageScanJobCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.StorageScanJobDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StorageScanJobPayload>
+          }
+          update: {
+            args: Prisma.StorageScanJobUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StorageScanJobPayload>
+          }
+          deleteMany: {
+            args: Prisma.StorageScanJobDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.StorageScanJobUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.StorageScanJobUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StorageScanJobPayload>
+          }
+          aggregate: {
+            args: Prisma.StorageScanJobAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateStorageScanJob>
+          }
+          groupBy: {
+            args: Prisma.StorageScanJobGroupByArgs<ExtArgs>
+            result: $Utils.Optional<StorageScanJobGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.StorageScanJobFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.StorageScanJobAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.StorageScanJobCountArgs<ExtArgs>
+            result: $Utils.Optional<StorageScanJobCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1186,6 +1276,7 @@ export namespace Prisma {
     assetLink?: AssetLinkOmit
     assetEvent?: AssetEventOmit
     uploadSession?: UploadSessionOmit
+    storageScanJob?: StorageScanJobOmit
   }
 
   /* Types for Logging */
@@ -7537,6 +7628,1204 @@ export namespace Prisma {
 
 
   /**
+   * Model StorageScanJob
+   */
+
+  export type AggregateStorageScanJob = {
+    _count: StorageScanJobCountAggregateOutputType | null
+    _avg: StorageScanJobAvgAggregateOutputType | null
+    _sum: StorageScanJobSumAggregateOutputType | null
+    _min: StorageScanJobMinAggregateOutputType | null
+    _max: StorageScanJobMaxAggregateOutputType | null
+  }
+
+  export type StorageScanJobAvgAggregateOutputType = {
+    versionNumber: number | null
+    sizeBytes: number | null
+    attempts: number | null
+    maxAttempts: number | null
+  }
+
+  export type StorageScanJobSumAggregateOutputType = {
+    versionNumber: number | null
+    sizeBytes: bigint | null
+    attempts: number | null
+    maxAttempts: number | null
+  }
+
+  export type StorageScanJobMinAggregateOutputType = {
+    id: string | null
+    jobId: string | null
+    dedupKey: string | null
+    assetId: string | null
+    versionId: string | null
+    versionNumber: number | null
+    tenantId: string | null
+    purpose: string | null
+    quarantineBucket: string | null
+    quarantineKey: string | null
+    sha256Hex: string | null
+    sizeBytes: bigint | null
+    contentType: string | null
+    status: string | null
+    attempts: number | null
+    maxAttempts: number | null
+    runAt: Date | null
+    lockedBy: string | null
+    lockedUntil: Date | null
+    lastError: string | null
+    verdictSignature: string | null
+    scannerProvider: string | null
+    completedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type StorageScanJobMaxAggregateOutputType = {
+    id: string | null
+    jobId: string | null
+    dedupKey: string | null
+    assetId: string | null
+    versionId: string | null
+    versionNumber: number | null
+    tenantId: string | null
+    purpose: string | null
+    quarantineBucket: string | null
+    quarantineKey: string | null
+    sha256Hex: string | null
+    sizeBytes: bigint | null
+    contentType: string | null
+    status: string | null
+    attempts: number | null
+    maxAttempts: number | null
+    runAt: Date | null
+    lockedBy: string | null
+    lockedUntil: Date | null
+    lastError: string | null
+    verdictSignature: string | null
+    scannerProvider: string | null
+    completedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type StorageScanJobCountAggregateOutputType = {
+    id: number
+    jobId: number
+    dedupKey: number
+    assetId: number
+    versionId: number
+    versionNumber: number
+    tenantId: number
+    purpose: number
+    quarantineBucket: number
+    quarantineKey: number
+    sha256Hex: number
+    sizeBytes: number
+    contentType: number
+    status: number
+    attempts: number
+    maxAttempts: number
+    runAt: number
+    lockedBy: number
+    lockedUntil: number
+    lastError: number
+    verdictSignature: number
+    scannerProvider: number
+    completedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type StorageScanJobAvgAggregateInputType = {
+    versionNumber?: true
+    sizeBytes?: true
+    attempts?: true
+    maxAttempts?: true
+  }
+
+  export type StorageScanJobSumAggregateInputType = {
+    versionNumber?: true
+    sizeBytes?: true
+    attempts?: true
+    maxAttempts?: true
+  }
+
+  export type StorageScanJobMinAggregateInputType = {
+    id?: true
+    jobId?: true
+    dedupKey?: true
+    assetId?: true
+    versionId?: true
+    versionNumber?: true
+    tenantId?: true
+    purpose?: true
+    quarantineBucket?: true
+    quarantineKey?: true
+    sha256Hex?: true
+    sizeBytes?: true
+    contentType?: true
+    status?: true
+    attempts?: true
+    maxAttempts?: true
+    runAt?: true
+    lockedBy?: true
+    lockedUntil?: true
+    lastError?: true
+    verdictSignature?: true
+    scannerProvider?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type StorageScanJobMaxAggregateInputType = {
+    id?: true
+    jobId?: true
+    dedupKey?: true
+    assetId?: true
+    versionId?: true
+    versionNumber?: true
+    tenantId?: true
+    purpose?: true
+    quarantineBucket?: true
+    quarantineKey?: true
+    sha256Hex?: true
+    sizeBytes?: true
+    contentType?: true
+    status?: true
+    attempts?: true
+    maxAttempts?: true
+    runAt?: true
+    lockedBy?: true
+    lockedUntil?: true
+    lastError?: true
+    verdictSignature?: true
+    scannerProvider?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type StorageScanJobCountAggregateInputType = {
+    id?: true
+    jobId?: true
+    dedupKey?: true
+    assetId?: true
+    versionId?: true
+    versionNumber?: true
+    tenantId?: true
+    purpose?: true
+    quarantineBucket?: true
+    quarantineKey?: true
+    sha256Hex?: true
+    sizeBytes?: true
+    contentType?: true
+    status?: true
+    attempts?: true
+    maxAttempts?: true
+    runAt?: true
+    lockedBy?: true
+    lockedUntil?: true
+    lastError?: true
+    verdictSignature?: true
+    scannerProvider?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type StorageScanJobAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StorageScanJob to aggregate.
+     */
+    where?: StorageScanJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StorageScanJobs to fetch.
+     */
+    orderBy?: StorageScanJobOrderByWithRelationInput | StorageScanJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: StorageScanJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StorageScanJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StorageScanJobs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned StorageScanJobs
+    **/
+    _count?: true | StorageScanJobCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: StorageScanJobAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: StorageScanJobSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: StorageScanJobMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: StorageScanJobMaxAggregateInputType
+  }
+
+  export type GetStorageScanJobAggregateType<T extends StorageScanJobAggregateArgs> = {
+        [P in keyof T & keyof AggregateStorageScanJob]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateStorageScanJob[P]>
+      : GetScalarType<T[P], AggregateStorageScanJob[P]>
+  }
+
+
+
+
+  export type StorageScanJobGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StorageScanJobWhereInput
+    orderBy?: StorageScanJobOrderByWithAggregationInput | StorageScanJobOrderByWithAggregationInput[]
+    by: StorageScanJobScalarFieldEnum[] | StorageScanJobScalarFieldEnum
+    having?: StorageScanJobScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: StorageScanJobCountAggregateInputType | true
+    _avg?: StorageScanJobAvgAggregateInputType
+    _sum?: StorageScanJobSumAggregateInputType
+    _min?: StorageScanJobMinAggregateInputType
+    _max?: StorageScanJobMaxAggregateInputType
+  }
+
+  export type StorageScanJobGroupByOutputType = {
+    id: string
+    jobId: string
+    dedupKey: string
+    assetId: string
+    versionId: string
+    versionNumber: number
+    tenantId: string
+    purpose: string
+    quarantineBucket: string
+    quarantineKey: string
+    sha256Hex: string
+    sizeBytes: bigint
+    contentType: string
+    status: string
+    attempts: number
+    maxAttempts: number
+    runAt: Date
+    lockedBy: string | null
+    lockedUntil: Date | null
+    lastError: string | null
+    verdictSignature: string | null
+    scannerProvider: string | null
+    completedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: StorageScanJobCountAggregateOutputType | null
+    _avg: StorageScanJobAvgAggregateOutputType | null
+    _sum: StorageScanJobSumAggregateOutputType | null
+    _min: StorageScanJobMinAggregateOutputType | null
+    _max: StorageScanJobMaxAggregateOutputType | null
+  }
+
+  type GetStorageScanJobGroupByPayload<T extends StorageScanJobGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<StorageScanJobGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof StorageScanJobGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], StorageScanJobGroupByOutputType[P]>
+            : GetScalarType<T[P], StorageScanJobGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type StorageScanJobSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jobId?: boolean
+    dedupKey?: boolean
+    assetId?: boolean
+    versionId?: boolean
+    versionNumber?: boolean
+    tenantId?: boolean
+    purpose?: boolean
+    quarantineBucket?: boolean
+    quarantineKey?: boolean
+    sha256Hex?: boolean
+    sizeBytes?: boolean
+    contentType?: boolean
+    status?: boolean
+    attempts?: boolean
+    maxAttempts?: boolean
+    runAt?: boolean
+    lockedBy?: boolean
+    lockedUntil?: boolean
+    lastError?: boolean
+    verdictSignature?: boolean
+    scannerProvider?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["storageScanJob"]>
+
+
+
+  export type StorageScanJobSelectScalar = {
+    id?: boolean
+    jobId?: boolean
+    dedupKey?: boolean
+    assetId?: boolean
+    versionId?: boolean
+    versionNumber?: boolean
+    tenantId?: boolean
+    purpose?: boolean
+    quarantineBucket?: boolean
+    quarantineKey?: boolean
+    sha256Hex?: boolean
+    sizeBytes?: boolean
+    contentType?: boolean
+    status?: boolean
+    attempts?: boolean
+    maxAttempts?: boolean
+    runAt?: boolean
+    lockedBy?: boolean
+    lockedUntil?: boolean
+    lastError?: boolean
+    verdictSignature?: boolean
+    scannerProvider?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type StorageScanJobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "dedupKey" | "assetId" | "versionId" | "versionNumber" | "tenantId" | "purpose" | "quarantineBucket" | "quarantineKey" | "sha256Hex" | "sizeBytes" | "contentType" | "status" | "attempts" | "maxAttempts" | "runAt" | "lockedBy" | "lockedUntil" | "lastError" | "verdictSignature" | "scannerProvider" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["storageScanJob"]>
+
+  export type $StorageScanJobPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "StorageScanJob"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      jobId: string
+      dedupKey: string
+      assetId: string
+      versionId: string
+      versionNumber: number
+      tenantId: string
+      purpose: string
+      quarantineBucket: string
+      quarantineKey: string
+      sha256Hex: string
+      sizeBytes: bigint
+      contentType: string
+      status: string
+      attempts: number
+      maxAttempts: number
+      runAt: Date
+      lockedBy: string | null
+      lockedUntil: Date | null
+      lastError: string | null
+      verdictSignature: string | null
+      scannerProvider: string | null
+      completedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["storageScanJob"]>
+    composites: {}
+  }
+
+  type StorageScanJobGetPayload<S extends boolean | null | undefined | StorageScanJobDefaultArgs> = $Result.GetResult<Prisma.$StorageScanJobPayload, S>
+
+  type StorageScanJobCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<StorageScanJobFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: StorageScanJobCountAggregateInputType | true
+    }
+
+  export interface StorageScanJobDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['StorageScanJob'], meta: { name: 'StorageScanJob' } }
+    /**
+     * Find zero or one StorageScanJob that matches the filter.
+     * @param {StorageScanJobFindUniqueArgs} args - Arguments to find a StorageScanJob
+     * @example
+     * // Get one StorageScanJob
+     * const storageScanJob = await prisma.storageScanJob.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends StorageScanJobFindUniqueArgs>(args: SelectSubset<T, StorageScanJobFindUniqueArgs<ExtArgs>>): Prisma__StorageScanJobClient<$Result.GetResult<Prisma.$StorageScanJobPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one StorageScanJob that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {StorageScanJobFindUniqueOrThrowArgs} args - Arguments to find a StorageScanJob
+     * @example
+     * // Get one StorageScanJob
+     * const storageScanJob = await prisma.storageScanJob.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends StorageScanJobFindUniqueOrThrowArgs>(args: SelectSubset<T, StorageScanJobFindUniqueOrThrowArgs<ExtArgs>>): Prisma__StorageScanJobClient<$Result.GetResult<Prisma.$StorageScanJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StorageScanJob that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StorageScanJobFindFirstArgs} args - Arguments to find a StorageScanJob
+     * @example
+     * // Get one StorageScanJob
+     * const storageScanJob = await prisma.storageScanJob.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends StorageScanJobFindFirstArgs>(args?: SelectSubset<T, StorageScanJobFindFirstArgs<ExtArgs>>): Prisma__StorageScanJobClient<$Result.GetResult<Prisma.$StorageScanJobPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StorageScanJob that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StorageScanJobFindFirstOrThrowArgs} args - Arguments to find a StorageScanJob
+     * @example
+     * // Get one StorageScanJob
+     * const storageScanJob = await prisma.storageScanJob.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends StorageScanJobFindFirstOrThrowArgs>(args?: SelectSubset<T, StorageScanJobFindFirstOrThrowArgs<ExtArgs>>): Prisma__StorageScanJobClient<$Result.GetResult<Prisma.$StorageScanJobPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more StorageScanJobs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StorageScanJobFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all StorageScanJobs
+     * const storageScanJobs = await prisma.storageScanJob.findMany()
+     * 
+     * // Get first 10 StorageScanJobs
+     * const storageScanJobs = await prisma.storageScanJob.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const storageScanJobWithIdOnly = await prisma.storageScanJob.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends StorageScanJobFindManyArgs>(args?: SelectSubset<T, StorageScanJobFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StorageScanJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a StorageScanJob.
+     * @param {StorageScanJobCreateArgs} args - Arguments to create a StorageScanJob.
+     * @example
+     * // Create one StorageScanJob
+     * const StorageScanJob = await prisma.storageScanJob.create({
+     *   data: {
+     *     // ... data to create a StorageScanJob
+     *   }
+     * })
+     * 
+     */
+    create<T extends StorageScanJobCreateArgs>(args: SelectSubset<T, StorageScanJobCreateArgs<ExtArgs>>): Prisma__StorageScanJobClient<$Result.GetResult<Prisma.$StorageScanJobPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many StorageScanJobs.
+     * @param {StorageScanJobCreateManyArgs} args - Arguments to create many StorageScanJobs.
+     * @example
+     * // Create many StorageScanJobs
+     * const storageScanJob = await prisma.storageScanJob.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends StorageScanJobCreateManyArgs>(args?: SelectSubset<T, StorageScanJobCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a StorageScanJob.
+     * @param {StorageScanJobDeleteArgs} args - Arguments to delete one StorageScanJob.
+     * @example
+     * // Delete one StorageScanJob
+     * const StorageScanJob = await prisma.storageScanJob.delete({
+     *   where: {
+     *     // ... filter to delete one StorageScanJob
+     *   }
+     * })
+     * 
+     */
+    delete<T extends StorageScanJobDeleteArgs>(args: SelectSubset<T, StorageScanJobDeleteArgs<ExtArgs>>): Prisma__StorageScanJobClient<$Result.GetResult<Prisma.$StorageScanJobPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one StorageScanJob.
+     * @param {StorageScanJobUpdateArgs} args - Arguments to update one StorageScanJob.
+     * @example
+     * // Update one StorageScanJob
+     * const storageScanJob = await prisma.storageScanJob.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends StorageScanJobUpdateArgs>(args: SelectSubset<T, StorageScanJobUpdateArgs<ExtArgs>>): Prisma__StorageScanJobClient<$Result.GetResult<Prisma.$StorageScanJobPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more StorageScanJobs.
+     * @param {StorageScanJobDeleteManyArgs} args - Arguments to filter StorageScanJobs to delete.
+     * @example
+     * // Delete a few StorageScanJobs
+     * const { count } = await prisma.storageScanJob.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends StorageScanJobDeleteManyArgs>(args?: SelectSubset<T, StorageScanJobDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StorageScanJobs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StorageScanJobUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many StorageScanJobs
+     * const storageScanJob = await prisma.storageScanJob.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends StorageScanJobUpdateManyArgs>(args: SelectSubset<T, StorageScanJobUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one StorageScanJob.
+     * @param {StorageScanJobUpsertArgs} args - Arguments to update or create a StorageScanJob.
+     * @example
+     * // Update or create a StorageScanJob
+     * const storageScanJob = await prisma.storageScanJob.upsert({
+     *   create: {
+     *     // ... data to create a StorageScanJob
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the StorageScanJob we want to update
+     *   }
+     * })
+     */
+    upsert<T extends StorageScanJobUpsertArgs>(args: SelectSubset<T, StorageScanJobUpsertArgs<ExtArgs>>): Prisma__StorageScanJobClient<$Result.GetResult<Prisma.$StorageScanJobPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more StorageScanJobs that matches the filter.
+     * @param {StorageScanJobFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const storageScanJob = await prisma.storageScanJob.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: StorageScanJobFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a StorageScanJob.
+     * @param {StorageScanJobAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const storageScanJob = await prisma.storageScanJob.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: StorageScanJobAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of StorageScanJobs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StorageScanJobCountArgs} args - Arguments to filter StorageScanJobs to count.
+     * @example
+     * // Count the number of StorageScanJobs
+     * const count = await prisma.storageScanJob.count({
+     *   where: {
+     *     // ... the filter for the StorageScanJobs we want to count
+     *   }
+     * })
+    **/
+    count<T extends StorageScanJobCountArgs>(
+      args?: Subset<T, StorageScanJobCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], StorageScanJobCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a StorageScanJob.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StorageScanJobAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends StorageScanJobAggregateArgs>(args: Subset<T, StorageScanJobAggregateArgs>): Prisma.PrismaPromise<GetStorageScanJobAggregateType<T>>
+
+    /**
+     * Group by StorageScanJob.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StorageScanJobGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends StorageScanJobGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: StorageScanJobGroupByArgs['orderBy'] }
+        : { orderBy?: StorageScanJobGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, StorageScanJobGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetStorageScanJobGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the StorageScanJob model
+   */
+  readonly fields: StorageScanJobFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for StorageScanJob.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__StorageScanJobClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the StorageScanJob model
+   */
+  interface StorageScanJobFieldRefs {
+    readonly id: FieldRef<"StorageScanJob", 'String'>
+    readonly jobId: FieldRef<"StorageScanJob", 'String'>
+    readonly dedupKey: FieldRef<"StorageScanJob", 'String'>
+    readonly assetId: FieldRef<"StorageScanJob", 'String'>
+    readonly versionId: FieldRef<"StorageScanJob", 'String'>
+    readonly versionNumber: FieldRef<"StorageScanJob", 'Int'>
+    readonly tenantId: FieldRef<"StorageScanJob", 'String'>
+    readonly purpose: FieldRef<"StorageScanJob", 'String'>
+    readonly quarantineBucket: FieldRef<"StorageScanJob", 'String'>
+    readonly quarantineKey: FieldRef<"StorageScanJob", 'String'>
+    readonly sha256Hex: FieldRef<"StorageScanJob", 'String'>
+    readonly sizeBytes: FieldRef<"StorageScanJob", 'BigInt'>
+    readonly contentType: FieldRef<"StorageScanJob", 'String'>
+    readonly status: FieldRef<"StorageScanJob", 'String'>
+    readonly attempts: FieldRef<"StorageScanJob", 'Int'>
+    readonly maxAttempts: FieldRef<"StorageScanJob", 'Int'>
+    readonly runAt: FieldRef<"StorageScanJob", 'DateTime'>
+    readonly lockedBy: FieldRef<"StorageScanJob", 'String'>
+    readonly lockedUntil: FieldRef<"StorageScanJob", 'DateTime'>
+    readonly lastError: FieldRef<"StorageScanJob", 'String'>
+    readonly verdictSignature: FieldRef<"StorageScanJob", 'String'>
+    readonly scannerProvider: FieldRef<"StorageScanJob", 'String'>
+    readonly completedAt: FieldRef<"StorageScanJob", 'DateTime'>
+    readonly createdAt: FieldRef<"StorageScanJob", 'DateTime'>
+    readonly updatedAt: FieldRef<"StorageScanJob", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * StorageScanJob findUnique
+   */
+  export type StorageScanJobFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StorageScanJob
+     */
+    select?: StorageScanJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StorageScanJob
+     */
+    omit?: StorageScanJobOmit<ExtArgs> | null
+    /**
+     * Filter, which StorageScanJob to fetch.
+     */
+    where: StorageScanJobWhereUniqueInput
+  }
+
+  /**
+   * StorageScanJob findUniqueOrThrow
+   */
+  export type StorageScanJobFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StorageScanJob
+     */
+    select?: StorageScanJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StorageScanJob
+     */
+    omit?: StorageScanJobOmit<ExtArgs> | null
+    /**
+     * Filter, which StorageScanJob to fetch.
+     */
+    where: StorageScanJobWhereUniqueInput
+  }
+
+  /**
+   * StorageScanJob findFirst
+   */
+  export type StorageScanJobFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StorageScanJob
+     */
+    select?: StorageScanJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StorageScanJob
+     */
+    omit?: StorageScanJobOmit<ExtArgs> | null
+    /**
+     * Filter, which StorageScanJob to fetch.
+     */
+    where?: StorageScanJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StorageScanJobs to fetch.
+     */
+    orderBy?: StorageScanJobOrderByWithRelationInput | StorageScanJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StorageScanJobs.
+     */
+    cursor?: StorageScanJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StorageScanJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StorageScanJobs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StorageScanJobs.
+     */
+    distinct?: StorageScanJobScalarFieldEnum | StorageScanJobScalarFieldEnum[]
+  }
+
+  /**
+   * StorageScanJob findFirstOrThrow
+   */
+  export type StorageScanJobFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StorageScanJob
+     */
+    select?: StorageScanJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StorageScanJob
+     */
+    omit?: StorageScanJobOmit<ExtArgs> | null
+    /**
+     * Filter, which StorageScanJob to fetch.
+     */
+    where?: StorageScanJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StorageScanJobs to fetch.
+     */
+    orderBy?: StorageScanJobOrderByWithRelationInput | StorageScanJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StorageScanJobs.
+     */
+    cursor?: StorageScanJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StorageScanJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StorageScanJobs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StorageScanJobs.
+     */
+    distinct?: StorageScanJobScalarFieldEnum | StorageScanJobScalarFieldEnum[]
+  }
+
+  /**
+   * StorageScanJob findMany
+   */
+  export type StorageScanJobFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StorageScanJob
+     */
+    select?: StorageScanJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StorageScanJob
+     */
+    omit?: StorageScanJobOmit<ExtArgs> | null
+    /**
+     * Filter, which StorageScanJobs to fetch.
+     */
+    where?: StorageScanJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StorageScanJobs to fetch.
+     */
+    orderBy?: StorageScanJobOrderByWithRelationInput | StorageScanJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing StorageScanJobs.
+     */
+    cursor?: StorageScanJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StorageScanJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StorageScanJobs.
+     */
+    skip?: number
+    distinct?: StorageScanJobScalarFieldEnum | StorageScanJobScalarFieldEnum[]
+  }
+
+  /**
+   * StorageScanJob create
+   */
+  export type StorageScanJobCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StorageScanJob
+     */
+    select?: StorageScanJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StorageScanJob
+     */
+    omit?: StorageScanJobOmit<ExtArgs> | null
+    /**
+     * The data needed to create a StorageScanJob.
+     */
+    data: XOR<StorageScanJobCreateInput, StorageScanJobUncheckedCreateInput>
+  }
+
+  /**
+   * StorageScanJob createMany
+   */
+  export type StorageScanJobCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many StorageScanJobs.
+     */
+    data: StorageScanJobCreateManyInput | StorageScanJobCreateManyInput[]
+  }
+
+  /**
+   * StorageScanJob update
+   */
+  export type StorageScanJobUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StorageScanJob
+     */
+    select?: StorageScanJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StorageScanJob
+     */
+    omit?: StorageScanJobOmit<ExtArgs> | null
+    /**
+     * The data needed to update a StorageScanJob.
+     */
+    data: XOR<StorageScanJobUpdateInput, StorageScanJobUncheckedUpdateInput>
+    /**
+     * Choose, which StorageScanJob to update.
+     */
+    where: StorageScanJobWhereUniqueInput
+  }
+
+  /**
+   * StorageScanJob updateMany
+   */
+  export type StorageScanJobUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update StorageScanJobs.
+     */
+    data: XOR<StorageScanJobUpdateManyMutationInput, StorageScanJobUncheckedUpdateManyInput>
+    /**
+     * Filter which StorageScanJobs to update
+     */
+    where?: StorageScanJobWhereInput
+    /**
+     * Limit how many StorageScanJobs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StorageScanJob upsert
+   */
+  export type StorageScanJobUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StorageScanJob
+     */
+    select?: StorageScanJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StorageScanJob
+     */
+    omit?: StorageScanJobOmit<ExtArgs> | null
+    /**
+     * The filter to search for the StorageScanJob to update in case it exists.
+     */
+    where: StorageScanJobWhereUniqueInput
+    /**
+     * In case the StorageScanJob found by the `where` argument doesn't exist, create a new StorageScanJob with this data.
+     */
+    create: XOR<StorageScanJobCreateInput, StorageScanJobUncheckedCreateInput>
+    /**
+     * In case the StorageScanJob was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<StorageScanJobUpdateInput, StorageScanJobUncheckedUpdateInput>
+  }
+
+  /**
+   * StorageScanJob delete
+   */
+  export type StorageScanJobDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StorageScanJob
+     */
+    select?: StorageScanJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StorageScanJob
+     */
+    omit?: StorageScanJobOmit<ExtArgs> | null
+    /**
+     * Filter which StorageScanJob to delete.
+     */
+    where: StorageScanJobWhereUniqueInput
+  }
+
+  /**
+   * StorageScanJob deleteMany
+   */
+  export type StorageScanJobDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StorageScanJobs to delete
+     */
+    where?: StorageScanJobWhereInput
+    /**
+     * Limit how many StorageScanJobs to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * StorageScanJob findRaw
+   */
+  export type StorageScanJobFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * StorageScanJob aggregateRaw
+   */
+  export type StorageScanJobAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * StorageScanJob without action
+   */
+  export type StorageScanJobDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StorageScanJob
+     */
+    select?: StorageScanJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StorageScanJob
+     */
+    omit?: StorageScanJobOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -7656,6 +8945,37 @@ export namespace Prisma {
   };
 
   export type UploadSessionScalarFieldEnum = (typeof UploadSessionScalarFieldEnum)[keyof typeof UploadSessionScalarFieldEnum]
+
+
+  export const StorageScanJobScalarFieldEnum: {
+    id: 'id',
+    jobId: 'jobId',
+    dedupKey: 'dedupKey',
+    assetId: 'assetId',
+    versionId: 'versionId',
+    versionNumber: 'versionNumber',
+    tenantId: 'tenantId',
+    purpose: 'purpose',
+    quarantineBucket: 'quarantineBucket',
+    quarantineKey: 'quarantineKey',
+    sha256Hex: 'sha256Hex',
+    sizeBytes: 'sizeBytes',
+    contentType: 'contentType',
+    status: 'status',
+    attempts: 'attempts',
+    maxAttempts: 'maxAttempts',
+    runAt: 'runAt',
+    lockedBy: 'lockedBy',
+    lockedUntil: 'lockedUntil',
+    lastError: 'lastError',
+    verdictSignature: 'verdictSignature',
+    scannerProvider: 'scannerProvider',
+    completedAt: 'completedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type StorageScanJobScalarFieldEnum = (typeof StorageScanJobScalarFieldEnum)[keyof typeof StorageScanJobScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -8334,6 +9654,160 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"UploadSession"> | Date | string
   }
 
+  export type StorageScanJobWhereInput = {
+    AND?: StorageScanJobWhereInput | StorageScanJobWhereInput[]
+    OR?: StorageScanJobWhereInput[]
+    NOT?: StorageScanJobWhereInput | StorageScanJobWhereInput[]
+    id?: StringFilter<"StorageScanJob"> | string
+    jobId?: StringFilter<"StorageScanJob"> | string
+    dedupKey?: StringFilter<"StorageScanJob"> | string
+    assetId?: StringFilter<"StorageScanJob"> | string
+    versionId?: StringFilter<"StorageScanJob"> | string
+    versionNumber?: IntFilter<"StorageScanJob"> | number
+    tenantId?: StringFilter<"StorageScanJob"> | string
+    purpose?: StringFilter<"StorageScanJob"> | string
+    quarantineBucket?: StringFilter<"StorageScanJob"> | string
+    quarantineKey?: StringFilter<"StorageScanJob"> | string
+    sha256Hex?: StringFilter<"StorageScanJob"> | string
+    sizeBytes?: BigIntFilter<"StorageScanJob"> | bigint | number
+    contentType?: StringFilter<"StorageScanJob"> | string
+    status?: StringFilter<"StorageScanJob"> | string
+    attempts?: IntFilter<"StorageScanJob"> | number
+    maxAttempts?: IntFilter<"StorageScanJob"> | number
+    runAt?: DateTimeFilter<"StorageScanJob"> | Date | string
+    lockedBy?: StringNullableFilter<"StorageScanJob"> | string | null
+    lockedUntil?: DateTimeNullableFilter<"StorageScanJob"> | Date | string | null
+    lastError?: StringNullableFilter<"StorageScanJob"> | string | null
+    verdictSignature?: StringNullableFilter<"StorageScanJob"> | string | null
+    scannerProvider?: StringNullableFilter<"StorageScanJob"> | string | null
+    completedAt?: DateTimeNullableFilter<"StorageScanJob"> | Date | string | null
+    createdAt?: DateTimeFilter<"StorageScanJob"> | Date | string
+    updatedAt?: DateTimeFilter<"StorageScanJob"> | Date | string
+  }
+
+  export type StorageScanJobOrderByWithRelationInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    dedupKey?: SortOrder
+    assetId?: SortOrder
+    versionId?: SortOrder
+    versionNumber?: SortOrder
+    tenantId?: SortOrder
+    purpose?: SortOrder
+    quarantineBucket?: SortOrder
+    quarantineKey?: SortOrder
+    sha256Hex?: SortOrder
+    sizeBytes?: SortOrder
+    contentType?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    maxAttempts?: SortOrder
+    runAt?: SortOrder
+    lockedBy?: SortOrder
+    lockedUntil?: SortOrder
+    lastError?: SortOrder
+    verdictSignature?: SortOrder
+    scannerProvider?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StorageScanJobWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    jobId?: string
+    dedupKey?: string
+    AND?: StorageScanJobWhereInput | StorageScanJobWhereInput[]
+    OR?: StorageScanJobWhereInput[]
+    NOT?: StorageScanJobWhereInput | StorageScanJobWhereInput[]
+    assetId?: StringFilter<"StorageScanJob"> | string
+    versionId?: StringFilter<"StorageScanJob"> | string
+    versionNumber?: IntFilter<"StorageScanJob"> | number
+    tenantId?: StringFilter<"StorageScanJob"> | string
+    purpose?: StringFilter<"StorageScanJob"> | string
+    quarantineBucket?: StringFilter<"StorageScanJob"> | string
+    quarantineKey?: StringFilter<"StorageScanJob"> | string
+    sha256Hex?: StringFilter<"StorageScanJob"> | string
+    sizeBytes?: BigIntFilter<"StorageScanJob"> | bigint | number
+    contentType?: StringFilter<"StorageScanJob"> | string
+    status?: StringFilter<"StorageScanJob"> | string
+    attempts?: IntFilter<"StorageScanJob"> | number
+    maxAttempts?: IntFilter<"StorageScanJob"> | number
+    runAt?: DateTimeFilter<"StorageScanJob"> | Date | string
+    lockedBy?: StringNullableFilter<"StorageScanJob"> | string | null
+    lockedUntil?: DateTimeNullableFilter<"StorageScanJob"> | Date | string | null
+    lastError?: StringNullableFilter<"StorageScanJob"> | string | null
+    verdictSignature?: StringNullableFilter<"StorageScanJob"> | string | null
+    scannerProvider?: StringNullableFilter<"StorageScanJob"> | string | null
+    completedAt?: DateTimeNullableFilter<"StorageScanJob"> | Date | string | null
+    createdAt?: DateTimeFilter<"StorageScanJob"> | Date | string
+    updatedAt?: DateTimeFilter<"StorageScanJob"> | Date | string
+  }, "id" | "jobId" | "dedupKey">
+
+  export type StorageScanJobOrderByWithAggregationInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    dedupKey?: SortOrder
+    assetId?: SortOrder
+    versionId?: SortOrder
+    versionNumber?: SortOrder
+    tenantId?: SortOrder
+    purpose?: SortOrder
+    quarantineBucket?: SortOrder
+    quarantineKey?: SortOrder
+    sha256Hex?: SortOrder
+    sizeBytes?: SortOrder
+    contentType?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    maxAttempts?: SortOrder
+    runAt?: SortOrder
+    lockedBy?: SortOrder
+    lockedUntil?: SortOrder
+    lastError?: SortOrder
+    verdictSignature?: SortOrder
+    scannerProvider?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: StorageScanJobCountOrderByAggregateInput
+    _avg?: StorageScanJobAvgOrderByAggregateInput
+    _max?: StorageScanJobMaxOrderByAggregateInput
+    _min?: StorageScanJobMinOrderByAggregateInput
+    _sum?: StorageScanJobSumOrderByAggregateInput
+  }
+
+  export type StorageScanJobScalarWhereWithAggregatesInput = {
+    AND?: StorageScanJobScalarWhereWithAggregatesInput | StorageScanJobScalarWhereWithAggregatesInput[]
+    OR?: StorageScanJobScalarWhereWithAggregatesInput[]
+    NOT?: StorageScanJobScalarWhereWithAggregatesInput | StorageScanJobScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"StorageScanJob"> | string
+    jobId?: StringWithAggregatesFilter<"StorageScanJob"> | string
+    dedupKey?: StringWithAggregatesFilter<"StorageScanJob"> | string
+    assetId?: StringWithAggregatesFilter<"StorageScanJob"> | string
+    versionId?: StringWithAggregatesFilter<"StorageScanJob"> | string
+    versionNumber?: IntWithAggregatesFilter<"StorageScanJob"> | number
+    tenantId?: StringWithAggregatesFilter<"StorageScanJob"> | string
+    purpose?: StringWithAggregatesFilter<"StorageScanJob"> | string
+    quarantineBucket?: StringWithAggregatesFilter<"StorageScanJob"> | string
+    quarantineKey?: StringWithAggregatesFilter<"StorageScanJob"> | string
+    sha256Hex?: StringWithAggregatesFilter<"StorageScanJob"> | string
+    sizeBytes?: BigIntWithAggregatesFilter<"StorageScanJob"> | bigint | number
+    contentType?: StringWithAggregatesFilter<"StorageScanJob"> | string
+    status?: StringWithAggregatesFilter<"StorageScanJob"> | string
+    attempts?: IntWithAggregatesFilter<"StorageScanJob"> | number
+    maxAttempts?: IntWithAggregatesFilter<"StorageScanJob"> | number
+    runAt?: DateTimeWithAggregatesFilter<"StorageScanJob"> | Date | string
+    lockedBy?: StringNullableWithAggregatesFilter<"StorageScanJob"> | string | null
+    lockedUntil?: DateTimeNullableWithAggregatesFilter<"StorageScanJob"> | Date | string | null
+    lastError?: StringNullableWithAggregatesFilter<"StorageScanJob"> | string | null
+    verdictSignature?: StringNullableWithAggregatesFilter<"StorageScanJob"> | string | null
+    scannerProvider?: StringNullableWithAggregatesFilter<"StorageScanJob"> | string | null
+    completedAt?: DateTimeNullableWithAggregatesFilter<"StorageScanJob"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"StorageScanJob"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"StorageScanJob"> | Date | string
+  }
+
   export type MediaAssetCreateInput = {
     id?: string
     assetUuid: string
@@ -9010,6 +10484,198 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type StorageScanJobCreateInput = {
+    id?: string
+    jobId: string
+    dedupKey: string
+    assetId: string
+    versionId: string
+    versionNumber: number
+    tenantId: string
+    purpose: string
+    quarantineBucket: string
+    quarantineKey: string
+    sha256Hex: string
+    sizeBytes: bigint | number
+    contentType: string
+    status?: string
+    attempts?: number
+    maxAttempts?: number
+    runAt?: Date | string
+    lockedBy?: string | null
+    lockedUntil?: Date | string | null
+    lastError?: string | null
+    verdictSignature?: string | null
+    scannerProvider?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StorageScanJobUncheckedCreateInput = {
+    id?: string
+    jobId: string
+    dedupKey: string
+    assetId: string
+    versionId: string
+    versionNumber: number
+    tenantId: string
+    purpose: string
+    quarantineBucket: string
+    quarantineKey: string
+    sha256Hex: string
+    sizeBytes: bigint | number
+    contentType: string
+    status?: string
+    attempts?: number
+    maxAttempts?: number
+    runAt?: Date | string
+    lockedBy?: string | null
+    lockedUntil?: Date | string | null
+    lastError?: string | null
+    verdictSignature?: string | null
+    scannerProvider?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StorageScanJobUpdateInput = {
+    jobId?: StringFieldUpdateOperationsInput | string
+    dedupKey?: StringFieldUpdateOperationsInput | string
+    assetId?: StringFieldUpdateOperationsInput | string
+    versionId?: StringFieldUpdateOperationsInput | string
+    versionNumber?: IntFieldUpdateOperationsInput | number
+    tenantId?: StringFieldUpdateOperationsInput | string
+    purpose?: StringFieldUpdateOperationsInput | string
+    quarantineBucket?: StringFieldUpdateOperationsInput | string
+    quarantineKey?: StringFieldUpdateOperationsInput | string
+    sha256Hex?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: BigIntFieldUpdateOperationsInput | bigint | number
+    contentType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    maxAttempts?: IntFieldUpdateOperationsInput | number
+    runAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lockedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    verdictSignature?: NullableStringFieldUpdateOperationsInput | string | null
+    scannerProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StorageScanJobUncheckedUpdateInput = {
+    jobId?: StringFieldUpdateOperationsInput | string
+    dedupKey?: StringFieldUpdateOperationsInput | string
+    assetId?: StringFieldUpdateOperationsInput | string
+    versionId?: StringFieldUpdateOperationsInput | string
+    versionNumber?: IntFieldUpdateOperationsInput | number
+    tenantId?: StringFieldUpdateOperationsInput | string
+    purpose?: StringFieldUpdateOperationsInput | string
+    quarantineBucket?: StringFieldUpdateOperationsInput | string
+    quarantineKey?: StringFieldUpdateOperationsInput | string
+    sha256Hex?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: BigIntFieldUpdateOperationsInput | bigint | number
+    contentType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    maxAttempts?: IntFieldUpdateOperationsInput | number
+    runAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lockedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    verdictSignature?: NullableStringFieldUpdateOperationsInput | string | null
+    scannerProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StorageScanJobCreateManyInput = {
+    id?: string
+    jobId: string
+    dedupKey: string
+    assetId: string
+    versionId: string
+    versionNumber: number
+    tenantId: string
+    purpose: string
+    quarantineBucket: string
+    quarantineKey: string
+    sha256Hex: string
+    sizeBytes: bigint | number
+    contentType: string
+    status?: string
+    attempts?: number
+    maxAttempts?: number
+    runAt?: Date | string
+    lockedBy?: string | null
+    lockedUntil?: Date | string | null
+    lastError?: string | null
+    verdictSignature?: string | null
+    scannerProvider?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type StorageScanJobUpdateManyMutationInput = {
+    jobId?: StringFieldUpdateOperationsInput | string
+    dedupKey?: StringFieldUpdateOperationsInput | string
+    assetId?: StringFieldUpdateOperationsInput | string
+    versionId?: StringFieldUpdateOperationsInput | string
+    versionNumber?: IntFieldUpdateOperationsInput | number
+    tenantId?: StringFieldUpdateOperationsInput | string
+    purpose?: StringFieldUpdateOperationsInput | string
+    quarantineBucket?: StringFieldUpdateOperationsInput | string
+    quarantineKey?: StringFieldUpdateOperationsInput | string
+    sha256Hex?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: BigIntFieldUpdateOperationsInput | bigint | number
+    contentType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    maxAttempts?: IntFieldUpdateOperationsInput | number
+    runAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lockedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    verdictSignature?: NullableStringFieldUpdateOperationsInput | string | null
+    scannerProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StorageScanJobUncheckedUpdateManyInput = {
+    jobId?: StringFieldUpdateOperationsInput | string
+    dedupKey?: StringFieldUpdateOperationsInput | string
+    assetId?: StringFieldUpdateOperationsInput | string
+    versionId?: StringFieldUpdateOperationsInput | string
+    versionNumber?: IntFieldUpdateOperationsInput | number
+    tenantId?: StringFieldUpdateOperationsInput | string
+    purpose?: StringFieldUpdateOperationsInput | string
+    quarantineBucket?: StringFieldUpdateOperationsInput | string
+    quarantineKey?: StringFieldUpdateOperationsInput | string
+    sha256Hex?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: BigIntFieldUpdateOperationsInput | bigint | number
+    contentType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    maxAttempts?: IntFieldUpdateOperationsInput | number
+    runAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lockedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    verdictSignature?: NullableStringFieldUpdateOperationsInput | string | null
+    scannerProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -9530,6 +11196,104 @@ export namespace Prisma {
 
   export type UploadSessionSumOrderByAggregateInput = {
     expectedBytes?: SortOrder
+  }
+
+  export type StorageScanJobCountOrderByAggregateInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    dedupKey?: SortOrder
+    assetId?: SortOrder
+    versionId?: SortOrder
+    versionNumber?: SortOrder
+    tenantId?: SortOrder
+    purpose?: SortOrder
+    quarantineBucket?: SortOrder
+    quarantineKey?: SortOrder
+    sha256Hex?: SortOrder
+    sizeBytes?: SortOrder
+    contentType?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    maxAttempts?: SortOrder
+    runAt?: SortOrder
+    lockedBy?: SortOrder
+    lockedUntil?: SortOrder
+    lastError?: SortOrder
+    verdictSignature?: SortOrder
+    scannerProvider?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StorageScanJobAvgOrderByAggregateInput = {
+    versionNumber?: SortOrder
+    sizeBytes?: SortOrder
+    attempts?: SortOrder
+    maxAttempts?: SortOrder
+  }
+
+  export type StorageScanJobMaxOrderByAggregateInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    dedupKey?: SortOrder
+    assetId?: SortOrder
+    versionId?: SortOrder
+    versionNumber?: SortOrder
+    tenantId?: SortOrder
+    purpose?: SortOrder
+    quarantineBucket?: SortOrder
+    quarantineKey?: SortOrder
+    sha256Hex?: SortOrder
+    sizeBytes?: SortOrder
+    contentType?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    maxAttempts?: SortOrder
+    runAt?: SortOrder
+    lockedBy?: SortOrder
+    lockedUntil?: SortOrder
+    lastError?: SortOrder
+    verdictSignature?: SortOrder
+    scannerProvider?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StorageScanJobMinOrderByAggregateInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    dedupKey?: SortOrder
+    assetId?: SortOrder
+    versionId?: SortOrder
+    versionNumber?: SortOrder
+    tenantId?: SortOrder
+    purpose?: SortOrder
+    quarantineBucket?: SortOrder
+    quarantineKey?: SortOrder
+    sha256Hex?: SortOrder
+    sizeBytes?: SortOrder
+    contentType?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    maxAttempts?: SortOrder
+    runAt?: SortOrder
+    lockedBy?: SortOrder
+    lockedUntil?: SortOrder
+    lastError?: SortOrder
+    verdictSignature?: SortOrder
+    scannerProvider?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StorageScanJobSumOrderByAggregateInput = {
+    versionNumber?: SortOrder
+    sizeBytes?: SortOrder
+    attempts?: SortOrder
+    maxAttempts?: SortOrder
   }
 
   export type StringFieldUpdateOperationsInput = {

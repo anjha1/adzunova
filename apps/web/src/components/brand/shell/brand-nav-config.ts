@@ -156,6 +156,14 @@ export const BRAND_NAV_ITEMS: BrandNavItem[] = [
 
   // WORKSPACE
   {
+    title: 'Onboarding & Verification',
+    href: '/brand/onboarding',
+    iconName: 'ShieldCheck',
+    section: 'workspace',
+    roles: ['OWNER', 'ADMIN'],
+    description: 'Company profile, email OTP verification, and optional DNS TXT proof',
+  },
+  {
     title: 'Team & Roles',
     href: '/brand/team',
     iconName: 'Users',

@@ -171,6 +171,10 @@ test.describe('Brand Same-Domain Email OTP Verification E2E', () => {
     await expect(page.getByText('Verified via company email').first()).toBeVisible();
     await expect(page.getByText('Optional — Pending')).toBeVisible();
 
+    // Sidebar link "Onboarding & Verification" is available before/after completion
+    await page.goto('/brand/dashboard');
+    await expect(page.getByRole('link', { name: 'Onboarding & Verification' })).toBeVisible();
+
     // Now collaboration request succeeds even with DNS pending and statutory KYC PENDING
     const postBookingRes = await page.request.post('/api/bookings', {
       data: {

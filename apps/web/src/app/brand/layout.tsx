@@ -115,11 +115,13 @@ async function BrandAuthGuard({ children }: { children: React.ReactNode }) {
     return <BrandForbiddenView email={user.email} role={user.role} />;
   }
 
-  // Combined Verification Badge: requires BOTH domain proof and business KYC
+  // Combined Verification Badge: company email OTP (or domain proof) + business KYC
   const badgeInfo = computeBrandVerificationBadge({
     domainVerified: Boolean(profile?.domainVerified),
+    companyEmailVerified: Boolean(profile?.companyEmailVerified),
     businessVerificationStatus: (profile?.verificationStatus as any) || 'PENDING',
     businessVerifiedAt: profile?.verifiedAt,
+    companyEmailVerifiedAt: profile?.companyEmailVerifiedAt,
   });
 
   const planBadge = profile?.subscriptionPlan ? String(profile.subscriptionPlan).toUpperCase() : undefined;
@@ -130,6 +132,7 @@ async function BrandAuthGuard({ children }: { children: React.ReactNode }) {
     <BrandShell
       userEmail={user.email}
       companyName={profile?.companyName}
+      logoUrl={profile?.logoUrl ?? null}
       contactName={profile?.contactName}
       role={role}
       verificationLabel={badgeInfo.label}

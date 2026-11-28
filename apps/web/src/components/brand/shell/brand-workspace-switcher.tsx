@@ -9,27 +9,59 @@ export interface BrandEntity {
   name: string;
   role?: string;
   isAgency?: boolean;
+  logoUrl?: string | null;
 }
 
 interface BrandWorkspaceSwitcherProps {
   currentBrandName?: string;
+  currentLogoUrl?: string | null;
   entities?: BrandEntity[];
   isAgency?: boolean;
 }
 
 export function BrandWorkspaceSwitcher({
   currentBrandName = 'Workspace',
+  currentLogoUrl = null,
   entities = [],
   isAgency = false,
 }: BrandWorkspaceSwitcherProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedEntityId, setSelectedEntityId] = useState<string>('default');
+  const [liveBrandOverride, setLiveBrandOverride] = useState<{
+    name?: string;
+    logoUrl?: string | null;
+  } | null>(null);
+  const [imgFailed, setImgFailed] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleWorkspaceUpdated(e: Event) {
+      const detail = (e as CustomEvent<{ companyName?: string; logoUrl?: string | null }>).detail;
+      if (!detail) return;
+      setImgFailed(false);
+      setLiveBrandOverride({
+        name: detail.companyName || undefined,
+        logoUrl: detail.logoUrl ?? null,
+      });
+    }
+    window.addEventListener('adzunova:brand-workspace-updated', handleWorkspaceUpdated);
+    return () => {
+      window.removeEventListener('adzunova:brand-workspace-updated', handleWorkspaceUpdated);
+    };
+  }, []);
 
   // Fallback entity list if not provided
   const availableEntities: BrandEntity[] = entities.length > 0
     ? entities
-    : [{ id: 'default', name: currentBrandName, isAgency }];
+    : [
+        {
+          id: 'default',
+          name: liveBrandOverride?.name || currentBrandName,
+          isAgency,
+          logoUrl:
+            liveBrandOverride !== null ? liveBrandOverride.logoUrl : currentLogoUrl,
+        },
+      ];
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -51,6 +83,14 @@ export function BrandWorkspaceSwitcher({
   }, [isOpen]);
 
   const activeEntity = availableEntities.find((e) => e.id === selectedEntityId) || availableEntities[0];
+  const activeLogoUrl =
+    activeEntity.id === 'default' && liveBrandOverride !== null
+      ? liveBrandOverride.logoUrl
+      : activeEntity.logoUrl;
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [activeEntity.id, activeLogoUrl]);
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -61,8 +101,17 @@ export function BrandWorkspaceSwitcher({
         aria-haspopup="true"
         className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-border bg-card/80 hover:bg-muted text-foreground transition text-left cursor-pointer group"
       >
-        <div className="w-7 h-7 rounded-lg bg-indigo-600/10 dark:bg-indigo-400/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-          <BrandShellIcon name="Building2" size={15} />
+        <div className="w-7 h-7 rounded-lg bg-indigo-600/10 dark:bg-indigo-400/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 overflow-hidden">
+          {activeLogoUrl && !imgFailed ? (
+            <img
+              src={activeLogoUrl}
+              alt={`${activeEntity.name} logo`}
+              className="w-full h-full object-contain"
+              onError={() => setImgFailed(true)}
+            />
+          ) : (
+            <BrandShellIcon name="Building2" size={15} />
+          )}
         </div>
         <div className="min-w-0 max-w-[140px] sm:max-w-[200px]">
           <div className="text-xs font-semibold truncate leading-tight group-hover:text-primary transition">

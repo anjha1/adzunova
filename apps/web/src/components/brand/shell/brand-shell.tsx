@@ -13,6 +13,7 @@ export interface BrandShellProps {
   children: React.ReactNode;
   userEmail?: string;
   companyName?: string;
+  logoUrl?: string | null;
   contactName?: string;
   role?: BrandUserRole;
   verificationLabel?: string;
@@ -28,6 +29,7 @@ export function BrandShell({
   children,
   userEmail,
   companyName,
+  logoUrl = null,
   contactName,
   role = 'OWNER',
   verificationLabel,
@@ -70,6 +72,7 @@ export function BrandShell({
         <BrandHeader
           userEmail={userEmail}
           companyName={companyName}
+          logoUrl={logoUrl}
           contactName={contactName}
           role={role}
           verificationLabel={verificationLabel}
