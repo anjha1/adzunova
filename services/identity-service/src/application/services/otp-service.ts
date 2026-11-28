@@ -89,12 +89,15 @@ export class OtpService {
           throw new Error('USER_COOLDOWN_ACTIVE');
         }
         const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
-        const recentOtpsCount = await db.collection<any>('otps').countDocuments({
-          userId: cleanUserId,
-          purpose,
-          createdAt: { $gte: tenMinutesAgo },
-        });
-        if (recentOtpsCount >= maxAttempts) {
+        const recentOtps = await db
+          .collection<any>('otps')
+          .find({
+            userId: cleanUserId,
+            purpose,
+            createdAt: { $gte: tenMinutesAgo },
+          })
+          .toArray();
+        if (recentOtps.length >= maxAttempts) {
           throw new Error('USER_RATE_LIMIT_EXCEEDED');
         }
       }
@@ -234,9 +237,10 @@ export class OtpService {
             usedAt: null,
             expiresAt: { $gt: now },
           })
-          .sort({ createdAt: -1 })
-          .limit(1)
           .toArray();
+        docs.sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
         otpRecord = docs[0] ?? null;
       }
     } catch {
