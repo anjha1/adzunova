@@ -377,6 +377,10 @@ export function PublicProfileClient({ profile, creatorId, persistedPackages = []
                           <img
                             src={single.profilePictureUrl}
                             alt={`${single.handle} on ${single.platform}`}
+                            referrerPolicy="no-referrer"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
                             className="w-full h-full object-cover group-hover:scale-105 transition duration-200"
                           />
                         </a>
@@ -410,7 +414,9 @@ export function PublicProfileClient({ profile, creatorId, persistedPackages = []
                       <div className="text-base sm:text-xl font-black text-foreground">
                         {formatCompactCount(single.followers)}
                       </div>
-                      <div className="text-xs text-muted-foreground mt-0.5">Followers</div>
+                      <div className="text-xs text-muted-foreground mt-0.5">
+                        {single.platform === 'YOUTUBE' ? 'Subscribers' : 'Followers'}
+                      </div>
                     </div>
 
                     <div className="p-3 sm:p-4 rounded-xl bg-muted/40">
@@ -424,7 +430,9 @@ export function PublicProfileClient({ profile, creatorId, persistedPackages = []
                       <div className="text-base sm:text-xl font-black text-foreground">
                         {single.contentCount > 0 ? single.contentCount : '—'}
                       </div>
-                      <div className="text-xs text-muted-foreground mt-0.5">Posts</div>
+                      <div className="text-xs text-muted-foreground mt-0.5">
+                        {single.platform === 'YOUTUBE' ? 'Videos' : 'Posts'}
+                      </div>
                     </div>
                   </div>
 
@@ -488,6 +496,10 @@ export function PublicProfileClient({ profile, creatorId, persistedPackages = []
                                 <img
                                   src={ch.profilePictureUrl}
                                   alt={`${ch.handle} on ${ch.platform}`}
+                                  referrerPolicy="no-referrer"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = 'none';
+                                  }}
                                   className="w-full h-full object-cover group-hover:scale-105 transition duration-200"
                                 />
                               </a>
@@ -508,7 +520,9 @@ export function PublicProfileClient({ profile, creatorId, persistedPackages = []
                             <div className="text-sm font-black text-foreground">
                               {formatCompactCount(ch.followers)}
                             </div>
-                            <div className="text-[10px] text-muted-foreground">Followers</div>
+                            <div className="text-[10px] text-muted-foreground">
+                              {ch.platform === 'YOUTUBE' ? 'Subscribers' : 'Followers'}
+                            </div>
                           </div>
 
                         <div className="p-2 rounded-xl bg-muted/40">
@@ -522,7 +536,9 @@ export function PublicProfileClient({ profile, creatorId, persistedPackages = []
                           <div className="text-sm font-black text-foreground">
                             {ch.contentCount > 0 ? ch.contentCount : '—'}
                           </div>
-                          <div className="text-[10px] text-muted-foreground">Posts</div>
+                          <div className="text-[10px] text-muted-foreground">
+                            {ch.platform === 'YOUTUBE' ? 'Videos' : 'Posts'}
+                          </div>
                         </div>
                       </div>
                     </div>

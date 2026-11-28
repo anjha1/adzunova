@@ -116,20 +116,26 @@ export function getCountryDisplayName(countryCode: string, locale = 'en'): strin
 }
 
 /**
- * Formats a verified-at label using creator locale
+ * Formats a verified-at label using creator locale and platform provider
  */
-export function formatVerifiedViaLabel(date: Date | string | null, locale?: string): string {
-  if (!date) return 'Verified via Instagram API';
+export function formatVerifiedViaLabel(
+  date: Date | string | null,
+  locale?: string,
+  platform?: string
+): string {
+  const providerLabel =
+    platform?.toLowerCase() === 'youtube' ? 'YouTube API' : 'Instagram API';
+  if (!date) return `Verified via ${providerLabel}`;
   try {
     const d = new Date(date);
-    if (isNaN(d.getTime())) return 'Verified via Instagram API';
+    if (isNaN(d.getTime())) return `Verified via ${providerLabel}`;
     const formatted = d.toLocaleDateString(locale || 'en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
     });
-    return `Verified via Instagram API on ${formatted}`;
+    return `Verified via ${providerLabel} on ${formatted}`;
   } catch {
-    return 'Verified via Instagram API';
+    return `Verified via ${providerLabel}`;
   }
 }

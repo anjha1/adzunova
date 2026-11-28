@@ -78,13 +78,17 @@ export function serializePublicProfile({
 
     platforms = filteredAccounts.map((acc) => {
       const isInstagram = acc.provider.toLowerCase() === 'instagram';
+      const isYouTube = acc.provider.toLowerCase() === 'youtube';
       const isAccountVerified = acc.status === 'ACTIVE';
       const syncDate = acc.lastSyncedAt ? new Date(acc.lastSyncedAt) : null;
       const isStale = syncDate ? Date.now() - syncDate.getTime() > 7 * 24 * 60 * 60 * 1000 : false;
+      const cleanUsername = String(acc.username || '').trim().replace(/^@+/, '');
 
       const profileUrl = isInstagram
-        ? `https://instagram.com/${acc.username}`
-        : `${domain ? domain.replace(/\/$/, '') : ''}/c/${profile.slug}`;
+        ? `https://instagram.com/${cleanUsername}`
+        : isYouTube && cleanUsername
+          ? `https://www.youtube.com/@${cleanUsername}`
+          : `${domain ? domain.replace(/\/$/, '') : ''}/c/${profile.slug}`;
 
       const rawSocialPic = sanitizeExternalUrl(
         acc.profilePictureUrl ||
@@ -97,7 +101,7 @@ export function serializePublicProfile({
 
       return {
         platform: isInstagram ? 'INSTAGRAM' : acc.provider.toUpperCase(),
-        handle: `@${acc.username}`,
+        handle: `@${cleanUsername}`,
         profileUrl,
         profilePictureUrl: socialPic,
         followers: Number(acc.followersCount || acc.followers_count || 0),
@@ -106,7 +110,7 @@ export function serializePublicProfile({
         contentCount: Number(acc.mediaCount || 0),
         verificationStatus: isAccountVerified ? ('VERIFIED' as const) : ('UNVERIFIED' as const),
         verifiedLabel: isAccountVerified
-          ? formatVerifiedViaLabel(acc.lastSyncedAt)
+          ? formatVerifiedViaLabel(acc.lastSyncedAt, undefined, acc.provider)
           : 'Pending verification',
         isStale,
         fetchedAt: acc.lastSyncedAt || '',
