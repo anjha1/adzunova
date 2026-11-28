@@ -36,7 +36,32 @@ export function BrandHeader({
   onOpenSearch,
 }: BrandHeaderProps) {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [liveWorkspace, setLiveWorkspace] = useState<{
+    companyName?: string;
+    logoUrl?: string | null;
+  } | null>(null);
+  const [logoImgFailed, setLogoImgFailed] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleWorkspaceUpdated(e: Event) {
+      const detail = (e as CustomEvent<{ companyName?: string; logoUrl?: string | null }>).detail;
+      if (!detail) return;
+      setLogoImgFailed(false);
+      setLiveWorkspace({
+        companyName: detail.companyName || undefined,
+        logoUrl: detail.logoUrl ?? null,
+      });
+    }
+    window.addEventListener('adzunova:brand-workspace-updated', handleWorkspaceUpdated);
+    return () => {
+      window.removeEventListener('adzunova:brand-workspace-updated', handleWorkspaceUpdated);
+    };
+  }, []);
+
+  useEffect(() => {
+    setLogoImgFailed(false);
+  }, [logoUrl]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -57,7 +82,9 @@ export function BrandHeader({
     };
   }, [isUserMenuOpen]);
 
-  const initials = (companyName?.[0] || contactName?.[0] || userEmail?.[0] || 'B').toUpperCase();
+  const effectiveCompanyName = liveWorkspace?.companyName || companyName;
+  const effectiveLogoUrl = liveWorkspace !== null ? liveWorkspace.logoUrl : logoUrl;
+  const initials = (effectiveCompanyName?.[0] || contactName?.[0] || userEmail?.[0] || 'B').toUpperCase();
 
   return (
     <header className="sticky top-0 z-20 h-16 border-b border-border bg-card/90 backdrop-blur-md px-4 desk:px-6 flex items-center justify-between gap-4">
@@ -151,12 +178,22 @@ export function BrandHeader({
             aria-haspopup="true"
             className="flex items-center gap-2 p-1 pl-1.5 rounded-full border border-border hover:bg-muted text-foreground transition cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-              {initials}
+            <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs overflow-hidden">
+              {effectiveLogoUrl && !logoImgFailed ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={effectiveLogoUrl}
+                  alt={effectiveCompanyName || 'Brand logo'}
+                  onError={() => setLogoImgFailed(true)}
+                  className="w-full h-full object-contain bg-muted/40 p-0.5"
+                />
+              ) : (
+                initials
+              )}
             </div>
             <div className="hidden desk:block text-left pr-1.5 min-w-0 max-w-[120px]">
               <div className="text-xs font-semibold truncate leading-tight">
-                {companyName || contactName || userEmail?.split('@')[0]}
+                {effectiveCompanyName || contactName || userEmail?.split('@')[0]}
               </div>
               <div className="text-[10px] text-muted-foreground truncate leading-tight">
                 {role}
