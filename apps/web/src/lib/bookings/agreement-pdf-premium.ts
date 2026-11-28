@@ -2,7 +2,8 @@
  * agreement-pdf-premium.ts
  *
  * Premium, legal-grade agreement PDF generator using pdf-lib.
- * - Embedded Helvetica (PDF standard — ₹ via Unicode escape)
+ * - Embedded Helvetica (PDF standard fonts — WinAnsi encoding)
+ * - Money uses "Rs." prefix (₹ U+20B9 is not in WinAnsiEncoding)
  * - Full brief (never truncated)
  * - IST timestamps, friendly refs, Indian money formatting
  * - Page headers and footers on every page
@@ -16,7 +17,7 @@ import { PDFDocument, PDFPage, rgb, StandardFonts, degrees } from 'pdf-lib';
 import {
   formatIst,
   formatDateOnly,
-  formatRupees,
+  formatRupeesPdf,
   amountInWords,
   readQuoteRupees,
   seqFromId,

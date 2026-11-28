@@ -57,11 +57,33 @@ export function formatMoney(paiseAmount: number): string {
 }
 
 /**
+ * PDF-safe money formatter. Uses "Rs." instead of "₹" because
+ * pdf-lib's standard fonts (Helvetica/Times) use WinAnsiEncoding
+ * which does not include U+20B9 (₹). Use this everywhere inside PDF generators.
+ * e.g. 247800 paise → "Rs. 2,478.00"
+ */
+export function formatMoneyPdf(paiseAmount: number): string {
+  const rupees = Math.abs(paiseAmount) / 100;
+  const sign = paiseAmount < 0 ? '-' : '';
+  const [intPart, decPart = ''] = rupees.toFixed(2).split('.');
+  const formatted = formatIndianGrouping(intPart);
+  return `${sign}Rs. ${formatted}.${decPart}`;
+}
+
+/**
  * Format a rupee amount already in rupees (not paise).
  * e.g. 2478 → "₹2,478.00"
  */
 export function formatRupees(amount: number): string {
   return formatMoney(Math.round(amount * 100));
+}
+
+/**
+ * PDF-safe version of formatRupees. Uses "Rs." prefix for WinAnsi compatibility.
+ * e.g. 2478 → "Rs. 2,478.00"
+ */
+export function formatRupeesPdf(amount: number): string {
+  return formatMoneyPdf(Math.round(amount * 100));
 }
 
 function formatIndianGrouping(intStr: string): string {
