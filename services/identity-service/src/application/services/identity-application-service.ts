@@ -22,12 +22,19 @@ import {
   createSessionJwt,
 } from '../../infrastructure/security/crypto';
 import crypto from 'crypto';
+import { ObjectId } from 'mongodb';
 import { evaluateWorkEmail } from '../../domain/services/work-email-policy';
 import {
   getBusinessVerificationAdapter,
   computeBrandVerificationBadge,
   BusinessVerificationInput,
 } from '../../domain/services/business-verification-service';
+import {
+  isSameCompanyDomain,
+  maskEmailAddress,
+  normalizeWebsiteHostname,
+} from '../../domain/services/company-email-domain';
+import { otpService } from './otp-service';
 import {
   checkPermission,
   isIpAllowed,
@@ -533,6 +540,19 @@ export class IdentityService {
         updatedAt: now,
       };
 
+      // If website hostname changed, invalidate prior company-email verification & outstanding OTPs
+      if (data.website !== undefined) {
+        const prevHost = normalizeWebsiteHostname(currentProfile?.website);
+        const nextHost = normalizeWebsiteHostname(data.website);
+        if (prevHost !== nextHost) {
+          updateData.companyEmailVerified = false;
+          updateData.companyEmailVerifiedAt = null;
+          updateData.companyEmailVerifiedAddress = null;
+          updateData.companyEmailVerifiedDomain = null;
+          await otpService.invalidateOutstandingOtps(userId, 'EMAIL_VERIFICATION');
+        }
+      }
+
       // If statutory details provided, evaluate business verification
       if (data.pan || data.gstin || data.cin) {
         const adapter = getBusinessVerificationAdapter();
@@ -583,6 +603,7 @@ export class IdentityService {
       const merged = { ...currentProfile, ...updateData };
       const checklistState = {
         profile: Boolean(merged.companyName && merged.industry && merged.website),
+        companyEmailVerified: Boolean((merged as any).companyEmailVerified),
         domainProof: Boolean(merged.domainVerified),
         businessVerification: Boolean(
           merged.verificationStatus === 'VERIFIED' ||
@@ -746,6 +767,147 @@ export class IdentityService {
       { $set: { emailVerified: true, updatedAt: new Date() } }
     );
     return true;
+  }
+
+  private async resolveAuthorizedBrandContext(userId: string) {
+    const db = await getDatabase();
+    const userFilter = ObjectId.isValid(userId)
+      ? ({ $or: [{ _id: new ObjectId(userId) }, { _id: userId }] } as any)
+      : ({ _id: userId } as any);
+    const user = await db.collection<UserEntity>('users').findOne(userFilter);
+    if (!user || user.role !== 'BRAND') {
+      throw new Error('Access restricted to brand accounts.');
+    }
+
+    const { workspace, member } = await this.getOrCreateWorkspace(userId);
+    if (
+      member.status !== 'ACTIVE' ||
+      (member.role !== 'OWNER' && member.role !== 'ADMIN')
+    ) {
+      throw new Error('Only workspace owners or admins with verification permissions may manage email verification.');
+    }
+
+    const profile = await db.collection<BrandProfileEntity>('brand_profiles').findOne({ userId });
+    const match = isSameCompanyDomain(user.email, profile?.website);
+    return { db, user, userFilter, workspace, member, profile, match };
+  }
+
+  async getBrandEmailVerificationStatus(userId: string) {
+    const { user, workspace, profile, match } = await this.resolveAuthorizedBrandContext(userId);
+    const p = profile as any;
+    const verifiedForCurrentPair =
+      Boolean(p?.companyEmailVerified) &&
+      Boolean(user.emailVerified) &&
+      match.matches &&
+      p?.companyEmailVerifiedDomain === match.websiteHost &&
+      p?.companyEmailVerifiedAddress === user.email.trim().toLowerCase();
+
+    return {
+      workspaceId: workspace._id,
+      maskedEmail: maskEmailAddress(user.email),
+      website: profile?.website || null,
+      emailDomain: match.emailDomain,
+      websiteHost: match.websiteHost,
+      domainsMatch: match.matches,
+      mismatchReason: match.reason || null,
+      companyEmailVerified: verifiedForCurrentPair,
+      companyEmailVerifiedAt: verifiedForCurrentPair && p?.companyEmailVerifiedAt
+        ? new Date(p.companyEmailVerifiedAt).toISOString()
+        : null,
+      domainVerified: Boolean(profile?.domainVerified),
+      verificationStatus: profile?.verificationStatus || 'PENDING',
+      verificationDetails:
+        profile?.verificationDetails || 'Format valid — not verified against a government source',
+    };
+  }
+
+  async sendBrandCompanyEmailOtp(
+    userId: string,
+    opts?: {
+      requireConfiguredProvider?: boolean;
+      testMailAdapter?: (msg: {
+        toEmail: string;
+        subject: string;
+        otpCode: string;
+        purpose: string;
+      }) => Promise<boolean>;
+    }
+  ) {
+    const { user, workspace, match } = await this.resolveAuthorizedBrandContext(userId);
+    if (!match.matches || !match.websiteHost) {
+      throw new Error(match.reason || 'Registered email domain must match your company website domain.');
+    }
+
+    await otpService.generateAndSendOtp(userId, user.email, 'EMAIL_VERIFICATION', {
+      workspaceId: workspace._id,
+      websiteHostname: match.websiteHost,
+      requireConfiguredProvider: opts?.requireConfiguredProvider,
+      testMailAdapter: opts?.testMailAdapter,
+    });
+
+    return {
+      success: true,
+      maskedEmail: maskEmailAddress(user.email),
+      websiteHost: match.websiteHost,
+      expiryMinutes: parseInt(process.env.OTP_EXPIRY_MINUTES || '5', 10),
+      cooldownSeconds: parseInt(process.env.OTP_RESEND_COOLDOWN_SECONDS || '60', 10),
+    };
+  }
+
+  async verifyBrandCompanyEmailOtp(userId: string, code: string) {
+    const { db, user, userFilter, workspace, profile, match } = await this.resolveAuthorizedBrandContext(userId);
+    if (!match.matches || !match.websiteHost) {
+      throw new Error(match.reason || 'Registered email domain must match your company website domain.');
+    }
+
+    const normalizedEmail = user.email.trim().toLowerCase();
+    await otpService.verifyOtp(userId, code, 'EMAIL_VERIFICATION', {
+      targetEmail: normalizedEmail,
+      workspaceId: workspace._id,
+      websiteHostname: match.websiteHost,
+    });
+
+    const now = new Date();
+    await db.collection('users').updateOne(
+      userFilter,
+      { $set: { emailVerified: true, updatedAt: now } }
+    );
+
+    const existingChecklist = (profile as any)?.checklistState || {};
+    await db.collection('brand_profiles').updateOne(
+      { userId },
+      {
+        $set: {
+          companyEmailVerified: true,
+          companyEmailVerifiedAt: now,
+          companyEmailVerifiedAddress: normalizedEmail,
+          companyEmailVerifiedDomain: match.websiteHost,
+          companyEmailVerifiedWorkspaceId: workspace._id,
+          checklistState: {
+            ...existingChecklist,
+            companyEmailVerified: true,
+          },
+          updatedAt: now,
+        },
+      }
+    );
+
+    await db.collection('verification_audit_logs').insertOne({
+      _id: crypto.randomBytes(12).toString('hex'),
+      brandProfileId: (profile as any)?._id || userId,
+      actorId: userId,
+      previousState: profile?.verificationStatus || 'PENDING',
+      newState: profile?.verificationStatus || 'PENDING',
+      reason: `Verified via company email (${match.websiteHost})`,
+      metadata: {
+        channel: 'COMPANY_EMAIL_OTP',
+        workspaceId: workspace._id,
+        websiteHost: match.websiteHost,
+      },
+      createdAt: now,
+    });
+
+    return this.getBrandEmailVerificationStatus(userId);
   }
 
   /**

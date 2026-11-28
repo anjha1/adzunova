@@ -52,6 +52,20 @@ export default function BrandOnboardingPage() {
     'Format valid — not verified against a government source'
   );
   const [domainVerified, setDomainVerified] = useState<boolean>(false);
+  const [companyEmailVerified, setCompanyEmailVerified] = useState<boolean>(false);
+  const [companyEmailVerifiedAt, setCompanyEmailVerifiedAt] = useState<string | null>(null);
+  const [emailVerificationMeta, setEmailVerificationMeta] = useState<{
+    maskedEmail: string;
+    emailDomain: string | null;
+    websiteHost: string | null;
+    domainsMatch: boolean;
+    mismatchReason: string | null;
+  } | null>(null);
+  const [otpCode, setOtpCode] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpBusy, setOtpBusy] = useState(false);
+  const [otpError, setOtpError] = useState<string | null>(null);
+  const [otpNotice, setOtpNotice] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string>('');
 
   // 1. Fetch existing server-persisted draft on mount (Resumable Onboarding)
@@ -110,6 +124,26 @@ export default function BrandOnboardingPage() {
           if (p.domainVerified !== undefined) {
             setDomainVerified(p.domainVerified);
           }
+          if (p.companyEmailVerified !== undefined) {
+            setCompanyEmailVerified(Boolean(p.companyEmailVerified));
+          }
+          if (p.companyEmailVerifiedAt) {
+            setCompanyEmailVerifiedAt(String(p.companyEmailVerifiedAt));
+          }
+        }
+
+        const emailVerifRes = await fetch('/api/brand/email-verification', { cache: 'no-store' });
+        if (emailVerifRes.ok) {
+          const ev = await emailVerifRes.json();
+          setCompanyEmailVerified(Boolean(ev.companyEmailVerified));
+          setCompanyEmailVerifiedAt(ev.companyEmailVerifiedAt || null);
+          setEmailVerificationMeta({
+            maskedEmail: ev.maskedEmail || '',
+            emailDomain: ev.emailDomain || null,
+            websiteHost: ev.websiteHost || null,
+            domainsMatch: Boolean(ev.domainsMatch),
+            mismatchReason: ev.mismatchReason || null,
+          });
         }
       } catch {
         setError('Failed to retrieve server draft. Please verify your connection.');
@@ -132,8 +166,83 @@ export default function BrandOnboardingPage() {
 
   const badgeComputation = computeBrandVerificationBadge({
     domainVerified,
+    companyEmailVerified,
     businessVerificationStatus: verificationStatus,
+    companyEmailVerifiedAt,
   });
+
+  const refreshEmailVerificationStatus = async () => {
+    try {
+      const res = await fetch('/api/brand/email-verification', { cache: 'no-store' });
+      if (res.ok) {
+        const ev = await res.json();
+        setCompanyEmailVerified(Boolean(ev.companyEmailVerified));
+        setCompanyEmailVerifiedAt(ev.companyEmailVerifiedAt || null);
+        setEmailVerificationMeta({
+          maskedEmail: ev.maskedEmail || '',
+          emailDomain: ev.emailDomain || null,
+          websiteHost: ev.websiteHost || null,
+          domainsMatch: Boolean(ev.domainsMatch),
+          mismatchReason: ev.mismatchReason || null,
+        });
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    if (step === 4) {
+      void refreshEmailVerificationStatus();
+    }
+  }, [step]);
+
+  const handleSendCompanyOtp = async () => {
+    setOtpBusy(true);
+    setOtpError(null);
+    setOtpNotice(null);
+    try {
+      const res = await fetch('/api/brand/email-verification/send', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        setOtpError(data.error || 'Failed to send verification code.');
+        return;
+      }
+      setOtpSent(true);
+      setOtpNotice(`Verification code sent to ${data.maskedEmail}.`);
+    } catch {
+      setOtpError('Network error sending verification code.');
+    } finally {
+      setOtpBusy(false);
+    }
+  };
+
+  const handleVerifyCompanyOtp = async () => {
+    setOtpBusy(true);
+    setOtpError(null);
+    setOtpNotice(null);
+    try {
+      const res = await fetch('/api/brand/email-verification/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: otpCode }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setOtpError(data.error || 'Verification failed.');
+        return;
+      }
+      setCompanyEmailVerified(Boolean(data.companyEmailVerified));
+      setCompanyEmailVerifiedAt(data.companyEmailVerifiedAt || null);
+      setOtpCode('');
+      setOtpNotice('Verified via company email.');
+      await refreshEmailVerificationStatus();
+    } catch {
+      setOtpError('Network error verifying code.');
+    } finally {
+      setOtpBusy(false);
+    }
+  };
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -837,34 +946,133 @@ export default function BrandOnboardingPage() {
           <div className="space-y-6 animate-in fade-in duration-200">
             <div>
               <h1 className="text-2xl font-bold text-foreground">
-                Domain Proof & Compliance Consent
+                Brand Email Verification & Compliance Consent
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                Domain verification protects your brand from impersonation. The DPDP Act 2023 governs secure corporate data processing.
+                Verify your registered company email matching your brand website domain. Optional DNS TXT domain ownership is available separately. The DPDP Act 2023 governs secure corporate data processing.
               </p>
             </div>
 
-            {/* Domain Verification Proof Card */}
-            <div className="p-6 rounded-2xl border border-border bg-card space-y-3">
-              <div className="flex items-center justify-between">
+            {/* Brand Company Email OTP Verification Card */}
+            <div className="p-6 rounded-2xl border border-border bg-card space-y-4" data-testid="brand-email-verification-card">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Corporate Domain Proof
+                  Brand Email Verification
+                </span>
+                <span
+                  className={`text-xs px-2.5 py-1 rounded-full font-semibold ${
+                    companyEmailVerified
+                      ? 'bg-emerald-500/10 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300'
+                      : 'bg-amber-500/10 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300'
+                  }`}
+                >
+                  {companyEmailVerified ? 'Verified via company email' : 'Email Verification Pending'}
+                </span>
+              </div>
+
+              <div className="text-xs text-muted-foreground space-y-1">
+                <p>
+                  Registered company email:{' '}
+                  <strong className="text-foreground">
+                    {emailVerificationMeta?.maskedEmail || (userEmail ? userEmail : 'Not available')}
+                  </strong>
+                </p>
+                {emailVerificationMeta?.websiteHost && (
+                  <p>
+                    Company website domain:{' '}
+                    <strong className="text-foreground">{emailVerificationMeta.websiteHost}</strong>
+                  </p>
+                )}
+              </div>
+
+              {otpError && (
+                <div className="p-3 rounded-xl border border-destructive/30 bg-destructive/10 text-destructive text-xs">
+                  {otpError}
+                </div>
+              )}
+              {otpNotice && (
+                <div className="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs">
+                  {otpNotice}
+                </div>
+              )}
+
+              {!companyEmailVerified && emailVerificationMeta && !emailVerificationMeta.domainsMatch && (
+                <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs space-y-1">
+                  <p className="font-semibold">Company domain mismatch</p>
+                  <p>
+                    {emailVerificationMeta.mismatchReason ||
+                      'Update your company website in Step 1 or your registered company email in account settings so both domains match exactly.'}
+                  </p>
+                </div>
+              )}
+
+              {!companyEmailVerified && (!emailVerificationMeta || emailVerificationMeta.domainsMatch) && (
+                <div className="space-y-3 pt-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={otpBusy}
+                      onClick={handleSendCompanyOtp}
+                      className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 disabled:opacity-50"
+                    >
+                      {otpBusy ? 'Sending...' : otpSent ? 'Resend' : 'Send Code'}
+                    </button>
+                    {otpSent && (
+                      <button
+                        type="button"
+                        disabled={otpBusy}
+                        onClick={handleSendCompanyOtp}
+                        className="px-3 py-2 rounded-xl border border-border text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-50"
+                      >
+                        Resend Code
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value)}
+                      placeholder="Enter 6-digit code"
+                      className="px-3 py-2 rounded-xl border border-border bg-background text-foreground text-xs w-44"
+                    />
+                    <button
+                      type="button"
+                      disabled={otpBusy || otpCode.trim().length !== 6}
+                      onClick={handleVerifyCompanyOtp}
+                      className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50"
+                    >
+                      Verify Code
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Optional DNS TXT Domain Verification Card */}
+            <div className="p-6 rounded-2xl border border-border bg-card space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Optional — verify website ownership.
                 </span>
                 <span
                   className={`text-xs px-2.5 py-1 rounded-full font-semibold ${
                     domainVerified
                       ? 'bg-emerald-500/10 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300'
-                      : 'bg-amber-500/10 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300'
+                      : 'bg-muted text-muted-foreground'
                   }`}
                 >
-                  {domainVerified ? 'DNS TXT Verified' : 'Domain Proof Pending'}
+                  {domainVerified ? 'DNS TXT Verified' : 'Optional — Pending'}
                 </span>
               </div>
 
               <div className="text-xs text-muted-foreground leading-relaxed">
                 {domainVerified
-                  ? 'Your company domain ownership has been successfully confirmed via DNS TXT record challenge.'
-                  : 'Add the challenge record _adzunova-challenge.<your-domain> with your HMAC token to your DNS manager to activate the official Verified Business badge.'}
+                  ? 'Your company domain ownership has been recorded via DNS TXT record challenge.'
+                  : 'Optional: Add _adzunova-challenge.<your-domain> in your DNS manager later. This does not block onboarding completion or collaboration requests.'}
               </div>
 
               {!domainVerified && (
@@ -873,7 +1081,7 @@ export default function BrandOnboardingPage() {
                     href="/brand/safety"
                     className="text-xs text-primary font-semibold hover:underline"
                   >
-                    View DNS TXT Challenge Details in Brand Safety →
+                    View DNS TXT Challenge Details in Brand Safety (Placeholder) →
                   </Link>
                 </div>
               )}
@@ -1003,32 +1211,66 @@ export default function BrandOnboardingPage() {
                 </button>
               </div>
 
-              {/* Item 2: Domain Proof */}
+              {/* Item 2: Brand Company Email Verification */}
+              <div className="p-4 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${
+                      companyEmailVerified
+                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                        : 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+                    }`}
+                  >
+                    {companyEmailVerified ? '✓' : '!'}
+                  </span>
+                  <div>
+                    <div className="text-sm font-semibold text-foreground">
+                      Brand Email Verification
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {companyEmailVerified
+                        ? 'Verified via company email'
+                        : 'Verify your registered same-domain company email'}
+                    </div>
+                  </div>
+                </div>
+                {!companyEmailVerified && (
+                  <button
+                    type="button"
+                    onClick={() => setStep(4)}
+                    className="text-xs text-primary font-semibold hover:underline"
+                  >
+                    Verify
+                  </button>
+                )}
+              </div>
+
+              {/* Item 2b: Optional Domain Proof */}
               <div className="p-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <span
                     className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${
                       domainVerified
                         ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                        : 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+                        : 'bg-muted text-muted-foreground'
                     }`}
                   >
-                    {domainVerified ? '✓' : '!'}
+                    {domainVerified ? '✓' : '•'}
                   </span>
                   <div>
                     <div className="text-sm font-semibold text-foreground">
-                      Corporate Domain DNS TXT Proof
+                      Optional — Website Ownership (DNS TXT)
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {domainVerified
                         ? 'DNS challenge verified'
-                        : 'Pending DNS TXT record configuration'}
+                        : 'Optional — pending DNS TXT record configuration'}
                     </div>
                   </div>
                 </div>
                 {!domainVerified && (
-                  <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                    Recommended
+                  <span className="text-[11px] font-semibold text-muted-foreground">
+                    Optional
                   </span>
                 )}
               </div>

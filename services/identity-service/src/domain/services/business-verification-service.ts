@@ -181,16 +181,20 @@ export function getBusinessVerificationAdapter(): BusinessVerificationPort {
  */
 export function computeBrandVerificationBadge({
   domainVerified,
+  companyEmailVerified = false,
   businessVerificationStatus,
   businessVerifiedAt,
   domainVerifiedAt,
+  companyEmailVerifiedAt,
 }: {
   domainVerified: boolean;
+  companyEmailVerified?: boolean;
   businessVerificationStatus: BrandVerificationState;
   businessVerifiedAt?: string | null;
   domainVerifiedAt?: string | null;
+  companyEmailVerifiedAt?: string | null;
 }): {
-  badge: 'VERIFIED_BUSINESS' | 'VERIFICATION_PENDING' | 'UNVERIFIED' | 'RESTRICTED' | 'SUSPENDED';
+  badge: 'VERIFIED_BUSINESS' | 'VERIFIED_BRAND' | 'VERIFICATION_PENDING' | 'UNVERIFIED' | 'RESTRICTED' | 'SUSPENDED';
   label: string;
   subtext: string;
   verifiedAt?: string;
@@ -214,33 +218,50 @@ export function computeBrandVerificationBadge({
     };
   }
 
-  // Combined rule: BOTH domain proof and government business verification must be confirmed
-  if (domainVerified && businessVerificationStatus === 'VERIFIED') {
+  // Combined rule: company email (or domain proof) + government business verification
+  if ((companyEmailVerified || domainVerified) && businessVerificationStatus === 'VERIFIED') {
     return {
       badge: 'VERIFIED_BUSINESS',
       label: 'Verified Business',
-      subtext: 'Corporate domain DNS TXT proof & GST registration verified',
-      verifiedAt: businessVerifiedAt || domainVerifiedAt || new Date().toISOString(),
+      subtext: companyEmailVerified
+        ? 'Verified via company email & GST registration verified'
+        : 'Corporate domain DNS TXT proof & GST registration verified',
+      verifiedAt:
+        businessVerifiedAt ||
+        companyEmailVerifiedAt ||
+        domainVerifiedAt ||
+        new Date().toISOString(),
       badgeTone: 'success',
     };
   }
 
-  // Domain proof is verified, but business verification is format-only or pending
+  // Verified via same-domain company email OTP (DNS TXT optional)
+  if (companyEmailVerified) {
+    return {
+      badge: 'VERIFIED_BRAND',
+      label: 'Verified Brand',
+      subtext: 'Verified via company email',
+      verifiedAt: companyEmailVerifiedAt || undefined,
+      badgeTone: 'success',
+    };
+  }
+
+  // DNS TXT alone does NOT substitute for required same-domain email OTP
   if (domainVerified) {
     return {
       badge: 'VERIFICATION_PENDING',
       label: 'Verification Pending',
-      subtext: 'Corporate domain verified · GSTIN format valid',
+      subtext: 'Optional DNS TXT verified · Company email OTP pending',
       badgeTone: 'warning',
     };
   }
 
-  // Format valid, but domain proof not completed
+  // Format valid, but company email OTP not completed
   if (businessVerificationStatus === 'PENDING') {
     return {
       badge: 'VERIFICATION_PENDING',
       label: 'Verification Pending',
-      subtext: 'Statutory format valid — domain DNS TXT verification pending',
+      subtext: 'Verify your registered company email to unlock Verified Brand status',
       badgeTone: 'warning',
     };
   }

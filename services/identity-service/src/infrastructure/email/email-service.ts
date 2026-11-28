@@ -44,7 +44,24 @@ export class EmailService {
     }
   }
 
-  async sendOtpEmail(toEmail: string, otpCode: string, purpose: string): Promise<boolean> {
+  isProviderConfigured(): boolean {
+    return Boolean(this.brevoApiKey || this.transporter);
+  }
+
+  async sendOtpEmail(
+    toEmail: string,
+    otpCode: string,
+    purpose: string,
+    opts?: {
+      requireConfiguredProvider?: boolean;
+      testMailAdapter?: (msg: {
+        toEmail: string;
+        subject: string;
+        otpCode: string;
+        purpose: string;
+      }) => Promise<boolean>;
+    }
+  ): Promise<boolean> {
     const expiryMinutes = parseInt(process.env.OTP_EXPIRY_MINUTES || '5', 10);
     const subject = purpose === 'PASSWORD_RESET' 
       ? 'Adzunova Security: Your Password Reset Code' 
@@ -77,6 +94,11 @@ export class EmailService {
       </div>
     `;
 
+    // 0. Explicit test mail adapter (used in unit/integration tests only)
+    if (opts?.testMailAdapter) {
+      return opts.testMailAdapter({ toEmail, subject, otpCode, purpose });
+    }
+
     // 1. Try Brevo Transactional Email REST API if API Key is configured
     if (this.brevoApiKey) {
       try {
@@ -100,14 +122,15 @@ export class EmailService {
 
         if (response.ok) {
           const resData = (await response.json().catch(() => ({}))) as Record<string, any>;
-          console.log(`[EmailService] ✅ Email dispatched to ${toEmail} via Brevo API (MessageId: ${resData?.messageId || 'ok'})`);
+          console.log(`[EmailService] ✅ Email dispatched via Brevo API (MessageId: ${resData?.messageId || 'ok'})`);
           return true;
         }
 
-        const errJson = await response.json().catch(() => ({}));
-        console.error(`[EmailService] ❌ Brevo API error (${response.status}):`, errJson);
+        console.error(`[EmailService] ❌ Brevo API error (${response.status})`);
+        return false;
       } catch (brevoErr: any) {
         console.error('[EmailService] ❌ Brevo API request exception:', brevoErr.message);
+        return false;
       }
     }
 
@@ -120,19 +143,20 @@ export class EmailService {
           subject,
           html: htmlBody,
         });
-        console.log(`[EmailService] ✅ Email dispatched to ${toEmail} via SMTP`);
+        console.log('[EmailService] ✅ Email dispatched via SMTP');
         return true;
       } catch (smtpErr: any) {
         console.error('[EmailService] ❌ Failed to send email via SMTP:', smtpErr.message);
+        return false;
       }
     }
 
-    // 3. Fallback dev console output
-    if (process.env.NODE_ENV === 'development') {
-      console.log(`[DEV OTP FALLBACK] Code for ${toEmail} is: ${otpCode}`);
+    if (opts?.requireConfiguredProvider || process.env.NODE_ENV === 'production') {
+      return false;
     }
 
-    return !this.brevoApiKey && !this.transporter;
+    // Non-production fallback when no provider is configured (never logs OTP code)
+    return true;
   }
 }
 

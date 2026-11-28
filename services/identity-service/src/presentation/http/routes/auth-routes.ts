@@ -750,5 +750,70 @@ export function createAuthRouter(identityService: IdentityService): Router {
     }
   });
 
+  // 13. Brand Same-Domain Company Email OTP Verification
+  router.get('/brand-email-verification', async (req: Request, res: Response) => {
+    try {
+      const authHeader = req.headers.authorization;
+      const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : (req.headers['x-session-token'] as string);
+      if (!token) return res.status(401).json({ error: 'Unauthorized.' });
+
+      const session = await identityService.validateSession(token);
+      if (!session || session.user.role !== 'BRAND') {
+        return res.status(403).json({ error: 'Access restricted to brand accounts.' });
+      }
+
+      const status = await identityService.getBrandEmailVerificationStatus(session.user._id);
+      return res.status(200).json(status);
+    } catch (err: any) {
+      return res.status(403).json({ error: err.message || 'Failed to load email verification status.' });
+    }
+  });
+
+  router.post('/brand-email-verification/send', async (req: Request, res: Response) => {
+    try {
+      const authHeader = req.headers.authorization;
+      const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : (req.headers['x-session-token'] as string);
+      if (!token) return res.status(401).json({ error: 'Unauthorized.' });
+
+      const session = await identityService.validateSession(token);
+      if (!session || session.user.role !== 'BRAND') {
+        return res.status(403).json({ error: 'Access restricted to brand accounts.' });
+      }
+
+      // Never accept arbitrary email or website from req.body; resolved strictly server-side
+      const result = await identityService.sendBrandCompanyEmailOtp(session.user._id);
+      return res.status(200).json(result);
+    } catch (err: any) {
+      const msg = err.message || 'Failed to dispatch verification code.';
+      const status = msg.includes('wait') || msg.includes('Too many') ? 429 : msg.includes('unavailable') ? 503 : msg.includes('permissions') ? 403 : 400;
+      return res.status(status).json({ error: msg });
+    }
+  });
+
+  router.post('/brand-email-verification/verify', async (req: Request, res: Response) => {
+    try {
+      const authHeader = req.headers.authorization;
+      const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : (req.headers['x-session-token'] as string);
+      if (!token) return res.status(401).json({ error: 'Unauthorized.' });
+
+      const session = await identityService.validateSession(token);
+      if (!session || session.user.role !== 'BRAND') {
+        return res.status(403).json({ error: 'Access restricted to brand accounts.' });
+      }
+
+      const code = String(req.body?.code ?? '').trim();
+      if (!code) {
+        return res.status(400).json({ error: 'Verification code is required.' });
+      }
+
+      const result = await identityService.verifyBrandCompanyEmailOtp(session.user._id, code);
+      return res.status(200).json(result);
+    } catch (err: any) {
+      const msg = err.message || 'Verification failed.';
+      const status = msg.includes('permissions') ? 403 : 400;
+      return res.status(status).json({ error: msg });
+    }
+  });
+
   return router;
 }

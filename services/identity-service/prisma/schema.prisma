@@ -136,6 +136,11 @@ model BrandProfile {
   verificationDetails String?
   verifiedAt          DateTime?
   domainVerified      Boolean                @default(false)
+  companyEmailVerified Boolean               @default(false)
+  companyEmailVerifiedAt DateTime?
+  companyEmailVerifiedAddress String?
+  companyEmailVerifiedDomain String?
+  companyEmailVerifiedWorkspaceId String?
   dpdpConsent         Json?
   checklistState      Json?
   onboardingCompleted Boolean                @default(false)
@@ -178,13 +183,15 @@ model Session {
 }
 
 model Otp {
-  id          String     @id @default(auto()) @map("_id") @db.ObjectId
-  userId      String     @db.ObjectId
-  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  codeHash    String
-  purpose     OtpPurpose
-  targetEmail String
-  expiresAt   DateTime
+  id              String     @id @default(auto()) @map("_id") @db.ObjectId
+  userId          String     @db.ObjectId
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash        String
+  purpose         OtpPurpose
+  targetEmail     String
+  workspaceId     String?
+  websiteHostname String?
+  expiresAt       DateTime
   attempts    Int        @default(0)
   usedAt      DateTime?
   createdAt   DateTime   @default(now())

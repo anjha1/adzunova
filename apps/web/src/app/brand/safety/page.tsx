@@ -10,8 +10,8 @@ export default function BrandSafetyPage() {
       iconName="ShieldCheck"
     >
       <BrandEmptyState
-        title="Brand Safety Engine"
-        description="Configure automated content guidelines, competitor exclusions, and prohibited niche filters across all creator outreach."
+        title="DNS TXT Domain Ownership & Brand Safety (Placeholder — Next Phase)"
+        description="Automated DNS TXT domain ownership checks, content safety guidelines, and competitor exclusions are deferred to the next phase and remain optional. Verified Brand status is granted via same-domain company email OTP in Brand Onboarding."
         iconName="ShieldCheck"
       />
     </BrandPageContainer>

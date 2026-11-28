@@ -10,6 +10,7 @@ import {
 import { resolveServerBookingQuote } from '@/lib/bookings/quote-service';
 import { isCreatorDateBlackout } from '@/lib/creator/availability-repository';
 import { validateAndLinkBookingAttachments } from '@/lib/storage/upload-service';
+import { isSameCompanyDomain } from '../../../../../../services/identity-service/src/domain/services/company-email-domain';
 
 export async function GET(req: NextRequest) {
   const session = await getSession();
@@ -58,12 +59,22 @@ export async function POST(req: NextRequest) {
     }
 
     const brandProfile = session.profile as BrandProfileData | undefined;
-    if (brandProfile?.verificationStatus !== 'VERIFIED') {
+    const isBlockedStatus =
+      brandProfile?.verificationStatus === 'SUSPENDED' ||
+      brandProfile?.verificationStatus === 'RESTRICTED';
+    const isLegacyOrKycVerified = brandProfile?.verificationStatus === 'VERIFIED';
+    const isCompanyEmailVerified =
+      Boolean(brandProfile?.companyEmailVerified) &&
+      Boolean(session.user.emailVerified) &&
+      isSameCompanyDomain(session.user.email, brandProfile?.website).matches;
+
+    if (isBlockedStatus || (!isLegacyOrKycVerified && !isCompanyEmailVerified)) {
       throw new AppProblemError({
         status: 403,
         code: 'BRAND_NOT_VERIFIED',
-        title: 'Business Verification Required',
-        detail: 'Only verified brands may send collaboration requests. Complete business verification first.',
+        title: 'Brand Verification Required',
+        detail:
+          'Verify your registered same-domain company email (or complete business verification) before sending collaboration requests.',
       });
     }
 

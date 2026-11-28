@@ -45,6 +45,10 @@ export interface BrandProfileData {
   gstin?: string;
   cin?: string;
   domainVerified?: boolean;
+  companyEmailVerified?: boolean;
+  companyEmailVerifiedAt?: string;
+  companyEmailVerifiedAddress?: string;
+  companyEmailVerifiedDomain?: string;
   legalAddress?: {
     street?: string;
     city?: string;
