@@ -2,8 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { toProblemDetails } from '@adzunova/problem-details';
 import { getActiveAgreementForBooking, getBookingById } from '@adzunova/payments-db';
-import { getStorageAdapterForRole } from '@/lib/storage/runtime';
+import { getStorageAdapterForRole, resolveStorageRuntime } from '@/lib/storage/runtime';
 import { AppProblemError } from '@adzunova/problem-details';
+
+/** Strip any non-ASCII (e.g. U+2026 ellipsis from SHA-256 display) so headers never throw ByteString errors */
+function safeAscii(s: string): string {
+  // eslint-disable-next-line no-control-regex
+  return s.replace(/[^\x00-\x7F]/g, '').slice(0, 16);
+}
 
 /**
  * GET /api/bookings/[id]/agreement/pdf
@@ -61,6 +67,18 @@ export async function GET(
     const sha256 = useSigned ? agr.signedPdfSha256! : agr.pdfSha256;
     const version = agr.version;
 
+    // Guard: detect stale dev-bucket PDF on production runtime.
+    // If the PDF was generated locally into adzunova-dev-* it won't exist on production.
+    const runtime = resolveStorageRuntime();
+    if (bucket && bucket.includes('dev') && !runtime.isDevTarget) {
+      throw new AppProblemError({
+        status: 404,
+        code: 'AGREEMENT_PDF_ENV_MISMATCH',
+        title: 'Agreement PDF Unavailable',
+        detail: 'Agreement PDF was generated in a development environment and is not available on production. Please regenerate.',
+      });
+    }
+
     // Stream from R2 using server-side credentials — no presigned URL exposed.
     // Try 'reader' role first; fall back to 'processor' if reader keys are not configured.
     const adapter = (() => {
@@ -96,7 +114,9 @@ export async function GET(
       return Buffer.from(await r.arrayBuffer());
     })();
 
-    const filename = `Adzunova-Agreement-${sha256.slice(0, 8)}-v${version}.pdf`;
+    // safeAscii strips U+2026 (…) or any non-ASCII char that would throw ByteString error
+    const safeSha = safeAscii(sha256);
+    const filename = `Adzunova-Agreement-${safeSha.slice(0, 8)}-v${version}.pdf`;
     const disposition = req.nextUrl.searchParams.get('download') === '1'
       ? `attachment; filename="${filename}"`
       : `inline; filename="${filename}"`;
@@ -111,7 +131,7 @@ export async function GET(
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
         'X-Robots-Tag': 'noindex',
-        'X-Agreement-Sha256': sha256.slice(0, 16),  // ASCII only — no ellipsis
+        'X-Agreement-Sha256': safeSha,
       },
     });
   } catch (err) {

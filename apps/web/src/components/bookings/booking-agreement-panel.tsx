@@ -143,6 +143,33 @@ export function BookingAgreementPanel({
     }
   };
 
+  /**
+   * Regenerate the agreement PDF via PUT endpoint.
+   * Supersedes the stale dev-bucket agreement and writes a fresh PDF into the production bucket.
+   */
+  const handleRegenerate = async () => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/bookings/${encodeURIComponent(bookingId)}/agreement`, {
+        method: 'PUT',
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.detail || data.error || 'Failed to regenerate agreement PDF');
+        return;
+      }
+      setAgreement(data.agreement ?? null);
+      setEsignConfigured(Boolean(data.esignConfigured));
+      setEsignMessage(data.esignMessage ?? null);
+      onStatusUpdated?.();
+    } catch {
+      setErrorMsg('Network error regenerating agreement PDF');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleSign = async () => {
     setBusy(true);
     setErrorMsg(null);
@@ -199,13 +226,30 @@ export function BookingAgreementPanel({
       {errorMsg && (
         <div className="p-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs flex items-center justify-between gap-2">
           <span>{errorMsg}</span>
-          <button
-            type="button"
-            onClick={() => void loadAgreement()}
-            className="underline font-semibold"
-          >
-            Retry
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {(errorMsg.includes('403') ||
+              errorMsg.includes('Storage returned') ||
+              errorMsg.includes('unavailable') ||
+              errorMsg.includes('dev') ||
+              errorMsg.includes('regenerate') ||
+              errorMsg.includes('Regenerate')) && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleRegenerate()}
+                className="underline font-bold"
+              >
+                Regenerate PDF
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => void loadAgreement()}
+              className="underline font-semibold"
+            >
+              Retry
+            </button>
+          </div>
         </div>
       )}
 
