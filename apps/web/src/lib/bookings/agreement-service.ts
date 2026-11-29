@@ -18,7 +18,7 @@ import {
   buildAgreementTermsSnapshot,
 } from './agreement-pdf';
 import { generatePremiumAgreementPdf } from './agreement-pdf-premium';
-import { resolveBrandLogoForPdf } from './brand-logo-resolver';
+import { resolveBrandLogoForPdfWithReason } from './brand-logo-resolver';
 import { getESignAdapter, type ESignPort } from './esign-port';
 
 export async function generateOrGetBookingAgreement(params: {
@@ -54,7 +54,7 @@ export async function generateOrGetBookingAgreement(params: {
   }
 
   const terms = buildAgreementTermsSnapshot(booking, begun.agreement.version);
-  const resolvedLogo = await resolveBrandLogoForPdf(booking.brandId);
+  const { logo: resolvedLogo } = await resolveBrandLogoForPdfWithReason(booking.brandId);
   const { pdfBuffer, sha256, sizeBytes } = await generatePremiumAgreementPdf({
     agreementId: begun.agreement.agreementId,
     terms,
@@ -160,7 +160,7 @@ export async function issueReplacementBookingAgreement(params: {
     reason: params.reason,
   });
 
-  const resolvedLogo = await resolveBrandLogoForPdf(booking.brandId);
+  const { logo: resolvedLogo } = await resolveBrandLogoForPdfWithReason(booking.brandId);
   const { pdfBuffer, sha256, sizeBytes } = await generatePremiumAgreementPdf({
     agreementId: agr.agreementId,
     terms,

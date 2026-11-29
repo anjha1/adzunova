@@ -19,10 +19,12 @@ import { PDFDocument, PDFFont, PDFImage, PDFPage, rgb, degrees } from 'pdf-lib';
 import {
   formatIst,
   formatDateOnly,
+  formatRupees,
   amountInWords,
   readQuoteRupees,
   seqFromId,
   friendlyAgreementRef,
+  friendlyBookingRef,
 } from './agreement-format';
 import type { AgreementTermsSnapshot } from './agreement-pdf';
 
@@ -202,6 +204,7 @@ export async function generatePremiumAgreementPdf(
   const year = new Date(generatedAtIso).getFullYear() || new Date().getFullYear();
   const seq = seqFromId(agreementId);
   const agrRef = friendlyAgreementRef(year, seq);
+  const bkgRef = friendlyBookingRef(year, seqFromId(terms.bookingId));
   const issuedAt = formatIst(generatedAtIso);
   const deadlineStr = expiresAtIso ? formatIst(expiresAtIso) : '5 days from issuance';
 
@@ -238,15 +241,27 @@ export async function generatePremiumAgreementPdf(
 
   // Quote values with ₹ and Indian grouping
   const qs = terms.quoteSnapshot || {};
+  const bd = (qs.breakdown as Record<string, unknown> | undefined) ?? qs;
   const totalBrandPayable = readQuoteRupees(qs, 'totalBrandPayable');
   const creatorNetPayout  = readQuoteRupees(qs, 'creatorNetPayout');
   const basePrice         = readQuoteRupees(qs, 'basePrice');
   const addonsTotal       = readQuoteRupees(qs, 'addonsTotal');
   const brandFee          = readQuoteRupees(qs, 'brandFeeAmount');
   const gstAmount         = readQuoteRupees(qs, 'gstAmount');
+  const commissionVal = typeof bd['commissionAmount'] === 'number' ? bd['commissionAmount'] : 0;
+  const creatorFeeStr = commissionVal > 0 ? `- ${formatRupees(commissionVal)}` : null;
+
+  // Scope metadata from immutable quoteSnapshot (only rendered when present)
+  const snapPlatform = typeof bd['platform'] === 'string' ? bd['platform'] : null;
+  const snapFormat = typeof bd['contentFormat'] === 'string' ? bd['contentFormat'] : null;
+  const snapPublish = typeof bd['publishOnMyChannel'] === 'boolean'
+    ? (bd['publishOnMyChannel'] ? 'Creator publishes on own channel' : 'Deliver files only')
+    : null;
+  const snapScriptApproval = typeof bd['scriptApprovalRequired'] === 'boolean'
+    ? (bd['scriptApprovalRequired'] ? 'Required before production' : 'Not required')
+    : null;
 
   const totalNumeric = (() => {
-    const bd = (qs.breakdown as Record<string, unknown> | undefined) ?? qs;
     const v = bd['totalBrandPayable'];
     return typeof v === 'number' ? v : 0;
   })();
@@ -280,7 +295,7 @@ export async function generatePremiumAgreementPdf(
   }
 
   function drawSectionHeading(title: string, minFollowingSpace = 36): void {
-    ensureSpace(22 + minFollowingSpace);
+    ensureSpace(26 + minFollowingSpace);
     page.drawRectangle({ x: ML, y: y - 11, width: 3, height: 12, color: C.accent });
     page.drawText(sanitizeText(title, fontBold), {
       x: ML + 8,
@@ -289,7 +304,7 @@ export async function generatePremiumAgreementPdf(
       size: T.h2,
       color: C.ink,
     });
-    y -= 20;
+    y -= 25;
   }
 
   function drawHairline(spaceAfter = 12): void {
@@ -336,14 +351,14 @@ export async function generatePremiumAgreementPdf(
   });
 
   // Document Title (wrapped safely so it never touches the badge)
-  const titleMaxW = CW - badgeW - 12;
+  const titleMaxW = CW - badgeW - 16;
   const titleLines = wrapTextByWidth('Creator–Brand Collaboration Agreement', fontBold, T.title, titleMaxW);
-  for (const tl of titleLines) {
-    page.drawText(tl, { x: ML, y: y - 14, font: fontBold, size: T.title, color: C.ink });
-    y -= 24;
+  for (let i = 0; i < titleLines.length; i++) {
+    page.drawText(titleLines[i], { x: ML, y: y - 14, font: fontBold, size: T.title, color: C.ink });
+    y -= i === titleLines.length - 1 ? 28 : 24;
   }
 
-  // Reference & issuance line
+  // Reference & issuance line (clear 6-8pt gap below last title line)
   const metaLine = `${agrRef}  ·  Version ${terms.agreementVersion}  ·  Issued ${issuedAt}`;
   page.drawText(sanitizeText(metaLine, fontReg), {
     x: ML,
@@ -353,7 +368,7 @@ export async function generatePremiumAgreementPdf(
     color: C.muted,
   });
   y -= 14;
-  drawHairline(12);
+  drawHairline(14);
 
   // ─── Parties Block (Brand Logo / Initials + Creator) ──────────────────────
   const halfW = (CW - 16) / 2;
@@ -610,6 +625,7 @@ export async function generatePremiumAgreementPdf(
     ['GST', gstAmount, false],
     ['TOTAL PAYABLE BY BRAND', totalBrandPayable, true],
     ['Creator gross', basePrice, false],
+    ...(creatorFeeStr ? [['Platform fee (creator-side deduction)', creatorFeeStr, false] as [string, string, boolean]] : []),
     ['Creator net payout', creatorNetPayout, true],
   ];
 
@@ -721,8 +737,13 @@ export async function generatePremiumAgreementPdf(
 
   const delivRows: Array<[string, string]> = [
     ['Deliverable / Package', terms.itemTitle],
+    ...(snapPlatform || snapFormat
+      ? [['Platform & Format', [snapPlatform, snapFormat].filter(Boolean).join(' · ')] as [string, string]]
+      : []),
+    ...(snapPublish ? [['Fulfilment Mode', snapPublish] as [string, string]] : []),
+    ...(snapScriptApproval ? [['Script Approval', snapScriptApproval] as [string, string]] : []),
     ['Quantity', String(terms.quantity)],
-    ['Target Delivery Date', formatDateOnly(terms.deliveryDate)],
+    ['Target Delivery Date', `${formatDateOnly(terms.deliveryDate)} (IST)`],
     ['Revision Limit', terms.revisionLimit !== null ? String(terms.revisionLimit) : 'Per rate-card terms'],
     ['Selected Add-ons', terms.selectedAddons.length > 0 ? terms.selectedAddons.join(', ') : 'None'],
     ['Signing Deadline', deadlineStr],
@@ -806,14 +827,15 @@ export async function generatePremiumAgreementPdf(
   drawSignatureUnit('CREATOR', terms.creatorName, 'Individual / Content Creator', creatorSignedAt);
 
   // Compact Document References footer block
-  y -= 4;
+  y -= 10;
   drawSectionHeading('DOCUMENT REFERENCES', 64);
 
   const refRows: Array<[string, string]> = [
     ['Agreement Reference', agrRef],
+    ['Booking Reference', bkgRef],
     ['Template & Status', `${terms.templateVersion} (${isFullySigned ? 'SIGNED' : isDraft ? 'DRAFT' : 'APPROVED'})`],
     ['Fee Config / Rate Card', `${terms.feeConfigVersion} · v${terms.rateCardItemVersion}`],
-    ['Verification Portal', `adzunova.tech/verify · Ref ${agrRef}`],
+    ['Integrity', 'SHA-256 recorded in system'],
   ];
   for (const [rl, rv] of refRows) {
     ensureSpace(13);
@@ -932,7 +954,7 @@ function drawFooter(
     color: C.muted,
   });
 
-  const verifyStr = 'adzunova.tech/verify';
+  const verifyStr = 'Adzunova · Private Agreement';
   const vw = fontReg.widthOfTextAtSize(verifyStr, T.footer);
   page.drawText(verifyStr, {
     x: A4W - MR - vw,
