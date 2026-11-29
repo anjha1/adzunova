@@ -18,6 +18,7 @@ import {
   buildAgreementTermsSnapshot,
 } from './agreement-pdf';
 import { generatePremiumAgreementPdf } from './agreement-pdf-premium';
+import { resolveBrandLogoForPdf } from './brand-logo-resolver';
 import { getESignAdapter, type ESignPort } from './esign-port';
 
 export async function generateOrGetBookingAgreement(params: {
@@ -53,10 +54,15 @@ export async function generateOrGetBookingAgreement(params: {
   }
 
   const terms = buildAgreementTermsSnapshot(booking, begun.agreement.version);
+  const resolvedLogo = await resolveBrandLogoForPdf(booking.brandId);
   const { pdfBuffer, sha256, sizeBytes } = await generatePremiumAgreementPdf({
     agreementId: begun.agreement.agreementId,
     terms,
     generatedAtIso: begun.agreement.createdAt,
+    expiresAtIso: begun.agreement.expiresAt,
+    brandSignedAt: begun.agreement.brandSignedAt,
+    creatorSignedAt: begun.agreement.creatorSignedAt,
+    brandLogoPng: resolvedLogo?.pngBytes ?? null,
   });
 
   let putPort: Pick<ObjectStoragePort, 'put'>;
@@ -154,10 +160,15 @@ export async function issueReplacementBookingAgreement(params: {
     reason: params.reason,
   });
 
+  const resolvedLogo = await resolveBrandLogoForPdf(booking.brandId);
   const { pdfBuffer, sha256, sizeBytes } = await generatePremiumAgreementPdf({
     agreementId: agr.agreementId,
     terms,
     generatedAtIso: agr.createdAt,
+    expiresAtIso: agr.expiresAt,
+    brandSignedAt: agr.brandSignedAt,
+    creatorSignedAt: agr.creatorSignedAt,
+    brandLogoPng: resolvedLogo?.pngBytes ?? null,
   });
 
   let putPort: Pick<ObjectStoragePort, 'put'>;

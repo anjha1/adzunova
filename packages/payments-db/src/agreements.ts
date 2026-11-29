@@ -6,7 +6,7 @@ import { MongoQueueAdapter } from './queue-port';
 import { assertValidBookingTransition, type BookingRecord, type BookingStatus } from './bookings';
 import { AppProblemError } from '@adzunova/problem-details';
 
-export const AGREEMENT_TEMPLATE_VERSION = 'tpl_v1_2026_11';
+export const AGREEMENT_TEMPLATE_VERSION = 'tpl_v2_2026_11';
 export const DEFAULT_SIGN_WINDOW_HOURS = 120; // 5 days per spec §10
 
 export const AGREEMENT_STATUSES = [

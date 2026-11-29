@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 
 export interface AgreementSummary {
   agreementId: string;
@@ -331,13 +332,12 @@ export function BookingAgreementPanel({
           <div className="flex flex-wrap items-center gap-2 pt-1">
             {agreement.pdfSha256 && (
               <>
-                <button
-                  type="button"
-                  onClick={() => handleViewPdf(false, false)}
+                <Link
+                  href={`/${viewerRole === 'BRAND' ? 'brand' : 'creator'}/offers/${encodeURIComponent(bookingId)}/agreement`}
                   className="px-3 py-1.5 rounded-lg border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted"
                 >
                   View Agreement PDF
-                </button>
+                </Link>
                 <button
                   type="button"
                   onClick={() => handleViewPdf(false, true)}

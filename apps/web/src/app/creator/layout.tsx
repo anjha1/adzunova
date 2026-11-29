@@ -38,10 +38,12 @@ export default function CreatorLayout({
   children: React.ReactNode;
 }) {
   return (
-    <CreatorShell>
-      <Suspense fallback={<CreatorContentSkeleton />}>
-        <CreatorAuthGuard>{children}</CreatorAuthGuard>
-      </Suspense>
-    </CreatorShell>
+    <Suspense fallback={<div className="min-h-screen bg-background p-6"><CreatorContentSkeleton /></div>}>
+      <CreatorShell>
+        <Suspense fallback={<CreatorContentSkeleton />}>
+          <CreatorAuthGuard>{children}</CreatorAuthGuard>
+        </Suspense>
+      </CreatorShell>
+    </Suspense>
   );
 }
