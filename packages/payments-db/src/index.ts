@@ -80,6 +80,10 @@ export {
   AGREEMENT_STATUSES,
   getActiveAgreementForBooking,
   getAgreementById,
+  getAgreementByBookingAndVersion,
+  listAgreementsForBooking,
+  recordPolicyConsent,
+  listPolicyConsentsForAgreement,
   beginAgreementGeneration,
   finalizeAgreementPdf,
   createReplacementAgreement,
@@ -88,6 +92,7 @@ export {
   expireAgreement,
   type AgreementStatus,
   type AgreementRecord,
+  type PolicyConsentRecord,
 } from './agreements';
 export {
   LEDGER_ACCOUNT_CODES,

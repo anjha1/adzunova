@@ -6,7 +6,7 @@ import { MongoQueueAdapter } from './queue-port';
 import { assertValidBookingTransition, type BookingRecord, type BookingStatus } from './bookings';
 import { AppProblemError } from '@adzunova/problem-details';
 
-export const AGREEMENT_TEMPLATE_VERSION = 'tpl_v3_2026_11';
+export const AGREEMENT_TEMPLATE_VERSION = 'tpl_v4_2026_11';
 export const DEFAULT_SIGN_WINDOW_HOURS = 120; // 5 days per spec §10
 
 export const AGREEMENT_STATUSES = [
@@ -1114,4 +1114,92 @@ export async function expireAgreement(input: {
     bookingStatus: resultStatus,
     alreadyExpired,
   };
+}
+
+export async function getAgreementByBookingAndVersion(
+  bookingId: string,
+  version: number
+): Promise<AgreementRecord | null> {
+  const db = await getPaymentsMongoDb();
+  const doc = await db.collection('pay_agreements').findOne({ bookingId, version });
+  return doc ? docToAgreement(doc as Record<string, unknown>) : null;
+}
+
+export async function listAgreementsForBooking(
+  bookingId: string
+): Promise<AgreementRecord[]> {
+  const db = await getPaymentsMongoDb();
+  const docs = await db
+    .collection('pay_agreements')
+    .find({ bookingId })
+    .sort({ version: -1 })
+    .limit(50)
+    .toArray();
+  return docs.map((d) => docToAgreement(d as Record<string, unknown>));
+}
+
+export interface PolicyConsentRecord {
+  consentId: string;
+  userId: string;
+  actorRole: 'BRAND' | 'CREATOR';
+  workspaceScope: string;
+  agreementId: string;
+  bookingId: string;
+  policyKey: string;
+  policyVersion: string;
+  acceptedAt: string;
+}
+
+export async function recordPolicyConsent(input: {
+  userId: string;
+  actorRole: 'BRAND' | 'CREATOR';
+  workspaceScope: string;
+  agreementId: string;
+  bookingId: string;
+  policies: Array<{ policyKey: string; policyVersion: string }>;
+}): Promise<PolicyConsentRecord[]> {
+  const db = await getPaymentsMongoDb();
+  const col = db.collection('pay_policy_consents');
+  const now = new Date();
+  const records: PolicyConsentRecord[] = [];
+  for (const p of input.policies) {
+    const consentId = `cst_${crypto.randomUUID()}`;
+    const doc = {
+      consentId,
+      userId: input.userId,
+      actorRole: input.actorRole,
+      workspaceScope: input.workspaceScope,
+      agreementId: input.agreementId,
+      bookingId: input.bookingId,
+      policyKey: p.policyKey,
+      policyVersion: p.policyVersion,
+      acceptedAt: now,
+    };
+    await col.insertOne(doc);
+    records.push({ ...doc, acceptedAt: now.toISOString() });
+  }
+  return records;
+}
+
+export async function listPolicyConsentsForAgreement(
+  agreementId: string
+): Promise<PolicyConsentRecord[]> {
+  const db = await getPaymentsMongoDb();
+  const docs = await db
+    .collection('pay_policy_consents')
+    .find({ agreementId })
+    .sort({ acceptedAt: -1 })
+    .limit(50)
+    .toArray();
+  return docs.map((d) => ({
+    consentId: String(d.consentId),
+    userId: String(d.userId),
+    actorRole: String(d.actorRole) as 'BRAND' | 'CREATOR',
+    workspaceScope: String(d.workspaceScope),
+    agreementId: String(d.agreementId),
+    bookingId: String(d.bookingId),
+    policyKey: String(d.policyKey),
+    policyVersion: String(d.policyVersion),
+    acceptedAt: new Date(d.acceptedAt as Date | string).toISOString(),
+  }));
 }

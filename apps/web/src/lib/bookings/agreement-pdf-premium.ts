@@ -15,7 +15,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import fontkit from '@pdf-lib/fontkit';
-import { PDFDocument, PDFFont, PDFImage, PDFPage, rgb, degrees } from 'pdf-lib';
+import { PDFDocument, PDFFont, PDFImage, PDFName, PDFPage, PDFString, rgb, degrees } from 'pdf-lib';
 import {
   formatIst,
   formatDateOnly,
@@ -27,6 +27,7 @@ import {
   friendlyBookingRef,
 } from './agreement-format';
 import type { AgreementTermsSnapshot } from './agreement-pdf';
+import { loadOperatorSnapshot } from './operator-config';
 
 // ─── Colour Palette (high contrast, grayscale-legible) ───────────────────────
 const C = {
@@ -424,12 +425,15 @@ export async function generatePremiumAgreementPdf(
   const brandLines = wrapTextByWidth(terms.brandName, fontBold, T.body, brandTextMaxW);
   const creatorLines = wrapTextByWidth(terms.creatorName, fontBold, T.body, halfW);
 
+  const brandEvidence = terms.brandDetails?.verificationEvidence ?? 'Business details as submitted by Brand';
+  const creatorEvidence = terms.creatorDetails?.verificationEvidence ?? 'Instagram handle ownership verified via API';
+
   let by = logoTopY - 9;
   for (const bl of brandLines) {
     page.drawText(bl, { x: brandTextX, y: by, font: fontBold, size: T.body, color: C.ink });
     by -= 12;
   }
-  page.drawText('Verified business workspace', {
+  page.drawText(sanitizeText(brandEvidence, fontItalic), {
     x: brandTextX,
     y: by,
     font: fontItalic,
@@ -443,7 +447,7 @@ export async function generatePremiumAgreementPdf(
     page.drawText(cl, { x: rightX, y: cy, font: fontBold, size: T.body, color: C.ink });
     cy -= 12;
   }
-  page.drawText('Verified creator on Adzunova', {
+  page.drawText(sanitizeText(creatorEvidence, fontItalic), {
     x: rightX,
     y: cy,
     font: fontItalic,
@@ -455,13 +459,13 @@ export async function generatePremiumAgreementPdf(
   y = Math.min(logoTopY - logoBoxSize, by, cy) - 10;
   drawHairline(12);
 
-  // ─── Key Terms at a Glance (Measured Cells, Zero Overlap) ─────────────────
+  // ─── Key Terms at a Glance (F-02: no Pricing:NEGOTIABLE; F-03: no internal codes) ──
   page.drawText('KEY TERMS AT A GLANCE', { x: ML, y, font: fontBold, size: T.label, color: C.muted });
   y -= 14;
 
   const colGap = 16;
   const cellW = (CW - colGap) / 2;
-  const labelW = 78;
+  const labelW = 82;
   const valW = cellW - labelW - 6;
 
   // Check if Deliverable title fits comfortably in half-column; if wide, give it a full-width row!
@@ -507,33 +511,128 @@ export async function generatePremiumAgreementPdf(
     drawMeasuredFullRow('Deliverable', terms.itemTitle);
     drawMeasuredPairRow(
       'Quantity', String(terms.quantity),
-      'Delivery Date', formatDateOnly(terms.deliveryDate)
+      'Delivery Date', `${formatDateOnly(terms.deliveryDate)} (IST)`
     );
     drawMeasuredPairRow(
       'Revisions', terms.revisionLimit !== null ? String(terms.revisionLimit) : 'Per rate-card',
-      'Pricing', terms.pricingType
+      'Add-ons', terms.selectedAddons.length > 0 ? terms.selectedAddons.join(', ') : 'None'
     );
   } else {
     drawMeasuredPairRow('Deliverable', terms.itemTitle, 'Quantity', String(terms.quantity));
     drawMeasuredPairRow(
-      'Delivery Date', formatDateOnly(terms.deliveryDate),
+      'Delivery Date', `${formatDateOnly(terms.deliveryDate)} (IST)`,
       'Revisions', terms.revisionLimit !== null ? String(terms.revisionLimit) : 'Per rate-card'
     );
     drawMeasuredPairRow(
       'Add-ons', terms.selectedAddons.length > 0 ? terms.selectedAddons.join(', ') : 'None',
-      'Pricing', terms.pricingType
+      'Signing Deadline', deadlineStr
     );
   }
-  drawMeasuredPairRow(
-    'Signing Deadline', deadlineStr,
-    'Template', terms.templateVersion
-  );
   if (useFullWidthDeliv) {
-    drawMeasuredFullRow('Add-ons', terms.selectedAddons.length > 0 ? terms.selectedAddons.join(', ') : 'None');
+    drawMeasuredFullRow('Signing Deadline', deadlineStr);
   }
 
   y -= 4;
-  drawHairline(12);
+  drawHairline(10);
+
+  // ─── Platform Operator & Udyam Registration Block (A-01) ──────────────────
+  const op = terms.operatorSnapshot ?? loadOperatorSnapshot();
+  ensureSpace(64);
+  page.drawText('PLATFORM OPERATOR & UDYAM REGISTRATION', {
+    x: ML,
+    y,
+    font: fontBold,
+    size: T.label,
+    color: C.muted,
+  });
+  y -= 12;
+
+  const opBoxH = op.legalName || op.registeredAddress ? 54 : 38;
+  page.drawRectangle({
+    x: ML,
+    y: y - opBoxH,
+    width: CW,
+    height: opBoxH,
+    color: C.tint,
+    borderColor: C.hairline,
+    borderWidth: 0.5,
+  });
+
+  const opLine1Parts = [
+    `Enterprise: ${op.udyamEnterpriseName}`,
+    `Udyam Reg: ${op.udyamRegistrationNumber}`,
+    op.udyamClassificationLabel,
+    op.udyamMajorActivityLabel,
+  ];
+  page.drawText(sanitizeText(opLine1Parts.join('  ·  '), fontBold), {
+    x: ML + 8,
+    y: y - 13,
+    font: fontBold,
+    size: T.label,
+    color: C.ink,
+  });
+
+  // Optional confirmed operator legal fields (omitted when unconfigured)
+  const extraOpParts: string[] = [];
+  if (op.legalName) extraOpParts.push(op.legalName);
+  if (op.entityType) extraOpParts.push(op.entityType);
+  if (op.gstin) extraOpParts.push(`GSTIN: ${op.gstin}`);
+  if (op.cin) extraOpParts.push(`CIN: ${op.cin}`);
+  if (op.registeredAddress) extraOpParts.push(op.registeredAddress);
+
+  if (extraOpParts.length > 0) {
+    page.drawText(sanitizeText(extraOpParts.join(' · '), fontReg), {
+      x: ML + 8,
+      y: y - 25,
+      font: fontReg,
+      size: T.label,
+      color: C.text,
+    });
+  }
+
+  const roleNoteY = extraOpParts.length > 0 ? y - 38 : y - 26;
+  const roleStr =
+    op.roleStatus === 'APPROVED' && op.approvedRoleText
+      ? op.approvedRoleText
+      : 'Operator role & liability: pending counsel approval (A-01)';
+  page.drawText(sanitizeText(roleStr, fontItalic), {
+    x: ML + 8,
+    y: roleNoteY,
+    font: fontItalic,
+    size: T.label,
+    color: C.muted,
+  });
+
+  // Clickable "Verify on Udyam Portal" link preserving exact query string (+ and =)
+  if (op.udyamVerificationUrl) {
+    const linkLabel = 'Verify on Udyam Portal';
+    const lw = fontBold.widthOfTextAtSize(linkLabel, T.label);
+    const lx = ML + CW - lw - 10;
+    const ly = roleNoteY;
+    page.drawText(linkLabel, {
+      x: lx,
+      y: ly,
+      font: fontBold,
+      size: T.label,
+      color: C.accent,
+    });
+    const linkAnnot = doc.context.obj({
+      Type: 'Annot',
+      Subtype: 'Link',
+      Rect: [lx - 2, ly - 3, lx + lw + 2, ly + 10],
+      Border: [0, 0, 0],
+      A: {
+        Type: 'Action',
+        S: 'URI',
+        URI: PDFString.of(op.udyamVerificationUrl),
+      },
+    });
+    const linkRef = doc.context.register(linkAnnot);
+    page.node.addAnnot(linkRef);
+  }
+
+  y -= opBoxH + 10;
+  drawHairline(10);
 
   // ─── Agreement Value Summary Cards (Stacked Label above Amount) ───────────
   ensureSpace(78);
@@ -619,14 +718,17 @@ export async function generatePremiumAgreementPdf(
   drawPricingHeader();
 
   const priceRows: Array<[string, string, boolean]> = [
+    ['BRAND PAYABLE BREAKDOWN', '', true],
     ['Deliverable base price', basePrice, false],
     ['Add-ons total', addonsTotal, false],
     ['Platform fee (brand-side)', brandFee, false],
-    ['GST', gstAmount, false],
+    ['GST (tax split & invoicing pending CA confirmation)', gstAmount, false],
     ['TOTAL PAYABLE BY BRAND', totalBrandPayable, true],
-    ['Creator gross', basePrice, false],
-    ...(creatorFeeStr ? [['Platform fee (creator-side deduction)', creatorFeeStr, false] as [string, string, boolean]] : []),
-    ['Creator net payout', creatorNetPayout, true],
+    ['CREATOR EARNINGS BREAKDOWN', '', true],
+    ['Agreed creator fee', basePrice, false],
+    ...(creatorFeeStr ? [['Creator Platform Fee (deducted per quote)', creatorFeeStr, false] as [string, string, boolean]] : []),
+    ['TDS / GST TCS (pending CA confirmation)', 'Pending CA confirmation', false],
+    ['CREATOR NET PAYOUT (before applicable TDS)', creatorNetPayout, true],
   ];
 
   for (const [desc, amt, isHighlight] of priceRows) {
@@ -652,7 +754,14 @@ export async function generatePremiumAgreementPdf(
     });
     y -= rowH;
   }
-  y -= 14;
+  y -= 6;
+  const currencyNote = 'Currency & Tax Basis (D-04): All amounts are in Indian Rupees (INR). Brand Total is tax-inclusive; Creator Net Payout is pre-TDS. Verified funding is required before creator work starts (CAPTURED_NO_ROUTE does not unlock work).';
+  for (const cn of wrapTextByWidth(currencyNote, fontItalic, T.label, CW)) {
+    ensureSpace(11);
+    page.drawText(cn, { x: ML, y, font: fontItalic, size: T.label, color: C.muted });
+    y -= 11;
+  }
+  y -= 10;
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 2. USAGE RIGHTS & STANDARD TERMS
@@ -727,6 +836,23 @@ export async function generatePremiumAgreementPdf(
       y -= 14;
     }
     y -= 4;
+  }
+  if (terms.structuredBrief && !terms.structuredBrief.isStructuredComplete && isDraft) {
+    ensureSpace(14);
+    page.drawText('Note (F-06): Structured brief fields (objective, claims/evidence, do/don\'t, disclosures) are incomplete and flagged for review.', {
+      x: ML,
+      y,
+      font: fontItalic,
+      size: T.label,
+      color: C.warning,
+    });
+    y -= 12;
+  }
+  const precedenceNote = 'Order of Precedence (F-08): Operative Agreement clauses prevail over Schedule A Campaign Brief in the event of any conflict.';
+  for (const pn of wrapTextByWidth(precedenceNote, fontItalic, T.label, CW)) {
+    ensureSpace(11);
+    page.drawText(pn, { x: ML, y, font: fontItalic, size: T.label, color: C.muted });
+    y -= 11;
   }
   y -= 8;
 
@@ -833,9 +959,9 @@ export async function generatePremiumAgreementPdf(
   const refRows: Array<[string, string]> = [
     ['Agreement Reference', agrRef],
     ['Booking Reference', bkgRef],
-    ['Template & Status', `${terms.templateVersion} (${isFullySigned ? 'SIGNED' : isDraft ? 'DRAFT' : 'APPROVED'})`],
-    ['Fee Config / Rate Card', `${terms.feeConfigVersion} · v${terms.rateCardItemVersion}`],
-    ['Integrity', 'SHA-256 recorded in system'],
+    ['Template & Approval', `${terms.templateVersion} (${isFullySigned ? 'SIGNED' : isDraft ? 'DRAFT — Pending Legal Approval' : `APPROVED ${terms.templateApproval?.approvalRef ?? ''}`})`],
+    ['Clause Library & Fee Config', `${terms.templateApproval?.clauseLibraryVersion ?? 'cl_v1_2026_11'} · ${terms.feeConfigVersion} · v${terms.rateCardItemVersion}`],
+    ['Integrity', 'SHA-256 recorded in private system'],
   ];
   for (const [rl, rv] of refRows) {
     ensureSpace(13);

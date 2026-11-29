@@ -57,6 +57,8 @@ interface PageTextEntry {
 
 export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementViewerProps) {
   const [agreement, setAgreement] = useState<(AgreementSummary & { createdAt?: string }) | null>(null);
+  const [versions, setVersions] = useState<Array<{ version: number; templateVersion: string; status: string }>>([]);
+  const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
   const [esignConfigured, setEsignConfigured] = useState(false);
   const [esignMessage, setEsignMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -104,6 +106,11 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
 
       const agr = metaJson.agreement ?? null;
       setAgreement(agr);
+      setVersions(Array.isArray(metaJson.versions) ? metaJson.versions : []);
+      const targetVer = selectedVersion ?? agr?.version ?? null;
+      if (selectedVersion === null && agr?.version) {
+        setSelectedVersion(agr.version);
+      }
       setEsignConfigured(Boolean(metaJson.esignConfigured));
       setEsignMessage(metaJson.esignMessage ?? null);
 
@@ -115,7 +122,8 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
       }
 
       // 2. Fetch PDF bytes through authorized same-origin endpoint
-      const pdfUrl = `/api/bookings/${encodeURIComponent(bookingId)}/agreement/pdf`;
+      const verQs = targetVer ? `?version=${targetVer}` : '';
+      const pdfUrl = `/api/bookings/${encodeURIComponent(bookingId)}/agreement/pdf${verQs}`;
       const pdfRes = await fetch(pdfUrl, { cache: 'no-store', credentials: 'include' });
       if (!pdfRes.ok) {
         const errData = await pdfRes.json().catch(() => ({}));
@@ -150,7 +158,7 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
     } finally {
       setLoading(false);
     }
-  }, [bookingId]);
+  }, [bookingId, selectedVersion]);
 
   useEffect(() => {
     void loadAll();
@@ -326,7 +334,9 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
     statusLabel = 'Draft · Not for Signature';
   }
 
-  const downloadUrl = `/api/bookings/${encodeURIComponent(bookingId)}/agreement/pdf?download=1`;
+  const downloadUrl = `/api/bookings/${encodeURIComponent(bookingId)}/agreement/pdf?${
+    selectedVersion ? `version=${selectedVersion}&` : ''
+  }download=1`;
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
@@ -346,9 +356,24 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
                 {statusLabel}
               </span>
               {agreement && (
-                <span className="text-[11px] text-muted-foreground font-mono">
-                  {`v${agreement.version} · ${agreement.templateVersion}`}
-                </span>
+                versions.length > 1 ? (
+                  <select
+                    aria-label="Select agreement version"
+                    value={selectedVersion ?? agreement.version}
+                    onChange={(e) => setSelectedVersion(Number(e.target.value))}
+                    className="px-2 py-0.5 rounded-md border border-border bg-background text-[11px] font-mono"
+                  >
+                    {versions.map((v) => (
+                      <option key={v.version} value={v.version}>
+                        {`v${v.version} · ${v.templateVersion}`}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className="text-[11px] text-muted-foreground font-mono">
+                    {`v${agreement.version} · ${agreement.templateVersion}`}
+                  </span>
+                )
               )}
             </div>
           </div>

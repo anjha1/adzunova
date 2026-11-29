@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { toProblemDetails } from '@adzunova/problem-details';
-import { getActiveAgreementForBooking, getBookingById } from '@adzunova/payments-db';
+import { getActiveAgreementForBooking, getBookingById, listAgreementsForBooking } from '@adzunova/payments-db';
 import { loadPaymentsEnv } from '@/lib/payments/env';
 import { generateOrGetBookingAgreement, issueReplacementBookingAgreement } from '@/lib/bookings/agreement-service';
 
@@ -28,9 +28,17 @@ export async function GET(
     }
 
     const agreement = await getActiveAgreementForBooking(id);
+    const allVersions = await listAgreementsForBooking(id);
     const env = loadPaymentsEnv();
     return NextResponse.json({
       agreement,
+      versions: allVersions.map((v) => ({
+        version: v.version,
+        templateVersion: v.templateVersion,
+        status: v.status,
+        createdAt: v.createdAt,
+        pdfSha256: v.pdfSha256,
+      })),
       esignConfigured: env.esignConfigured,
       esignProvider: env.esignProvider,
       esignMessage: env.esignConfigured ? null : 'E-sign not configured',

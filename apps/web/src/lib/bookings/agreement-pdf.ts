@@ -1,6 +1,44 @@
 import crypto from 'node:crypto';
 import type { BookingRecord } from '@adzunova/payments-db';
 import { AGREEMENT_TEMPLATE_VERSION } from '@adzunova/payments-db';
+import { loadOperatorSnapshot, type OperatorSnapshot } from './operator-config';
+import {
+  getTemplateApprovalMetadata,
+  PLATFORM_POLICY_REGISTRY,
+  type PlatformPolicyRef,
+  type TemplateApprovalMetadata,
+} from './clause-library';
+
+export interface StructuredBriefSnapshot {
+  objective: string | null;
+  deliverable: string | null;
+  requiredClaimsAndEvidence: string | null;
+  doAndDont: string | null;
+  mandatoryDisclosures: string | null;
+  prohibitedContent: string | null;
+  attachmentRefs: Array<{ name: string; version: string }>;
+  isStructuredComplete: boolean;
+}
+
+export interface BrandPartySnapshot {
+  legalName: string;
+  entityType: string | null;
+  registrationOrCin: string | null;
+  gstin: string | null;
+  registeredAddress: string | null;
+  signatoryName: string | null;
+  signatoryDesignation: string | null;
+  signatoryCapacity: string | null;
+  verificationEvidence: string;
+}
+
+export interface CreatorPartySnapshot {
+  legalName: string;
+  stateOrAddress: string | null;
+  gstStatus: string | null;
+  adulthoodConfirmed: boolean | null;
+  verificationEvidence: string;
+}
 
 export interface AgreementTermsSnapshot {
   bookingId: string;
@@ -24,6 +62,25 @@ export interface AgreementTermsSnapshot {
   quoteSnapshot: Record<string, unknown>;
   briefExcerpt: string;
   legalApprovalPendingClauses: string[];
+  operatorSnapshot?: OperatorSnapshot;
+  brandDetails?: BrandPartySnapshot;
+  creatorDetails?: CreatorPartySnapshot;
+  structuredBrief?: StructuredBriefSnapshot;
+  templateApproval?: TemplateApprovalMetadata;
+  policyRefs?: readonly PlatformPolicyRef[];
+  missingRequiredFields?: string[];
+  brandLogoAssetRef?: string | null;
+  brandLogoFallbackReason?: string | null;
+}
+
+/**
+ * Mask raw email addresses and Indian phone numbers in free-text briefs
+ * per brief contact-masking policy.
+ */
+export function maskBriefContacts(raw: string): string {
+  return raw
+    .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[email masked]')
+    .replace(/(?:\+91[\s-]?)?[6-9]\d{9}\b/g, '[phone masked]');
 }
 
 export const LEGAL_APPROVAL_PENDING_CLAUSES = [
@@ -36,7 +93,12 @@ export const LEGAL_APPROVAL_PENDING_CLAUSES = [
 export function buildAgreementTermsSnapshot(
   booking: BookingRecord,
   agreementVersion: number,
-  opts?: { revisionLimit?: number | null; usageRights?: string }
+  opts?: {
+    revisionLimit?: number | null;
+    usageRights?: string;
+    brandLogoAssetRef?: string | null;
+    brandLogoFallbackReason?: string | null;
+  }
 ): AgreementTermsSnapshot {
   const addons = Array.isArray(booking.selectedAddons) ? booking.selectedAddons : [];
   const usageRights =
@@ -48,7 +110,20 @@ export function buildAgreementTermsSnapshot(
   const snapshotRevisions =
     typeof booking.quoteSnapshot?.includedRevisions === 'number'
       ? booking.quoteSnapshot.includedRevisions
-      : null;
+      : typeof (booking.quoteSnapshot?.breakdown as Record<string, unknown> | undefined)?.includedRevisions === 'number'
+        ? ((booking.quoteSnapshot.breakdown as Record<string, unknown>).includedRevisions as number)
+        : null;
+
+  const operatorSnapshot = loadOperatorSnapshot();
+  const templateApproval = getTemplateApprovalMetadata(AGREEMENT_TEMPLATE_VERSION);
+  const maskedBrief = maskBriefContacts(booking.brief || '');
+
+  const missingRequiredFields: string[] = [];
+  if (!operatorSnapshot.legalName) missingRequiredFields.push('Operator legal entity name (A-01)');
+  if (!operatorSnapshot.registeredAddress) missingRequiredFields.push('Operator registered address (A-01)');
+  missingRequiredFields.push('Brand legal entity type, registration/GSTIN, address & signatory designation (B-01)');
+  missingRequiredFields.push('Creator legal address/state, adulthood confirmation & GST status (B-02)');
+  missingRequiredFields.push('Structured Schedule A brief fields (objective, claims, do/don\'t, disclosures) (F-06)');
 
   return {
     bookingId: booking.bookingId,
@@ -70,8 +145,44 @@ export function buildAgreementTermsSnapshot(
     feeConfigVersion: booking.feeConfigVersion,
     rateCardItemVersion: booking.rateCardItemVersion,
     quoteSnapshot: booking.quoteSnapshot,
-    briefExcerpt: booking.brief || '',  // full brief — never truncated
+    briefExcerpt: maskedBrief, // full brief (contact-masked) — never truncated
     legalApprovalPendingClauses: [...LEGAL_APPROVAL_PENDING_CLAUSES],
+    operatorSnapshot,
+    brandDetails: {
+      legalName: booking.brandName,
+      entityType: null,
+      registrationOrCin: null,
+      gstin: null,
+      registeredAddress: null,
+      signatoryName: null,
+      signatoryDesignation: null,
+      signatoryCapacity: null,
+      verificationEvidence: 'Business details as submitted by Brand',
+    },
+    creatorDetails: {
+      legalName: booking.creatorName,
+      stateOrAddress: null,
+      gstStatus: null,
+      adulthoodConfirmed: null,
+      verificationEvidence: 'Instagram handle ownership verified via API',
+    },
+    structuredBrief: {
+      objective: null,
+      deliverable: booking.itemTitle,
+      requiredClaimsAndEvidence: null,
+      doAndDont: null,
+      mandatoryDisclosures: null,
+      prohibitedContent: null,
+      attachmentRefs: Array.isArray(booking.assetIds)
+        ? booking.assetIds.map((id, idx) => ({ name: `Brief Attachment #${idx + 1}`, version: id.slice(-8) }))
+        : [],
+      isStructuredComplete: false,
+    },
+    templateApproval,
+    policyRefs: PLATFORM_POLICY_REGISTRY,
+    missingRequiredFields,
+    brandLogoAssetRef: opts?.brandLogoAssetRef ?? null,
+    brandLogoFallbackReason: opts?.brandLogoFallbackReason ?? null,
   };
 }
 

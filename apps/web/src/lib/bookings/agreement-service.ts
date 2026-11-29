@@ -19,6 +19,7 @@ import {
 } from './agreement-pdf';
 import { generatePremiumAgreementPdf } from './agreement-pdf-premium';
 import { resolveBrandLogoForPdfWithReason } from './brand-logo-resolver';
+import { evaluateAgreementSigningReadiness, getTemplateApprovalMetadata } from './clause-library';
 import { getESignAdapter, type ESignPort } from './esign-port';
 
 export async function generateOrGetBookingAgreement(params: {
@@ -38,7 +39,11 @@ export async function generateOrGetBookingAgreement(params: {
   }
 
   const env = loadPaymentsEnv();
-  const initialTerms = buildAgreementTermsSnapshot(booking, 1);
+  const { logo: resolvedLogo, fallbackReason } = await resolveBrandLogoForPdfWithReason(booking.brandId);
+  const initialTerms = buildAgreementTermsSnapshot(booking, 1, {
+    brandLogoAssetRef: resolvedLogo?.assetRef ?? null,
+    brandLogoFallbackReason: fallbackReason,
+  });
 
   const begun = await beginAgreementGeneration({
     bookingId: params.bookingId,
@@ -53,13 +58,16 @@ export async function generateOrGetBookingAgreement(params: {
     return { agreement: begun.agreement, created: begun.created };
   }
 
-  const terms = buildAgreementTermsSnapshot(booking, begun.agreement.version);
-  const { logo: resolvedLogo } = await resolveBrandLogoForPdfWithReason(booking.brandId);
+  const terms = buildAgreementTermsSnapshot(booking, begun.agreement.version, {
+    brandLogoAssetRef: resolvedLogo?.assetRef ?? null,
+    brandLogoFallbackReason: fallbackReason,
+  });
   const { pdfBuffer, sha256, sizeBytes } = await generatePremiumAgreementPdf({
     agreementId: begun.agreement.agreementId,
     terms,
     generatedAtIso: begun.agreement.createdAt,
     expiresAtIso: begun.agreement.expiresAt,
+    templateLegalStatus: terms.templateApproval?.legalStatus ?? 'DRAFT',
     brandSignedAt: begun.agreement.brandSignedAt,
     creatorSignedAt: begun.agreement.creatorSignedAt,
     brandLogoPng: resolvedLogo?.pngBytes ?? null,
@@ -148,7 +156,11 @@ export async function issueReplacementBookingAgreement(params: {
   const env = loadPaymentsEnv();
   const existing = await getActiveAgreementForBooking(params.bookingId);
   const nextVer = existing ? existing.version + 1 : 1;
-  const terms = buildAgreementTermsSnapshot(booking, nextVer);
+  const { logo: resolvedLogo, fallbackReason } = await resolveBrandLogoForPdfWithReason(booking.brandId);
+  const terms = buildAgreementTermsSnapshot(booking, nextVer, {
+    brandLogoAssetRef: resolvedLogo?.assetRef ?? null,
+    brandLogoFallbackReason: fallbackReason,
+  });
 
   const agr = await createReplacementAgreement({
     bookingId: params.bookingId,
@@ -160,12 +172,12 @@ export async function issueReplacementBookingAgreement(params: {
     reason: params.reason,
   });
 
-  const { logo: resolvedLogo } = await resolveBrandLogoForPdfWithReason(booking.brandId);
   const { pdfBuffer, sha256, sizeBytes } = await generatePremiumAgreementPdf({
     agreementId: agr.agreementId,
     terms,
     generatedAtIso: agr.createdAt,
     expiresAtIso: agr.expiresAt,
+    templateLegalStatus: terms.templateApproval?.legalStatus ?? 'DRAFT',
     brandSignedAt: agr.brandSignedAt,
     creatorSignedAt: agr.creatorSignedAt,
     brandLogoPng: resolvedLogo?.pngBytes ?? null,
@@ -335,6 +347,24 @@ export async function initiateAgreementSigning(params: {
       code: 'AGREEMENT_NOT_SIGNABLE',
       title: 'Agreement Not Ready For Signing',
       detail: 'Agreement is not in PENDING_SIGNATURES state.',
+    });
+  }
+
+  // Server-side legal/template approval & readiness gate (A-07, E-01..E-05)
+  const env = loadPaymentsEnv();
+  const snap = agr.termsSnapshot as Partial<import('./agreement-pdf').AgreementTermsSnapshot>;
+  const templateApproval = snap.templateApproval ?? getTemplateApprovalMetadata(agr.templateVersion);
+  const readiness = evaluateAgreementSigningReadiness({
+    templateApproval,
+    missingRequiredFields: Array.isArray(snap.missingRequiredFields) ? snap.missingRequiredFields : [],
+    esignConfigured: env.esignConfigured,
+  });
+  if (!readiness.allowed) {
+    throw new AppProblemError({
+      status: 409,
+      code: 'AGREEMENT_DRAFT_SIGNING_BLOCKED',
+      title: 'Agreement Signing Blocked',
+      detail: readiness.reasons[0] || 'Agreement is not approved for signing.',
     });
   }
 
