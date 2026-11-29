@@ -19,7 +19,7 @@ import {
   formatDateOnly,
   formatRupeesPdf,
   amountInWords,
-  readQuoteRupees,
+  readQuoteRupeesPdf,
   seqFromId,
   friendlyAgreementRef,
 } from './agreement-format';
@@ -73,6 +73,33 @@ function hex(color: { red: number; green: number; blue: number }) {
   return color; // passthrough — we build colors with rgb()
 }
 
+const WIN_ANSI_EXTRA = new Set([
+  0x20AC, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030,
+  0x0160, 0x2039, 0x0152, 0x017D, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022,
+  0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x017E, 0x0178,
+]);
+
+/**
+ * Sanitize text for pdf-lib standard fonts (WinAnsiEncoding).
+ * Prevents "WinAnsi cannot encode ..." crashes on ₹, ●, emojis, or non-Latin chars.
+ */
+function safePdfText(input: string): string {
+  const normalized = input
+    .replace(/\u20B9/g, 'Rs. ')
+    .replace(/\u25CF/g, '*')
+    .replace(/[\r\n\t]+/g, ' ');
+  let out = '';
+  for (const ch of normalized) {
+    const code = ch.codePointAt(0) ?? 0;
+    if ((code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0xff) || WIN_ANSI_EXTRA.has(code)) {
+      out += ch;
+    } else {
+      out += '?';
+    }
+  }
+  return out;
+}
+
 export async function generatePremiumAgreementPdf(params: {
   agreementId: string;
   terms: AgreementTermsSnapshot;
@@ -102,12 +129,12 @@ export async function generatePremiumAgreementPdf(params: {
 
   // Computed quote values
   const qs = terms.quoteSnapshot;
-  const totalBrandPayable = readQuoteRupees(qs, 'totalBrandPayable');
-  const creatorNetPayout  = readQuoteRupees(qs, 'creatorNetPayout');
-  const basePrice         = readQuoteRupees(qs, 'basePrice');
-  const addonsTotal       = readQuoteRupees(qs, 'addonsTotal');
-  const brandFee          = readQuoteRupees(qs, 'brandFeeAmount');
-  const gstAmount         = readQuoteRupees(qs, 'gstAmount');
+  const totalBrandPayable = readQuoteRupeesPdf(qs, 'totalBrandPayable');
+  const creatorNetPayout  = readQuoteRupeesPdf(qs, 'creatorNetPayout');
+  const basePrice         = readQuoteRupeesPdf(qs, 'basePrice');
+  const addonsTotal       = readQuoteRupeesPdf(qs, 'addonsTotal');
+  const brandFee          = readQuoteRupeesPdf(qs, 'brandFeeAmount');
+  const gstAmount         = readQuoteRupeesPdf(qs, 'gstAmount');
 
   // amount in words from totalBrandPayable numeric
   const totalNumeric = (() => {
@@ -156,8 +183,8 @@ export async function generatePremiumAgreementPdf(params: {
   drawLabel(cur.page, 'CREATOR PARTY', ML + CW / 2, cur.y, fontBold);
   cur.advance(14);
 
-  cur.page.drawText(terms.brandName, { x: ML, y: cur.y, font: fontBold, size: T.body, color: C.ink });
-  cur.page.drawText(terms.creatorName, { x: ML + CW / 2, y: cur.y, font: fontBold, size: T.body, color: C.ink });
+  cur.page.drawText(safePdfText(terms.brandName), { x: ML, y: cur.y, font: fontBold, size: T.body, color: C.ink });
+  cur.page.drawText(safePdfText(terms.creatorName), { x: ML + CW / 2, y: cur.y, font: fontBold, size: T.body, color: C.ink });
   cur.advance(12);
   cur.page.drawText('Legal details per verified business profile', { x: ML, y: cur.y, font: fontOblique, size: T.small, color: C.muted });
   cur.page.drawText(`Verified handle on Adzunova`, { x: ML + CW / 2, y: cur.y, font: fontOblique, size: T.small, color: C.muted });
@@ -171,10 +198,10 @@ export async function generatePremiumAgreementPdf(params: {
   cur.advance(14);
 
   const kv: Array<[string, string, string, string]> = [
-    ['Deliverable', terms.itemTitle, 'Quantity', String(terms.quantity)],
+    ['Deliverable', safePdfText(terms.itemTitle), 'Quantity', String(terms.quantity)],
     ['Delivery Date', formatDateOnly(terms.deliveryDate), 'Revisions', terms.revisionLimit !== null ? String(terms.revisionLimit) : 'Per rate-card'],
-    ['Add-ons', terms.selectedAddons.length > 0 ? terms.selectedAddons.join(', ') : 'None', 'Pricing', terms.pricingType],
-    ['Signing Deadline', '(see Agreement & E-Sign card)', 'Template', terms.templateVersion],
+    ['Add-ons', terms.selectedAddons.length > 0 ? safePdfText(terms.selectedAddons.join(', ')) : 'None', 'Pricing', safePdfText(terms.pricingType)],
+    ['Signing Deadline', '(see Agreement & E-Sign card)', 'Template', safePdfText(terms.templateVersion)],
   ];
 
   for (const [l1, v1, l2, v2] of kv) {
@@ -247,7 +274,7 @@ export async function generatePremiumAgreementPdf(params: {
 
   drawSectionHeading(cur.page, '3. USAGE RIGHTS', cur.y, fontBold);
   cur.advance(14);
-  cur = drawWrappedText(cur, terms.usageRights, fontReg, T.body, C.text, doc);
+  cur = drawWrappedText(cur, safePdfText(terms.usageRights), fontReg, T.body, C.text, doc);
   cur.advance(18);
 
   drawSectionHeading(cur.page, '4. STANDARD TERMS AND CONDITIONS', cur.y, fontBold);
@@ -268,7 +295,7 @@ export async function generatePremiumAgreementPdf(params: {
       if (cur.needsBreak(20)) {
         cur = newPage();
       }
-      cur.page.drawText(`\u25CF ${clause}`, {
+      cur.page.drawText(safePdfText(`\u2022 ${clause}`), {
         x: ML + 8, y: cur.y, font: fontReg, size: T.small, color: C.warning,
       });
       cur.advance(13);
@@ -286,7 +313,7 @@ export async function generatePremiumAgreementPdf(params: {
     || (terms as unknown as { briefExcerpt?: string }).briefExcerpt
     || 'No brief provided.';
 
-  cur = drawWrappedText(cur, fullBrief, fontReg, T.body, C.text, doc);
+  cur = drawWrappedText(cur, safePdfText(fullBrief), fontReg, T.body, C.text, doc);
   cur.advance(16);
 
   // ── SCHEDULE B: Deliverables ─────────────────────────────────────────────
@@ -295,11 +322,11 @@ export async function generatePremiumAgreementPdf(params: {
   cur.advance(14);
 
   const delivRows: Array<[string, string]> = [
-    ['Deliverable', terms.itemTitle],
+    ['Deliverable', safePdfText(terms.itemTitle)],
     ['Quantity', String(terms.quantity)],
     ['Target delivery date', formatDateOnly(terms.deliveryDate)],
     ['Revision limit', terms.revisionLimit !== null ? String(terms.revisionLimit) : 'Per rate-card terms'],
-    ['Add-ons', terms.selectedAddons.length > 0 ? terms.selectedAddons.join(', ') : 'None'],
+    ['Add-ons', terms.selectedAddons.length > 0 ? safePdfText(terms.selectedAddons.join(', ')) : 'None'],
   ];
 
   for (const [l, v] of delivRows) {
@@ -322,11 +349,11 @@ export async function generatePremiumAgreementPdf(params: {
   cur.advance(24);
 
   // Brand sig block
-  drawSignatureBlock(cur.page, 'BRAND AUTHORISED SIGNATORY', terms.brandName, 'Authorised Signatory', null, cur.y, fontReg, fontBold);
+  drawSignatureBlock(cur.page, 'BRAND AUTHORISED SIGNATORY', safePdfText(terms.brandName), 'Authorised Signatory', null, cur.y, fontReg, fontBold);
   cur.advance(72);
 
   // Creator sig block
-  drawSignatureBlock(cur.page, 'CREATOR', terms.creatorName, 'Individual / Content Creator', null, cur.y, fontReg, fontBold);
+  drawSignatureBlock(cur.page, 'CREATOR', safePdfText(terms.creatorName), 'Individual / Content Creator', null, cur.y, fontReg, fontBold);
   cur.advance(72);
 
   if (isDraft) {

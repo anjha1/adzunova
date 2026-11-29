@@ -176,3 +176,15 @@ export function readQuoteRupees(snapshot: Record<string, unknown>, key: string):
   if (typeof val === 'string' && val.trim()) return val;
   return '—';
 }
+
+/**
+ * PDF-safe version of readQuoteRupees. Uses "Rs." prefix for WinAnsi compatibility.
+ * Use this inside PDF generators (pdf-lib standard fonts cannot render ₹).
+ */
+export function readQuoteRupeesPdf(snapshot: Record<string, unknown>, key: string): string {
+  const breakdown = snapshot.breakdown as Record<string, unknown> | undefined;
+  const val = breakdown?.[key] ?? snapshot[key];
+  if (typeof val === 'number') return formatRupeesPdf(val);
+  if (typeof val === 'string' && val.trim()) return val;
+  return '-';  // ASCII hyphen instead of em-dash for WinAnsi safety
+}
