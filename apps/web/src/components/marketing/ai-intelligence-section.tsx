@@ -3,7 +3,7 @@ export function AiIntelligenceSection() {
     <section
       aria-labelledby="ai-heading"
       style={{
-        background: 'var(--color-brand-950)',
+        background: '#1e1b4b',
         padding: 'clamp(5rem, 9vw, 8rem) 1.5rem',
         position: 'relative',
         overflow: 'hidden',

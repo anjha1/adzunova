@@ -13,7 +13,7 @@ export function FinalCtaSection() {
     <section
       aria-labelledby="final-cta-heading"
       style={{
-        background: 'var(--color-brand-950)',
+        background: '#1e1b4b',
         padding: 'clamp(5rem, 10vw, 8.5rem) 1.5rem',
         position: 'relative',
         overflow: 'hidden',
@@ -104,7 +104,7 @@ export function FinalCtaSection() {
               borderRadius: 'var(--radius-md)',
               fontSize: '0.9375rem',
               fontWeight: 700,
-              color: 'var(--color-brand-950)',
+              color: '#1e1b4b',
               textDecoration: 'none',
               background: '#ffffff',
               boxShadow: 'var(--shadow-xl)',

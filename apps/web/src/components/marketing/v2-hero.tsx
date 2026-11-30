@@ -114,17 +114,6 @@ export function V2Hero() {
           {/* Right Column: Interactive 3D Card Orbit */}
           <div className="desk:col-span-6 w-full">
             <div className="relative w-full max-h-[380px] desk:max-h-[400px] mx-auto rounded-2xl bg-gradient-to-b from-[var(--color-surface-2)] to-[var(--color-surface-1)] border border-[var(--color-border)] p-2 shadow-xl overflow-hidden flex flex-col">
-              
-              {/* Scene header note */}
-              <div className="flex items-center justify-between px-3 py-1.5 border-b border-[var(--color-border)] z-10 shrink-0">
-                <span className="text-[11px] font-semibold text-[var(--color-fg-muted)] uppercase tracking-wider">
-                  Interactive Roster
-                </span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                  Sample preview &bull; Drag to rotate &bull; Tap cards
-                </span>
-              </div>
-
               {/* 3D Canvas + Cards Orbit wrapper */}
               <div className="relative flex-1 w-full h-full min-h-[290px] flex items-center justify-center">
                 <HeroNetworkScene />

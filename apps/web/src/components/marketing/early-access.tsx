@@ -34,7 +34,7 @@ export function EarlyAccess() {
   return (
     <section
       aria-labelledby="early-access-heading"
-      className="py-16 desk:py-28 px-6 bg-[var(--color-brand-950)] text-white relative overflow-hidden"
+      className="py-16 desk:py-28 px-6 bg-[#1e1b4b] dark:bg-[#0f0d2e] text-white relative overflow-hidden"
     >
       <div className="max-w-[80rem] mx-auto relative">
         <div className="grid grid-cols-1 desk:grid-cols-12 gap-12 items-center">
@@ -119,8 +119,8 @@ export function EarlyAccess() {
                       onClick={() => setRole('creator')}
                       className={`py-2 text-xs font-bold rounded-lg transition-all ${
                         role === 'creator'
-                          ? 'bg-white text-brand-950 font-bold'
-                          : 'text-white/60 hover:text-white'
+                          ? 'bg-white !text-[#1e1b4b] font-bold'
+                          : '!text-white/70 hover:!text-white'
                       }`}
                     >
                       Creator / Talent
@@ -130,8 +130,8 @@ export function EarlyAccess() {
                       onClick={() => setRole('brand')}
                       className={`py-2 text-xs font-bold rounded-lg transition-all ${
                         role === 'brand'
-                          ? 'bg-white text-brand-950 font-bold'
-                          : 'text-white/60 hover:text-white'
+                          ? 'bg-white !text-[#1e1b4b] font-bold'
+                          : '!text-white/70 hover:!text-white'
                       }`}
                     >
                       Brand / Agency
@@ -176,7 +176,7 @@ export function EarlyAccess() {
                   <button
                     type="submit"
                     disabled={status === 'loading'}
-                    className="mt-2 h-11 px-6 rounded-xl bg-white text-brand-950 font-bold text-sm flex items-center justify-center gap-2 hover:bg-white/90 active:scale-[0.99] transition-all"
+                    className="mt-2 h-11 px-6 rounded-xl bg-white !text-[#1e1b4b] font-bold text-sm flex items-center justify-center gap-2 hover:bg-white/90 active:scale-[0.99] transition-all"
                   >
                     <span>{status === 'loading' ? 'Submitting...' : 'Join Early Access Cohort'}</span>
                     <ArrowRightIcon />
