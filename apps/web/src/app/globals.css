@@ -580,9 +580,23 @@
    BUTTON VISIBILITY — LIGHT & DARK THEME
    ========================================================================== */
 
-button {
-  cursor: pointer;
-  color: inherit;
+@layer base {
+  button {
+    cursor: pointer;
+  }
+}
+
+/* Guarantee white text on all Blue-Violet / Indigo gradient & primary buttons */
+button[class*="from-indigo-600"],
+button[class*="from-brand-600"],
+button[class*="from-violet-600"],
+button[class*="bg-indigo-600"],
+a[class*="from-indigo-600"],
+a[class*="from-brand-600"],
+a[class*="from-violet-600"],
+a[class*="bg-indigo-600"],
+.btn-primary {
+  color: #ffffff;
 }
 
 /* ==========================================
