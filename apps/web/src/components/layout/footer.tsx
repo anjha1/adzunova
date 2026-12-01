@@ -38,7 +38,7 @@ const SOCIAL_LINKS = [
   },
   {
     label: 'Instagram',
-    href: 'https://www.instagram.com/adzunova/',
+    href: 'https://www.instagram.com/adzunova1/',
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
         <defs>

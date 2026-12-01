@@ -14,7 +14,7 @@
 Configured in `apps/web/src/lib/seo/jsonld.ts`:
 - LinkedIn Company Page: `https://www.linkedin.com/company/adzunova/about/`
 - YouTube Channel: `https://www.youtube.com/channel/UCR4pGWWOTs_QQk84zPbGgvA` (add `VideoObject` markup only for real embedded videos with transcripts)
-- Instagram: `https://www.instagram.com/adzunova/`
+- Instagram: `https://www.instagram.com/adzunova1/`
 - X / Twitter (`@adzunova`) — add once live/verified
 
 ## 3. Link-Earning Assets Already Built

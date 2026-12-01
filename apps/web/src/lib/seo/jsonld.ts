@@ -28,7 +28,7 @@ export function buildOrganizationJsonLd(): Record<string, unknown> {
     sameAs: [
       'https://www.linkedin.com/company/adzunova/about/',
       'https://www.youtube.com/channel/UCR4pGWWOTs_QQk84zPbGgvA',
-      'https://www.instagram.com/adzunova/',
+      'https://www.instagram.com/adzunova1/',
     ],
     contactPoint: {
       '@type': 'ContactPoint',
