@@ -13,7 +13,7 @@ export const metadata: Metadata = buildPublicMetadata({
 });
 
 export default function PrivacyPolicyPage() {
-  const lastUpdated = 'December 1, 2026';
+  const lastUpdated = 'December 2, 2026';
 
   return (
     <div className="max-w-4xl mx-auto px-4 desk:px-8 py-12 desk:py-16 text-foreground">
