@@ -13,7 +13,7 @@ export const metadata: Metadata = buildPublicMetadata({
 });
 
 export default function PrivacyPolicyPage() {
-  const lastUpdated = 'November 19, 2026';
+  const lastUpdated = 'December 1, 2026';
 
   return (
     <div className="max-w-4xl mx-auto px-4 desk:px-8 py-12 desk:py-16 text-foreground">
@@ -97,23 +97,44 @@ export default function PrivacyPolicyPage() {
         {/* Section 5 */}
         <section className="space-y-3">
           <h2 className="text-xl desk:text-2xl font-bold text-foreground">
-            5. Data Retention & Deletion Rights
+            5. Data Retention &amp; Deletion Rights (Including Google User Data)
           </h2>
           <p className="text-muted-foreground">
-            Creators retain complete control over their connected accounts and associated metrics:
+            Creators retain complete control over their connected accounts and associated metrics. Below are our explicit retention and deletion rules for all platform data, including Google user data obtained via YouTube API Services:
           </p>
           <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
             <li>
-              <strong className="text-foreground">Instant Disconnection &amp; Google Revocation:</strong> Disconnecting an account via the Creator Accounts dashboard revokes access and immediately deletes stored credentials. For YouTube, you can also revoke Adzunova&apos;s access anytime via{' '}
-              <a
-                href="https://myaccount.google.com/permissions"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
-              >
-                Google Security Settings
-              </a>
-              . Upon disconnection or if YouTube data is not refreshed within 30 days of revocation, stored YouTube API metrics are purged when requested or upon retention expiry.
+              <strong className="text-foreground">Retention of Google User Data:</strong> Adzunova retains Google OAuth tokens and authorized YouTube channel/analytics metrics only for as long as your Google/YouTube account remains actively connected to your Adzunova profile to verify your audience metrics. OAuth refresh and access tokens are deleted immediately upon disconnection or revocation. Cached or stored Google user data (channel statistics and aggregated audience demographics) is automatically purged within <strong className="text-foreground">30 days</strong> of disconnection, OAuth token revocation, or inactivity.
+            </li>
+            <li>
+              <strong className="text-foreground">How to Delete Google User Data (In-App &amp; Google Revocation):</strong> You can delete your Google user data at any time by:
+              <ul className="list-disc pl-5 mt-1.5 space-y-1">
+                <li>
+                  Disconnecting your YouTube account from your Adzunova Creator Accounts dashboard, which immediately deletes stored OAuth credentials and clears associated cached Google user data;
+                </li>
+                <li>
+                  Revoking Adzunova&apos;s access directly in{' '}
+                  <a
+                    href="https://myaccount.google.com/permissions"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
+                  >
+                    Google Security Settings
+                  </a>
+                  ; or
+                </li>
+                <li>
+                  Submitting a direct deletion request via our{' '}
+                  <Link href="/data-deletion" className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">
+                    Data Deletion Instructions
+                  </Link>{' '}
+                  page or emailing <span className="font-mono text-foreground">privacy@adzunova.com</span>. All verified Google user data deletion requests are completed promptly and no later than 30 days from receipt (and immediately for active OAuth tokens).
+                </li>
+              </ul>
+            </li>
+            <li>
+              <strong className="text-foreground">Account Deletion:</strong> Deleting your Adzunova account permanently deletes your profile, OAuth tokens, and all stored Google/YouTube user data from our active databases.
             </li>
             <li>
               <strong className="text-foreground">Meta Data Deletion Callback:</strong> When you remove Adzunova from your Facebook Apps &amp; Websites settings, Meta triggers our automated deletion callback.
@@ -127,14 +148,40 @@ export default function PrivacyPolicyPage() {
           </ul>
         </section>
 
-        {/* Section 5b: YouTube API Services & Google Limited Use */}
+        {/* Section 6: YouTube API Services & Google User Data Disclosures */}
         <section className="space-y-3">
           <h2 className="text-xl desk:text-2xl font-bold text-foreground">
-            6. YouTube API Services &amp; Google Limited Use Disclosure
+            6. YouTube API Services &amp; Google User Data Disclosures
           </h2>
           <p className="text-muted-foreground">
-            Adzunova uses YouTube API Services solely in read-only mode (<code className="text-foreground">youtube.readonly</code> and <code className="text-foreground">yt-analytics.readonly</code>) to verify creator subscriber counts, channel views, and aggregated viewer demographics for brand sponsorships. Adzunova does not write to, upload to, or modify your YouTube account.
+            Adzunova uses YouTube API Services solely in read-only mode to verify creator audience metrics for brand sponsorships. We request only the minimum scopes necessary:
           </p>
+          <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
+            <li>
+              <strong className="text-foreground">YouTube Data (<code className="text-xs bg-muted px-1.5 py-0.5 rounded">https://www.googleapis.com/auth/youtube.readonly</code>):</strong> Reads your public channel ID, channel title, handle, thumbnail, subscriber count, total channel views, and published video count.
+            </li>
+            <li>
+              <strong className="text-foreground">YouTube Analytics (<code className="text-xs bg-muted px-1.5 py-0.5 rounded">https://www.googleapis.com/auth/yt-analytics.readonly</code>):</strong> Reads aggregated channel views and macro-level audience demographics (age brackets, gender distribution, and top countries) for verified creator rate cards.
+            </li>
+            <li>
+              <strong className="text-foreground">Read-Only Boundary:</strong> Adzunova does not write to, upload to, edit, or delete any videos, playlists, comments, or settings on your YouTube account.
+            </li>
+            <li>
+              <strong className="text-foreground">Storage, 30-Day Refresh &amp; Deletion:</strong> OAuth tokens are encrypted at rest (AES-256-GCM) and retained only while your channel is connected. Stored YouTube API data is not retained beyond <strong className="text-foreground">30 calendar days</strong> without refresh or active authorization. Disconnecting your channel in-app or revoking access via{' '}
+              <a
+                href="https://security.google.com/settings/security/permissions"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
+              >
+                Google Security Settings
+              </a>{' '}
+              immediately invalidates/deletes OAuth tokens and purges stored Google user data promptly, and no later than 30 calendar days.
+            </li>
+            <li>
+              <strong className="text-foreground">No Unauthorized Sharing or AI Training:</strong> Adzunova does not transfer, sell, or share Google user data with third parties (except as strictly necessary to provide the verified creator profile feature, comply with applicable law, or maintain platform security), does not use Google user data for targeted advertising, and does not use Google user data to develop, improve, or train generalized or non-personalized AI/ML models.
+            </li>
+          </ul>
           <p className="text-muted-foreground">
             By connecting your YouTube channel, you acknowledge that Adzunova uses YouTube API Services and that your data is subject to the{' '}
             <a
@@ -166,7 +213,7 @@ export default function PrivacyPolicyPage() {
             >
               Google API Services User Data Policy
             </a>
-            , including the Limited Use requirements. Specifically, Adzunova does not use Google or YouTube user data for targeted advertising, does not sell it, and does not use it to train generalized AI or machine learning models.
+            , including the Limited Use requirements.
           </p>
         </section>
 
