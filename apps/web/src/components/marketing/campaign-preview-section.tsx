@@ -68,7 +68,7 @@ export function CampaignPreviewSection() {
               <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
               <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
               <span className="ml-2 text-xs font-semibold text-[var(--color-fg-muted)]">
-                adzunova.com/dashboard/campaigns/summer-collection-2026
+                adzunova.tech/dashboard/campaigns/summer-collection-2026
               </span>
             </div>
             <div className="flex items-center gap-2">

@@ -96,7 +96,7 @@ const COLUMNS: FooterColumn[] = [
       { label: 'Early Access', href: '/#join' },
       { label: 'Platform FAQ', href: '/faq' },
       { label: 'Trust & Safety', href: '/trust' },
-      { label: 'Support', href: 'mailto:support@adzunova.com' },
+      { label: 'Support', href: 'mailto:support@adzunova.tech' },
     ],
   },
   {

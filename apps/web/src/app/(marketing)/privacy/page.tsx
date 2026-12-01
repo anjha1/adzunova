@@ -100,17 +100,17 @@ export default function PrivacyPolicyPage() {
             5. Data Retention &amp; Deletion Rights (Including Google User Data)
           </h2>
           <p className="text-muted-foreground">
-            Creators retain complete control over their connected accounts and associated metrics. Below are our explicit retention and deletion rules for all platform data, including Google user data obtained via YouTube API Services:
+            Creators retain complete control over their connected accounts and associated metrics. Adzunova follows these explicit retention and deletion rules for all platform data, including Google user data obtained via YouTube API Services:
           </p>
           <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
             <li>
-              <strong className="text-foreground">Retention of Google User Data:</strong> Adzunova retains Google OAuth tokens and authorized YouTube channel/analytics metrics only for as long as your Google/YouTube account remains actively connected to your Adzunova profile to verify your audience metrics. OAuth refresh and access tokens are deleted immediately upon disconnection or revocation. Cached or stored Google user data (channel statistics and aggregated audience demographics) is automatically purged within <strong className="text-foreground">30 days</strong> of disconnection, OAuth token revocation, or inactivity.
+              <strong className="text-foreground">Retention of Google User Data:</strong> Adzunova retains Google OAuth tokens and authorized YouTube channel/analytics metrics only for as long as necessary to provide the requested services while the account remains connected. OAuth access and refresh tokens are invalidated and deleted upon disconnection or revocation. All stored YouTube API data, including channel statistics, analytics metrics, and aggregated audience demographics, will be deleted as soon as possible and <strong className="text-foreground">no later than 7 calendar days</strong> following an in-app disconnection, Google access revocation, or a verified user data deletion request.
             </li>
             <li>
-              <strong className="text-foreground">How to Delete Google User Data (In-App &amp; Google Revocation):</strong> You can delete your Google user data at any time by:
+              <strong className="text-foreground">How to Delete Google User Data (In-App &amp; Google Revocation):</strong> You can request deletion of your Google user data at any time by:
               <ul className="list-disc pl-5 mt-1.5 space-y-1">
                 <li>
-                  Disconnecting your YouTube account from your Adzunova Creator Accounts dashboard, which immediately deletes stored OAuth credentials and clears associated cached Google user data;
+                  Disconnecting your YouTube account from your Adzunova Creator Accounts dashboard;
                 </li>
                 <li>
                   Revoking Adzunova&apos;s access directly in{' '}
@@ -125,16 +125,19 @@ export default function PrivacyPolicyPage() {
                   ; or
                 </li>
                 <li>
-                  Submitting a direct deletion request via our{' '}
+                  Submitting a data deletion request through our{' '}
                   <Link href="/data-deletion" className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">
                     Data Deletion Instructions
                   </Link>{' '}
-                  page or emailing <span className="font-mono text-foreground">privacy@adzunova.com</span>. All verified Google user data deletion requests are completed promptly and no later than 30 days from receipt (and immediately for active OAuth tokens).
+                  page or emailing <span className="font-mono text-foreground">privacy@adzunova.tech</span>.
                 </li>
               </ul>
+              <p className="mt-1.5">
+                Following an in-app disconnection or verified deletion request, all associated stored YouTube API data will be deleted as soon as possible and <strong className="text-foreground">no later than 7 calendar days</strong>. This includes channel information, analytics metrics, cached data, and associated Google user data, not just OAuth credentials.
+              </p>
             </li>
             <li>
-              <strong className="text-foreground">Account Deletion:</strong> Deleting your Adzunova account permanently deletes your profile, OAuth tokens, and all stored Google/YouTube user data from our active databases.
+              <strong className="text-foreground">Account Deletion:</strong> When a user requests deletion of their Adzunova account, all associated Google user data and stored YouTube API data will be deleted as soon as possible and <strong className="text-foreground">no later than 7 calendar days</strong>.
             </li>
             <li>
               <strong className="text-foreground">Meta Data Deletion Callback:</strong> When you remove Adzunova from your Facebook Apps &amp; Websites settings, Meta triggers our automated deletion callback.
@@ -167,7 +170,7 @@ export default function PrivacyPolicyPage() {
               <strong className="text-foreground">Read-Only Boundary:</strong> Adzunova does not write to, upload to, edit, or delete any videos, playlists, comments, or settings on your YouTube account.
             </li>
             <li>
-              <strong className="text-foreground">Storage, 30-Day Refresh &amp; Deletion:</strong> OAuth tokens are encrypted at rest (AES-256-GCM) and retained only while your channel is connected. Stored YouTube API data is not retained beyond <strong className="text-foreground">30 calendar days</strong> without refresh or active authorization. Disconnecting your channel in-app or revoking access via{' '}
+              <strong className="text-foreground">Storage, Refresh &amp; Deletion:</strong> OAuth tokens are encrypted at rest using AES-256-GCM and retained only while your YouTube channel is connected and authorization remains active. Stored YouTube API data is retained only as necessary to provide the requested services. Following an in-app disconnection, Google access revocation (via{' '}
               <a
                 href="https://security.google.com/settings/security/permissions"
                 target="_blank"
@@ -175,8 +178,8 @@ export default function PrivacyPolicyPage() {
                 className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
               >
                 Google Security Settings
-              </a>{' '}
-              immediately invalidates/deletes OAuth tokens and purges stored Google user data promptly, and no later than 30 calendar days.
+              </a>
+              ), or a verified user data deletion request, all stored YouTube API data, including channel statistics, analytics metrics, aggregated audience demographics, and cached Google user data, will be deleted as soon as possible and <strong className="text-foreground">no later than 7 calendar days</strong>. Account deletion requests are also subject to this 7-calendar-day deletion requirement.
             </li>
             <li>
               <strong className="text-foreground">No Unauthorized Sharing or AI Training:</strong> Adzunova does not transfer, sell, or share Google user data with third parties (except as strictly necessary to provide the verified creator profile feature, comply with applicable law, or maintain platform security), does not use Google user data for targeted advertising, and does not use Google user data to develop, improve, or train generalized or non-personalized AI/ML models.
@@ -226,7 +229,7 @@ export default function PrivacyPolicyPage() {
             For privacy inquiries, GDPR/CCPA data export requests, or grievance redressal under DPDP Act 2023, please contact our Data Protection Officer at:
           </p>
           <p className="text-xs desk:text-sm font-mono bg-card p-3 rounded-lg border border-border text-foreground">
-            privacy@adzunova.com • Data Protection Officer, Adzunova Marketplace
+            privacy@adzunova.tech • Data Protection Officer, Adzunova Marketplace
           </p>
         </section>
       </div>

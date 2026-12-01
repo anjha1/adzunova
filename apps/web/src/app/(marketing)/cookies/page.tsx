@@ -107,10 +107,10 @@ export default function CookiePolicyPage() {
           <p className="text-muted-foreground">
             Questions about this Cookie Policy can be sent to{' '}
             <a
-              href="mailto:privacy@adzunova.com"
+              href="mailto:privacy@adzunova.tech"
               className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
             >
-              privacy@adzunova.com
+              privacy@adzunova.tech
             </a>
             .
           </p>

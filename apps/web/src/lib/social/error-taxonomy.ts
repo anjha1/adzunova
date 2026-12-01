@@ -118,7 +118,7 @@ export function getSocialErrorDetails(
         title: 'Account Already Connected',
         message: 'This Instagram account is already connected to another creator profile on Adzunova. If this is unexpected, please contact support.',
         actionText: 'Contact Support',
-        actionHref: 'mailto:support@adzunova.com?subject=Instagram%20Account%20Already%20Linked',
+        actionHref: 'mailto:support@adzunova.tech?subject=Instagram%20Account%20Already%20Linked',
       };
 
     case 'meta_api_error': {
@@ -240,7 +240,7 @@ export function getYouTubeErrorDetails(
         message:
           'This YouTube channel is already linked to another creator profile on Adzunova. Contact support if you own this channel and need an ownership review.',
         actionText: 'Contact Support',
-        actionHref: 'mailto:support@adzunova.com?subject=YouTube%20Channel%20Ownership%20Review',
+        actionHref: 'mailto:support@adzunova.tech?subject=YouTube%20Channel%20Ownership%20Review',
       };
 
     case 'state_invalid_or_expired':

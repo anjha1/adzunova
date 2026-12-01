@@ -99,7 +99,7 @@ export default function DataDeletionInstructionsPage() {
           </div>
           <p className="text-muted-foreground text-xs desk:text-sm">
             To request a complete purge of all account records and historical communications, email our compliance team at{' '}
-            <strong className="text-foreground">privacy@adzunova.com</strong> with your registered account email and Instagram handle. All requests are processed within 48 hours.
+            <strong className="text-foreground">privacy@adzunova.tech</strong> with your registered account email and Instagram handle. All requests are processed within 48 hours.
           </p>
         </div>
       </div>
