@@ -74,6 +74,13 @@ export class EmailService {
     const htmlBody = `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0;">
         <div style="text-align: center; margin-bottom: 28px;">
+          <img
+            src="https://adzunova.tech/favicon/logo/android-chrome-192x192.png"
+            alt="Adzunova"
+            width="48"
+            height="48"
+            style="display: block; margin: 0 auto 10px; border-radius: 10px;"
+          />
           <h1 style="color: #4f46e5; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin: 0;">ADZUNOVA</h1>
           <p style="color: #64748b; font-size: 14px; margin-top: 4px;">Creator-Commerce Infrastructure</p>
         </div>
@@ -89,7 +96,7 @@ export class EmailService {
           </p>
         </div>
         <p style="color: #94a3b8; font-size: 12px; line-height: 1.5; text-align: center; margin: 0;">
-          If you did not request this security verification, please disregard this email or report to security@adzunova.com.
+          If you did not request this security verification, please disregard this email or report to <a href="mailto:security@adzunova.tech" style="color: #4f46e5; text-decoration: none;">security@adzunova.tech</a>.
         </p>
       </div>
     `;
