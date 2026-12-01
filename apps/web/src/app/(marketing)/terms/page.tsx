@@ -1,16 +1,23 @@
 import React from 'react';
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import { buildPublicMetadata } from '@/lib/seo/metadata';
+import { JsonLdScript } from '@/components/seo/json-ld';
+import { buildBreadcrumbJsonLd } from '@/lib/seo/jsonld';
 
-export const metadata = {
-  title: 'Terms of Service | Adzunova',
-  description: 'Adzunova Marketplace Terms of Service: Platform rules for creators and brands.',
-};
+export const metadata: Metadata = buildPublicMetadata({
+  title: 'Terms of Service',
+  description:
+    'Adzunova Marketplace Terms of Service governing creator profiles, brand campaigns, agreements, and acceptable platform use.',
+  path: '/terms',
+});
 
 export default function TermsOfServicePage() {
   const lastUpdated = 'November 19, 2026';
 
   return (
     <div className="max-w-4xl mx-auto px-4 desk:px-8 py-12 desk:py-16 text-foreground">
+      <JsonLdScript data={buildBreadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Terms of Service', path: '/terms' }])} />
       {/* Header */}
       <div className="mb-10 pb-6 border-b border-border">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-bold mb-3">

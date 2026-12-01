@@ -2,6 +2,8 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { AuthModalProvider } from '@/components/auth/auth-modal-context';
 import { AuthModal } from '@/components/auth/auth-modal';
+import { JsonLdScript } from '@/components/seo/json-ld';
+import { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/lib/seo/jsonld';
 
 // ---------------------------------------------------------------------------
 // Marketing layout — wraps all public marketing pages.
@@ -14,6 +16,8 @@ export default function MarketingLayout({
 }) {
   return (
     <AuthModalProvider>
+      <JsonLdScript data={buildOrganizationJsonLd()} />
+      <JsonLdScript data={buildWebSiteJsonLd()} />
       <Header />
       <main style={{ flex: 1 }}>{children}</main>
       <Footer />

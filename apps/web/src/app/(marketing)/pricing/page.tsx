@@ -1,15 +1,20 @@
 import type { Metadata } from 'next';
 import { V2EarlyAccess } from '@/components/marketing/v2-early-access';
+import { buildPublicMetadata } from '@/lib/seo/metadata';
+import { JsonLdScript } from '@/components/seo/json-ld';
+import { buildBreadcrumbJsonLd } from '@/lib/seo/jsonld';
 
-export const metadata: Metadata = {
-  title: 'Transparent Pricing — Zero Setup Fees | Adzunova',
+export const metadata: Metadata = buildPublicMetadata({
+  title: 'Transparent Pricing — Zero Setup Fees',
   description:
-    'Free to join for creators. Simple, transparent pricing for brands and agencies with milestone escrow protection.',
-};
+    'Free creator onboarding and profiles with zero setup fees. Transparent fee breakdowns for brands and creators on Adzunova.',
+  path: '/pricing',
+});
 
 export default function PricingPage() {
   return (
     <div className="py-16 max-w-5xl mx-auto px-4">
+      <JsonLdScript data={buildBreadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Pricing', path: '/pricing' }])} />
       <div className="text-center max-w-2xl mx-auto mb-16">
         <span className="text-xs font-bold text-brand-600 dark:text-brand-400 tracking-wider uppercase mb-2 block">
           Transparent &amp; Fair

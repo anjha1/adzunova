@@ -14,6 +14,8 @@ import { getRateCardItems } from '@/lib/rate-card/rate-card-repository';
 import { listCreatorPackages } from '@/lib/creator/packages-repository';
 import { getSession } from '@/lib/auth';
 import { PublicProfileClient } from '@/components/creator/public-profile/public-profile-client';
+import { JsonLdScript } from '@/components/seo/json-ld';
+import { buildBreadcrumbJsonLd } from '@/lib/seo/jsonld';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -178,10 +180,14 @@ export default async function PublicCreatorProfilePage({ params }: PageProps) {
 
   return (
     <>
-      {/* Structured SEO Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      {/* Structured SEO Schema (XSS-escaped via JsonLdScript) */}
+      <JsonLdScript data={jsonLd} />
+      <JsonLdScript
+        data={buildBreadcrumbJsonLd([
+          { name: 'Home', path: '/' },
+          { name: 'Creators', path: '/creators' },
+          { name: dto.displayName, path: `/c/${normSlug}` },
+        ])}
       />
 
       {isOwnerPreview && (

@@ -6,25 +6,15 @@ import { V2FourSteps } from '@/components/marketing/v2-four-steps';
 import { V2Showcase } from '@/components/marketing/v2-showcase';
 import { V2EarlyAccess } from '@/components/marketing/v2-early-access';
 import { StickyCta } from '@/components/layout/sticky-cta';
+import { buildPublicMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
-  title: 'Adzunova — Global Creator & Brand Collaboration Platform',
+export const metadata: Metadata = buildPublicMetadata({
+  title: 'Adzunova — Creator & Brand Collaboration Platform',
+  absoluteTitle: true,
   description:
-    'Where creators and brands close real deals. Verified talent, transparent deliverables, and instant escrow payments in one workspace.',
-  openGraph: {
-    title: 'Adzunova — Global Creator & Brand Collaboration Platform',
-    description:
-      'Where creators and brands close real deals. Verified talent, transparent deliverables, and instant escrow payments in one workspace.',
-    type: 'website',
-    siteName: 'Adzunova',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Adzunova — Global Creator & Brand Collaboration Platform',
-    description:
-      'Where creators and brands close real deals. Verified talent, transparent deliverables, and instant escrow payments in one workspace.',
-  },
-};
+    'Connect with API-verified creators and brands on Adzunova. Structured briefs, transparent pricing, and contract workflows in one workspace.',
+  path: '/',
+});
 
 export default function HomePage() {
   return (

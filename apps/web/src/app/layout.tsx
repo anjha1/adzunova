@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { ThemeProvider } from '@/components/theme/theme-provider';
+import { WebVitalsReporter } from '@/components/seo/web-vitals-reporter';
 import './globals.css';
 
 // ---------------------------------------------------------------------------
@@ -47,7 +48,11 @@ const geistMono = localFont({
 // ---------------------------------------------------------------------------
 // Metadata
 // ---------------------------------------------------------------------------
-const appBaseUrl = process.env.APP_BASE_URL || process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL;
+const appBaseUrl =
+  process.env.APP_BASE_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  process.env.APP_URL ||
+  'https://adzunova.tech';
 
 export const metadata: Metadata = {
   title: {
@@ -56,11 +61,11 @@ export const metadata: Metadata = {
   },
   description:
     'Adzunova connects creators, influencers, actors, and brands worldwide. Launch campaigns, discover talent, and build lasting partnerships on the leading collaboration marketplace.',
-  ...(appBaseUrl ? { metadataBase: new URL(appBaseUrl) } : {}),
+  metadataBase: new URL(appBaseUrl),
   openGraph: {
     type: 'website',
-    locale: 'en_US',
-    ...(appBaseUrl ? { url: appBaseUrl } : {}),
+    locale: 'en_IN',
+    url: appBaseUrl,
     siteName: 'Adzunova',
     title: 'Adzunova — Global Creator & Brand Collaboration Marketplace',
     description:
@@ -119,7 +124,7 @@ const themeScript = `(function(){
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       // Default server-side theme — the inline script will override this
       // before first paint when JS is available.
       data-theme="light"
@@ -129,6 +134,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <head>
+        <link rel="preconnect" href="https://cdn.adzunova.tech" crossOrigin="anonymous" />
         {/*
          * Theme script — must run before <body> so CSS variables resolve
          * correctly on first paint. The try/catch handles SSR + no-JS envs.
@@ -138,7 +144,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         />
       </head>
       <body className="min-h-screen flex flex-col bg-[var(--color-bg-base)] text-[var(--color-fg-primary)] antialiased">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <WebVitalsReporter />
+        </ThemeProvider>
       </body>
     </html>
   );

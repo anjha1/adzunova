@@ -1,14 +1,21 @@
 import React from 'react';
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import { buildPublicMetadata } from '@/lib/seo/metadata';
+import { JsonLdScript } from '@/components/seo/json-ld';
+import { buildBreadcrumbJsonLd } from '@/lib/seo/jsonld';
 
-export const metadata = {
-  title: 'Data Deletion Instructions | Adzunova',
-  description: 'How to request deletion of your Instagram and social platform data from Adzunova.',
-};
+export const metadata: Metadata = buildPublicMetadata({
+  title: 'Data Deletion Instructions',
+  description:
+    'Step-by-step instructions to revoke social API access and request deletion of your Instagram and creator data from Adzunova.',
+  path: '/data-deletion',
+});
 
 export default function DataDeletionInstructionsPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 desk:px-8 py-12 desk:py-16 text-foreground">
+      <JsonLdScript data={buildBreadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Data Deletion', path: '/data-deletion' }])} />
       {/* Header */}
       <div className="mb-10 pb-6 border-b border-border">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-bold mb-3">

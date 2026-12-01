@@ -2,16 +2,21 @@ import type { Metadata } from 'next';
 import { AudienceTabs } from '@/components/marketing/audience-tabs';
 import { ChaosToOrder } from '@/components/marketing/chaos-to-order';
 import { V2EarlyAccess } from '@/components/marketing/v2-early-access';
+import { buildPublicMetadata } from '@/lib/seo/metadata';
+import { JsonLdScript } from '@/components/seo/json-ld';
+import { buildBreadcrumbJsonLd } from '@/lib/seo/jsonld';
 
-export const metadata: Metadata = {
-  title: 'Solutions for Creators, Brands & Agencies | Adzunova',
+export const metadata: Metadata = buildPublicMetadata({
+  title: 'Solutions for Creators, Brands & Agencies',
   description:
-    'Tailored solutions for content creators, D2C brands, and marketing agencies to build predictable, high-performing collaborations.',
-};
+    'Structured workflows for content creators, D2C brands, and agencies to manage briefs, deliverables, and verified partnerships.',
+  path: '/solutions',
+});
 
 export default function SolutionsPage() {
   return (
     <div className="py-12">
+      <JsonLdScript data={buildBreadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Solutions', path: '/solutions' }])} />
       <div className="max-w-4xl mx-auto px-4 text-center mb-12">
         <h1 className="text-4xl desk:text-5xl font-extrabold text-[var(--color-fg-primary)] tracking-tight mb-4">
           Solutions for every partner.

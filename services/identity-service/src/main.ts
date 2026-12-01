@@ -31,6 +31,16 @@ if (isDev) {
   lagInterval.unref(); // Allow process to exit cleanly without waiting on interval
 }
 
+// ── Non-indexable API Subdomain Guard (Phase 1 SEO) ─────────────────────────
+app.use((_req: Request, res: Response, next: NextFunction) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
+
+app.get('/robots.txt', (_req: Request, res: Response) => {
+  res.type('text/plain').send('User-agent: *\nDisallow: /\n');
+});
+
 // ── Dependency-Free Liveness Endpoints (Registered FIRST) ─────────────────────
 // Must respond in <5ms without awaiting any database, auth, or I/O
 app.get('/', (_req: Request, res: Response) => {

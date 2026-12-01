@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
 import { EarlyAccess } from '@/components/marketing/early-access';
+import { buildPublicMetadata } from '@/lib/seo/metadata';
+import { JsonLdScript } from '@/components/seo/json-ld';
+import { buildBreadcrumbJsonLd, buildFaqJsonLd } from '@/lib/seo/jsonld';
 
-export const metadata: Metadata = {
-  title: 'Frequently Asked Questions | Adzunova',
+export const metadata: Metadata = buildPublicMetadata({
+  title: 'Frequently Asked Questions',
   description:
-    'Common questions about creator verification, brand onboarding, escrow payments, and early access on Adzunova.',
-};
+    'Answers about API-verified creator analytics, brand onboarding, agreements, and early access on the Adzunova marketplace.',
+  path: '/faq',
+});
 
 const FAQS = [
   {
@@ -29,6 +33,8 @@ const FAQS = [
 export default function FAQPage() {
   return (
     <div className="py-16 max-w-4xl mx-auto px-4">
+      <JsonLdScript data={buildBreadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'FAQ', path: '/faq' }])} />
+      <JsonLdScript data={buildFaqJsonLd(FAQS)} />
       <div className="text-center mb-12">
         <h1 className="text-3xl desk:text-5xl font-extrabold text-[var(--color-fg-primary)] tracking-tight mb-4">
           Frequently Asked Questions

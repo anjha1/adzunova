@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { resolveCanonicalRedirect } from './lib/seo/redirects';
+import { isNoindexPath } from './lib/seo/indexation';
 
 const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME || 'adzunova_session';
 
 function getValidSessionRole(sessionToken?: string): 'CREATOR' | 'BRAND' | null {
   if (!sessionToken) return null;
   const parts = sessionToken.split('.');
-  // Compound format: rawToken.header.payload.signature
-  // Standard format: header.payload.signature
   const payloadB64 = parts.length >= 4 ? parts[2] : parts.length === 3 ? parts[1] : null;
   if (!payloadB64) return null;
 
@@ -15,7 +15,7 @@ function getValidSessionRole(sessionToken?: string): 'CREATOR' | 'BRAND' | null 
     const jsonStr = atob(b64);
     const payload = JSON.parse(jsonStr);
     if (payload.exp && payload.exp * 1000 < Date.now()) {
-      return null; // Expired session
+      return null;
     }
     return payload.role === 'BRAND' ? 'BRAND' : payload.role === 'CREATOR' ? 'CREATOR' : null;
   } catch {
@@ -37,7 +37,23 @@ function getPublicOrigin(req: NextRequest): string {
 }
 
 export function proxy(req: NextRequest) {
-  const { pathname } = req.nextUrl;
+  const { pathname, search } = req.nextUrl;
+
+  // 0. Canonical host, protocol, lowercase & static redirects (single-hop 308)
+  if (pathname !== '/robots.txt' && pathname !== '/sitemap.xml' && !pathname.startsWith('/api/')) {
+    const rawHost = req.headers.get('x-forwarded-host') || req.headers.get('host') || req.nextUrl.host;
+    const rawProto = req.headers.get('x-forwarded-proto') || req.nextUrl.protocol.replace(':', '');
+    const redirectUrl = resolveCanonicalRedirect({
+      host: rawHost,
+      proto: rawProto,
+      pathname,
+      search,
+    });
+    if (redirectUrl) {
+      return NextResponse.redirect(redirectUrl, 308);
+    }
+  }
+
   const sessionToken = req.cookies.get(AUTH_COOKIE_NAME)?.value;
   const activeRole = getValidSessionRole(sessionToken);
   const origin = getPublicOrigin(req);
@@ -78,6 +94,7 @@ export function proxy(req: NextRequest) {
     if (req.nextUrl.searchParams.has('redirect') || req.nextUrl.searchParams.has('error')) {
       const response = NextResponse.next();
       response.cookies.delete(AUTH_COOKIE_NAME);
+      response.headers.set('X-Robots-Tag', 'noindex, nofollow');
       return response;
     }
     if (activeRole === 'CREATOR') {
@@ -92,6 +109,7 @@ export function proxy(req: NextRequest) {
     if (req.nextUrl.searchParams.has('redirect') || req.nextUrl.searchParams.has('error')) {
       const response = NextResponse.next();
       response.cookies.delete(AUTH_COOKIE_NAME);
+      response.headers.set('X-Robots-Tag', 'noindex, nofollow');
       return response;
     }
     if (activeRole === 'BRAND') {
@@ -99,14 +117,15 @@ export function proxy(req: NextRequest) {
     }
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  if (isNoindexPath(pathname, req.nextUrl.searchParams)) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+  return response;
 }
 
 export const config = {
   matcher: [
-    '/',
-    '/creator/:path*',
-    '/brand/:path*',
-    '/auth/:path*',
+    '/((?!_next/static|_next/image|favicon|fonts|workers|.*\\.(?:png|jpg|jpeg|svg|webp|ico|woff2|mjs)$).*)',
   ],
 };
