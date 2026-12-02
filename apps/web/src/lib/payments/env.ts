@@ -40,6 +40,9 @@ const PaymentsEnvSchema = z.object({
   ESIGN_PROVIDER: ESignProviderSchema.default('off'),
   ESIGN_API_KEY: z.string().min(1).optional(),
   ESIGN_WEBHOOK_SECRET: z.string().min(1).optional(),
+  ESIGN_BASE_URL: z.string().url().optional(),
+  ESIGN_WORKFLOW_ID: z.string().min(1).optional(),
+  APP_BASE_URL: z.string().url().optional(),
   AGREEMENT_SIGN_WINDOW_HOURS: z.coerce.number().int().min(1).max(720).default(120),
 });
 
@@ -58,6 +61,10 @@ export interface ValidatedPaymentsEnv {
   isLiveKey: boolean;
   esignProvider: ESignProvider;
   esignConfigured: boolean;
+  esignDiagnosticReason: string | null;
+  esignBaseUrl: string | null;
+  esignWorkflowId: string | null;
+  appBaseUrl: string;
   agreementSignWindowHours: number;
   payoutProvider: PayoutProvider;
   payoutConfigured: boolean;
@@ -67,6 +74,13 @@ export interface ValidatedPaymentsEnv {
   bankCoolingOffHours: number;
   firstPayoutHoldHours: number;
   // Never expose raw key/secret in public status objects
+  getESignCredentials(): {
+    provider: Exclude<ESignProvider, 'off'>;
+    apiKey: string;
+    webhookSecret: string;
+    baseUrl: string;
+    workflowId?: string;
+  } | null;
   getRazorpayCredentials(): { keyId: string; keySecret: string; webhookSecret?: string } | null;
   getRazorpayXCredentials(): {
     keyId: string;
@@ -107,6 +121,9 @@ export function loadPaymentsEnv(
     ESIGN_PROVIDER: rawEnv.ESIGN_PROVIDER || undefined,
     ESIGN_API_KEY: rawEnv.ESIGN_API_KEY || undefined,
     ESIGN_WEBHOOK_SECRET: rawEnv.ESIGN_WEBHOOK_SECRET || undefined,
+    ESIGN_BASE_URL: rawEnv.ESIGN_BASE_URL || undefined,
+    ESIGN_WORKFLOW_ID: rawEnv.ESIGN_WORKFLOW_ID || undefined,
+    APP_BASE_URL: rawEnv.APP_BASE_URL || undefined,
     AGREEMENT_SIGN_WINDOW_HOURS: rawEnv.AGREEMENT_SIGN_WINDOW_HOURS || undefined,
   });
 
@@ -167,9 +184,27 @@ export function loadPaymentsEnv(
   const razorpayWebhookConfigured = Boolean(data.RAZORPAY_WEBHOOK_SECRET);
   const razorpayPublicKeyId =
     data.NEXT_PUBLIC_RAZORPAY_KEY_ID || (keyId && keyId.startsWith('rzp_test_') ? keyId : null);
+  const DEFAULT_ESIGN_SANDBOX_URLS: Record<Exclude<ESignProvider, 'off'>, string> = {
+    leegality: 'https://sandbox.leegality.com/api/v3.0',
+    digio: 'https://ext.digio.in:444/v2/client',
+    docusign: 'https://demo.docusign.net/restapi/v2.1',
+  };
   const esignConfigured =
     data.ESIGN_PROVIDER !== 'off' &&
     Boolean(data.ESIGN_API_KEY && data.ESIGN_WEBHOOK_SECRET);
+  let esignDiagnosticReason: string | null = null;
+  if (data.ESIGN_PROVIDER === 'off') {
+    esignDiagnosticReason = 'E-sign provider is disabled (ESIGN_PROVIDER=off).';
+  } else if (!data.ESIGN_API_KEY) {
+    esignDiagnosticReason = `E-sign API key (ESIGN_API_KEY) is missing for provider "${data.ESIGN_PROVIDER}".`;
+  } else if (!data.ESIGN_WEBHOOK_SECRET) {
+    esignDiagnosticReason = `E-sign webhook secret (ESIGN_WEBHOOK_SECRET) is missing for provider "${data.ESIGN_PROVIDER}".`;
+  }
+  const esignBaseUrl =
+    data.ESIGN_PROVIDER !== 'off'
+      ? data.ESIGN_BASE_URL || DEFAULT_ESIGN_SANDBOX_URLS[data.ESIGN_PROVIDER]
+      : null;
+  const appBaseUrl = (data.APP_BASE_URL || 'https://adzunova.tech').replace(/\/+$/, '');
   const payoutConfigured =
     data.PAYOUT_PROVIDER === 'razorpayx' &&
     Boolean(data.RAZORPAYX_KEY_ID && data.RAZORPAYX_KEY_SECRET && data.RAZORPAYX_ACCOUNT_NUMBER);
@@ -192,6 +227,10 @@ export function loadPaymentsEnv(
     isLiveKey,
     esignProvider: data.ESIGN_PROVIDER,
     esignConfigured,
+    esignDiagnosticReason,
+    esignBaseUrl,
+    esignWorkflowId: data.ESIGN_WORKFLOW_ID ?? null,
+    appBaseUrl,
     agreementSignWindowHours: data.AGREEMENT_SIGN_WINDOW_HOURS,
     payoutProvider: data.PAYOUT_PROVIDER,
     payoutConfigured,
@@ -200,6 +239,23 @@ export function loadPaymentsEnv(
     kycConfigured,
     bankCoolingOffHours: data.BANK_COOLING_OFF_HOURS,
     firstPayoutHoldHours: data.FIRST_PAYOUT_HOLD_HOURS,
+    getESignCredentials() {
+      if (
+        data.ESIGN_PROVIDER === 'off' ||
+        !data.ESIGN_API_KEY ||
+        !data.ESIGN_WEBHOOK_SECRET ||
+        !esignBaseUrl
+      ) {
+        return null;
+      }
+      return {
+        provider: data.ESIGN_PROVIDER,
+        apiKey: data.ESIGN_API_KEY,
+        webhookSecret: data.ESIGN_WEBHOOK_SECRET,
+        baseUrl: esignBaseUrl.replace(/\/+$/, ''),
+        workflowId: data.ESIGN_WORKFLOW_ID,
+      };
+    },
     getRazorpayCredentials() {
       if (!keyId || !keySecret) return null;
       return {

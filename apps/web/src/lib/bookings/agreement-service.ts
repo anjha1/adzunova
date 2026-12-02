@@ -341,23 +341,60 @@ export async function initiateAgreementSigning(params: {
   }
 
   const agr = await getActiveAgreementForBooking(params.bookingId);
-  if (!agr || agr.status !== 'PENDING_SIGNATURES' || !agr.pdfSha256) {
+  if (
+    booking.status !== 'AGREEMENT_PENDING' ||
+    !agr ||
+    agr.status !== 'PENDING_SIGNATURES' ||
+    !agr.pdfSha256 ||
+    !agr.pdfObjectKey ||
+    !agr.pdfBucket
+  ) {
     throw new AppProblemError({
       status: 409,
       code: 'AGREEMENT_NOT_SIGNABLE',
       title: 'Agreement Not Ready For Signing',
-      detail: 'Agreement is not in PENDING_SIGNATURES state.',
+      detail: 'Agreement PDF is not ready or booking is not in PENDING_SIGNATURES state.',
+    });
+  }
+
+  if (new Date() > new Date(agr.expiresAt)) {
+    throw new AppProblemError({
+      status: 409,
+      code: 'AGREEMENT_EXPIRED',
+      title: 'Signing Deadline Expired',
+      detail: 'Agreement signing deadline has passed. Late signatures are not permitted.',
+    });
+  }
+
+  if (!booking.brandName?.trim() || !booking.creatorName?.trim()) {
+    throw new AppProblemError({
+      status: 409,
+      code: 'AGREEMENT_SIGNER_DETAILS_INCOMPLETE',
+      title: 'Signer Details Incomplete',
+      detail: 'Both Brand and Creator signer names must be present before starting e-sign.',
+    });
+  }
+
+  const alreadySignedByRole =
+    params.actorRole === 'BRAND' ? Boolean(agr.brandSignedAt) : Boolean(agr.creatorSignedAt);
+  if (alreadySignedByRole) {
+    throw new AppProblemError({
+      status: 409,
+      code: 'AGREEMENT_ALREADY_SIGNED_BY_ROLE',
+      title: 'Already Signed',
+      detail: `Your role (${params.actorRole}) has already signed this agreement version.`,
     });
   }
 
   // Server-side legal/template approval & readiness gate (A-07, E-01..E-05)
   const env = loadPaymentsEnv();
+  const esign = params.esignOverride ?? getESignAdapter();
   const snap = agr.termsSnapshot as Partial<import('./agreement-pdf').AgreementTermsSnapshot>;
   const templateApproval = snap.templateApproval ?? getTemplateApprovalMetadata(agr.templateVersion);
   const readiness = evaluateAgreementSigningReadiness({
     templateApproval,
     missingRequiredFields: Array.isArray(snap.missingRequiredFields) ? snap.missingRequiredFields : [],
-    esignConfigured: env.esignConfigured,
+    esignConfigured: env.esignConfigured || esign.isConfigured(),
   });
   if (!readiness.allowed) {
     throw new AppProblemError({
@@ -368,7 +405,10 @@ export async function initiateAgreementSigning(params: {
     });
   }
 
-  const esign = params.esignOverride ?? getESignAdapter();
+  const rolePath = params.actorRole === 'BRAND' ? 'brand' : 'creator';
+  const returnUrl = `${env.appBaseUrl}/${rolePath}/offers?bookingId=${encodeURIComponent(booking.bookingId)}&esign=returned`;
+  const webhookUrl = `${env.appBaseUrl}/api/bookings/agreements/webhook`;
+
   const session = await esign.createSigningSession({
     agreementId: agr.agreementId,
     bookingId: booking.bookingId,
@@ -378,9 +418,12 @@ export async function initiateAgreementSigning(params: {
     signerId: params.actorId,
     signerName: params.actorRole === 'BRAND' ? booking.brandName : booking.creatorName,
     expiresAt: agr.expiresAt,
+    existingEnvelopeId: agr.providerEnvelopeId ?? null,
+    returnUrl,
+    webhookUrl,
   });
 
-  if (session.envelopeId) {
+  if (session.envelopeId && session.envelopeId !== agr.providerEnvelopeId) {
     await setAgreementEnvelopeId({
       agreementId: agr.agreementId,
       provider: session.provider,

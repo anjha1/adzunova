@@ -1,9 +1,43 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { toProblemDetails } from '@adzunova/problem-details';
-import { getActiveAgreementForBooking, getBookingById, listAgreementsForBooking } from '@adzunova/payments-db';
+import {
+  AGREEMENT_TEMPLATE_VERSION,
+  getActiveAgreementForBooking,
+  getBookingById,
+  listAgreementsForBooking,
+} from '@adzunova/payments-db';
 import { loadPaymentsEnv } from '@/lib/payments/env';
+import {
+  evaluateAgreementSigningReadiness,
+  getTemplateApprovalMetadata,
+} from '@/lib/bookings/clause-library';
 import { generateOrGetBookingAgreement, issueReplacementBookingAgreement } from '@/lib/bookings/agreement-service';
+
+function resolveTemplateReadiness(agreement: Awaited<ReturnType<typeof getActiveAgreementForBooking>>) {
+  if (!agreement) {
+    const meta = getTemplateApprovalMetadata(AGREEMENT_TEMPLATE_VERSION);
+    return {
+      templateLegalStatus: meta.legalStatus,
+      templateApprovalReasons: [] as string[],
+    };
+  }
+  const snap = agreement.termsSnapshot as {
+    templateApproval?: ReturnType<typeof getTemplateApprovalMetadata>;
+    missingRequiredFields?: string[];
+  };
+  const meta = snap.templateApproval ?? getTemplateApprovalMetadata(agreement.templateVersion);
+  const env = loadPaymentsEnv();
+  const readiness = evaluateAgreementSigningReadiness({
+    templateApproval: meta,
+    missingRequiredFields: Array.isArray(snap.missingRequiredFields) ? snap.missingRequiredFields : [],
+    esignConfigured: env.esignConfigured,
+  });
+  return {
+    templateLegalStatus: meta.legalStatus,
+    templateApprovalReasons: readiness.reasons,
+  };
+}
 
 export async function GET(
   _req: NextRequest,
@@ -30,6 +64,7 @@ export async function GET(
     const agreement = await getActiveAgreementForBooking(id);
     const allVersions = await listAgreementsForBooking(id);
     const env = loadPaymentsEnv();
+    const { templateLegalStatus, templateApprovalReasons } = resolveTemplateReadiness(agreement);
     return NextResponse.json({
       agreement,
       versions: allVersions.map((v) => ({
@@ -39,9 +74,13 @@ export async function GET(
         createdAt: v.createdAt,
         pdfSha256: v.pdfSha256,
       })),
+      templateLegalStatus,
+      templateApprovalReasons,
       esignConfigured: env.esignConfigured,
       esignProvider: env.esignProvider,
-      esignMessage: env.esignConfigured ? null : 'E-sign not configured',
+      esignMessage: env.esignConfigured
+        ? null
+        : env.esignDiagnosticReason || 'E-sign is currently unavailable.',
     });
   } catch (err) {
     const problem = toProblemDetails(err);
@@ -67,13 +106,19 @@ export async function POST(
     });
     const booking = await getBookingById(id);
     const env = loadPaymentsEnv();
+    const { templateLegalStatus, templateApprovalReasons } = resolveTemplateReadiness(result.agreement);
     return NextResponse.json(
       {
         agreement: result.agreement,
         booking,
         created: result.created,
+        templateLegalStatus,
+        templateApprovalReasons,
         esignConfigured: env.esignConfigured,
-        esignMessage: env.esignConfigured ? null : 'E-sign not configured',
+        esignProvider: env.esignProvider,
+        esignMessage: env.esignConfigured
+          ? null
+          : env.esignDiagnosticReason || 'E-sign is currently unavailable.',
       },
       { status: result.created ? 201 : 200 }
     );
@@ -118,11 +163,17 @@ export async function PUT(
       reason: 'PDF regenerated (storage migration)',
     });
     const env = loadPaymentsEnv();
+    const { templateLegalStatus, templateApprovalReasons } = resolveTemplateReadiness(result);
     return NextResponse.json(
       {
         agreement: result,
+        templateLegalStatus,
+        templateApprovalReasons,
         esignConfigured: env.esignConfigured,
-        esignMessage: env.esignConfigured ? null : 'E-sign not configured',
+        esignProvider: env.esignProvider,
+        esignMessage: env.esignConfigured
+          ? null
+          : env.esignDiagnosticReason || 'E-sign is currently unavailable.',
       },
       { status: 200 }
     );

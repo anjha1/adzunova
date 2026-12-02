@@ -600,6 +600,8 @@ export async function recordVerifiedAgreementSignature(input: {
   providerEnvelopeId?: string | null;
   evidence: Record<string, unknown>;
   signedPdf?: { bucket: string; objectKey: string; sha256: string } | null;
+  auditCertificate?: { bucket: string; objectKey: string; sha256: string } | null;
+  requireSignedPdfOnCompletion?: boolean;
 }): Promise<{ agreement: AgreementRecord; bookingStatus: BookingStatus; duplicate: boolean }> {
   const client = await getPaymentsMongoClient();
   const db = await getPaymentsMongoDb();
@@ -759,11 +761,19 @@ export async function recordVerifiedAgreementSignature(input: {
         setFields.signedPdfObjectKey = input.signedPdf.objectKey;
         setFields.signedPdfSha256 = input.signedPdf.sha256;
       }
+      if (input.auditCertificate) {
+        setFields.auditCertificateBucket = input.auditCertificate.bucket;
+        setFields.auditCertificateObjectKey = input.auditCertificate.objectKey;
+        setFields.auditCertificateSha256 = input.auditCertificate.sha256;
+      }
 
       const bothSigned =
         input.signerRole === 'BRAND' ? Boolean(agr.creatorSignedAt) : Boolean(agr.brandSignedAt);
+      const hasSignedPdf = Boolean(input.signedPdf || agr.signedPdfObjectKey);
+      const finalizeSigned =
+        bothSigned && (!input.requireSignedPdfOnCompletion || hasSignedPdf);
 
-      if (bothSigned) {
+      if (finalizeSigned) {
         setFields.status = 'SIGNED';
         setFields.signedAt = now;
       }
@@ -790,7 +800,7 @@ export async function recordVerifiedAgreementSignature(input: {
       resultAgreement = docToAgreement(updatedAgr as Record<string, unknown>);
       const itemTitle = String(booking.itemTitle || 'Collaboration');
 
-      if (bothSigned) {
+      if (finalizeSigned) {
         const fromStatus = String(booking.status) as BookingStatus;
         assertValidBookingTransition(fromStatus, 'SIGNED');
         const expectedBookingVersion = Number(booking.version ?? 1);
@@ -957,6 +967,133 @@ export async function recordVerifiedAgreementSignature(input: {
       title: 'Agreement Expired',
       detail: 'The signing deadline has passed. Late signatures are rejected.',
     });
+  }
+
+  return {
+    agreement: resultAgreement!,
+    bookingStatus: resultBookingStatus,
+    duplicate,
+  };
+}
+
+export async function recordAgreementCallbackOutcome(input: {
+  eventType: 'DECLINED' | 'CANCELLED' | 'EXPIRED';
+  agreementId: string;
+  bookingId: string;
+  version: number;
+  pdfSha256: string;
+  signerRole: 'BRAND' | 'CREATOR';
+  signerId: string;
+  callbackId: string;
+  provider: string;
+  reason?: string | null;
+}): Promise<{ agreement: AgreementRecord; bookingStatus: BookingStatus; duplicate: boolean }> {
+  const client = await getPaymentsMongoClient();
+  const db = await getPaymentsMongoDb();
+  const session = client.startSession();
+
+  let resultAgreement: AgreementRecord | null = null;
+  let resultBookingStatus: BookingStatus = 'AGREEMENT_PENDING';
+  let duplicate = false;
+
+  try {
+    await session.withTransaction(async () => {
+      const existingCallback = await db
+        .collection('pay_agreement_callbacks')
+        .findOne({ callbackId: input.callbackId }, { session });
+
+      const currentAgr = await db
+        .collection('pay_agreements')
+        .findOne({ agreementId: input.agreementId, bookingId: input.bookingId }, { session });
+      const currentBooking = await db
+        .collection('pay_bookings')
+        .findOne({ bookingId: input.bookingId }, { session });
+
+      if (!currentAgr || !currentBooking) {
+        throw new AppProblemError({
+          status: 404,
+          code: 'AGREEMENT_NOT_FOUND',
+          title: 'Agreement Not Found',
+          detail: `Agreement ${input.agreementId} not found`,
+        });
+      }
+
+      if (existingCallback) {
+        duplicate = true;
+        resultAgreement = docToAgreement(currentAgr as Record<string, unknown>);
+        resultBookingStatus = String(currentBooking.status) as BookingStatus;
+        return;
+      }
+
+      if (Number(currentAgr.version) !== input.version || String(currentAgr.pdfSha256) !== input.pdfSha256) {
+        throw new AppProblemError({
+          status: 409,
+          code: 'AGREEMENT_VERSION_MISMATCH',
+          title: 'Agreement Version or Hash Mismatch',
+          detail: 'Callback does not match the active agreement version and PDF SHA-256.',
+        });
+      }
+
+      const now = new Date();
+      const payloadHash = crypto
+        .createHash('sha256')
+        .update(JSON.stringify({ eventType: input.eventType, reason: input.reason ?? null }))
+        .digest('hex');
+
+      await db.collection('pay_agreement_callbacks').insertOne(
+        {
+          callbackId: input.callbackId,
+          agreementId: input.agreementId,
+          provider: input.provider,
+          signerRole: input.signerRole,
+          payloadHash,
+          processedAt: now,
+        },
+        { session }
+      );
+
+      if (input.eventType === 'EXPIRED' && currentAgr.status === 'PENDING_SIGNATURES') {
+        const updatedAgr = await db.collection('pay_agreements').findOneAndUpdate(
+          { agreementId: input.agreementId, status: 'PENDING_SIGNATURES' },
+          { $set: { status: 'EXPIRED', updatedAt: now } },
+          { returnDocument: 'after', session }
+        );
+        if (currentBooking.status === 'AGREEMENT_PENDING') {
+          await db.collection('pay_bookings').updateOne(
+            { bookingId: input.bookingId, version: Number(currentBooking.version) },
+            { $set: { status: 'EXPIRED', isOpen: false, updatedAt: now }, $inc: { version: 1 } },
+            { session }
+          );
+          resultBookingStatus = 'EXPIRED';
+        } else {
+          resultBookingStatus = String(currentBooking.status) as BookingStatus;
+        }
+        resultAgreement = docToAgreement((updatedAgr ?? currentAgr) as Record<string, unknown>);
+      } else {
+        resultAgreement = docToAgreement(currentAgr as Record<string, unknown>);
+        resultBookingStatus = String(currentBooking.status) as BookingStatus;
+      }
+
+      await appendPaymentAuditEvent(
+        {
+          actorId: input.signerId,
+          actorRole: input.signerRole,
+          action: `AGREEMENT_ESIGN_${input.eventType}`,
+          resourceType: 'AGREEMENT',
+          resourceId: input.agreementId,
+          payload: {
+            bookingId: input.bookingId,
+            version: input.version,
+            signerRole: input.signerRole,
+            callbackId: input.callbackId,
+            reason: input.reason ?? null,
+          },
+        },
+        session
+      );
+    });
+  } finally {
+    await session.endSession();
   }
 
   return {

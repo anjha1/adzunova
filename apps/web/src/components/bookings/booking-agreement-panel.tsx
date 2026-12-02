@@ -50,6 +50,8 @@ export function BookingAgreementPanel({
   onStatusUpdated,
 }: BookingAgreementPanelProps) {
   const [agreement, setAgreement] = useState<AgreementSummary | null>(null);
+  const [templateLegalStatus, setTemplateLegalStatus] = useState<'DRAFT' | 'LEGAL_REVIEW' | 'APPROVED'>('DRAFT');
+  const [templateApprovalReasons, setTemplateApprovalReasons] = useState<string[]>([]);
   const [esignConfigured, setEsignConfigured] = useState(false);
   const [esignMessage, setEsignMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -75,6 +77,8 @@ export function BookingAgreementPanel({
         setErrorMsg(data.detail || data.error || 'Failed to load agreement status');
       } else {
         setAgreement(data.agreement ?? null);
+        setTemplateLegalStatus(data.templateLegalStatus ?? 'DRAFT');
+        setTemplateApprovalReasons(Array.isArray(data.templateApprovalReasons) ? data.templateApprovalReasons : []);
         setEsignConfigured(Boolean(data.esignConfigured));
         setEsignMessage(data.esignMessage ?? null);
       }
@@ -88,6 +92,15 @@ export function BookingAgreementPanel({
   useEffect(() => {
     void loadAgreement();
   }, [loadAgreement, bookingStatus]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !shouldRender) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('esign') === 'returned') {
+      void loadAgreement();
+      onStatusUpdated?.();
+    }
+  }, [loadAgreement, onStatusUpdated, shouldRender]);
 
   if (!shouldRender) return null;
 
@@ -104,6 +117,8 @@ export function BookingAgreementPanel({
         return;
       }
       setAgreement(data.agreement ?? null);
+      setTemplateLegalStatus(data.templateLegalStatus ?? 'DRAFT');
+      setTemplateApprovalReasons(Array.isArray(data.templateApprovalReasons) ? data.templateApprovalReasons : []);
       setEsignConfigured(Boolean(data.esignConfigured));
       setEsignMessage(data.esignMessage ?? null);
       onStatusUpdated?.();
@@ -161,6 +176,8 @@ export function BookingAgreementPanel({
         return;
       }
       setAgreement(data.agreement ?? null);
+      setTemplateLegalStatus(data.templateLegalStatus ?? 'DRAFT');
+      setTemplateApprovalReasons(Array.isArray(data.templateApprovalReasons) ? data.templateApprovalReasons : []);
       setEsignConfigured(Boolean(data.esignConfigured));
       setEsignMessage(data.esignMessage ?? null);
       onStatusUpdated?.();
@@ -197,15 +214,20 @@ export function BookingAgreementPanel({
     viewerRole === 'BRAND' ? Boolean(agreement?.brandSignedAt) : Boolean(agreement?.creatorSignedAt);
   const counterpartySigned =
     viewerRole === 'BRAND' ? Boolean(agreement?.creatorSignedAt) : Boolean(agreement?.brandSignedAt);
+  const isSigned = bookingStatus === 'SIGNED' || agreement?.status === 'SIGNED';
+  const isExpired = bookingStatus === 'EXPIRED' || agreement?.status === 'EXPIRED';
+  const isApproved = templateLegalStatus === 'APPROVED';
 
   let statusLabel = 'Agreement Ready';
-  if (bookingStatus === 'SIGNED' || agreement?.status === 'SIGNED') {
+  if (isSigned) {
     statusLabel = 'Signed';
-  } else if (bookingStatus === 'EXPIRED' || agreement?.status === 'EXPIRED') {
+  } else if (isExpired) {
     statusLabel = 'Expired';
   } else if (agreement?.status === 'PENDING_SIGNATURES') {
-    if (!viewerSigned) statusLabel = 'Awaiting Your Signature';
-    else if (!counterpartySigned) statusLabel = 'Awaiting Other Party';
+    if (!isApproved) statusLabel = 'Draft · Not for signature';
+    else if (viewerSigned && !counterpartySigned) statusLabel = 'Waiting for the other signer';
+    else if (!esignConfigured) statusLabel = 'E-sign is currently unavailable';
+    else statusLabel = 'Ready to sign';
   }
 
   return (
@@ -323,9 +345,24 @@ export function BookingAgreementPanel({
             </div>
           )}
 
-          {agreement.status === 'PENDING_SIGNATURES' && !esignConfigured && (
+          {agreement.status === 'PENDING_SIGNATURES' && !isApproved && (
             <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300">
-              {esignMessage || 'E-sign not configured'}
+              <span className="font-semibold">Draft · Not for signature.</span>{' '}
+              {templateApprovalReasons[0] ||
+                'Template legal approval is pending. You can preview or download the draft PDF below.'}
+            </div>
+          )}
+
+          {agreement.status === 'PENDING_SIGNATURES' && isApproved && !esignConfigured && (
+            <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300">
+              <span className="font-semibold">E-sign is currently unavailable.</span>{' '}
+              {esignMessage || 'Provider credentials are not configured on the server.'}
+            </div>
+          )}
+
+          {agreement.status === 'PENDING_SIGNATURES' && isApproved && viewerSigned && !counterpartySigned && (
+            <div className="p-2.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-medium">
+              Waiting for the other signer to complete execution.
             </div>
           )}
 
@@ -348,24 +385,36 @@ export function BookingAgreementPanel({
               </>
             )}
             {agreement.signedPdfSha256 && (
-              <button
-                type="button"
-                onClick={() => handleViewPdf(true, false)}
-                className="px-3 py-1.5 rounded-lg border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted"
-              >
-                View Signed PDF
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleViewPdf(true, false)}
+                  className="px-3 py-1.5 rounded-lg border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted"
+                >
+                  View Signed PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleViewPdf(true, true)}
+                  className="px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20"
+                >
+                  Download signed PDF
+                </button>
+              </>
             )}
-            {agreement.status === 'PENDING_SIGNATURES' && !viewerSigned && (
-              <button
-                type="button"
-                disabled={busy || !esignConfigured}
-                onClick={() => void handleSign()}
-                className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 !text-white text-xs font-bold"
-              >
-                {esignConfigured ? 'Sign Agreement' : 'E-sign not configured'}
-              </button>
-            )}
+            {agreement.status === 'PENDING_SIGNATURES' &&
+              isApproved &&
+              esignConfigured &&
+              !viewerSigned && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void handleSign()}
+                  className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 !text-white text-xs font-bold"
+                >
+                  {busy ? 'Starting e-sign...' : 'Sign agreement'}
+                </button>
+              )}
           </div>
         </div>
       )}

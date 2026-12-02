@@ -112,6 +112,8 @@ export function evaluateAgreementSigningReadiness(params: {
   templateApproval: TemplateApprovalMetadata;
   missingRequiredFields: string[];
   esignConfigured: boolean;
+  clauses?: readonly { status: string }[];
+  decisions?: readonly { id: string; status: string }[];
 }): SigningReadinessCheck {
   const reasons: string[] = [];
 
@@ -119,12 +121,12 @@ export function evaluateAgreementSigningReadiness(params: {
     reasons.push('Template is in DRAFT status pending legal counsel & CA approval (A-01–A-08).');
   }
 
-  const unapprovedClauses = CLAUSE_DEFINITIONS.filter((c) => c.status !== 'APPROVED');
+  const unapprovedClauses = (params.clauses ?? CLAUSE_DEFINITIONS).filter((c) => c.status !== 'APPROVED');
   if (unapprovedClauses.length > 0) {
     reasons.push(`${unapprovedClauses.length} operative clauses (C-01–C-25) are pending legal approval.`);
   }
 
-  const openDecisions = RELEASE_DECISIONS.filter((q) => q.status !== 'DECIDED');
+  const openDecisions = (params.decisions ?? RELEASE_DECISIONS).filter((q) => q.status !== 'DECIDED');
   if (openDecisions.length > 0) {
     reasons.push(`Open legal/CA decisions (${openDecisions.map((d) => d.id).join(', ')}) must be settled.`);
   }

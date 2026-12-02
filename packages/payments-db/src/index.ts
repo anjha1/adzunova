@@ -89,6 +89,7 @@ export {
   createReplacementAgreement,
   setAgreementEnvelopeId,
   recordVerifiedAgreementSignature,
+  recordAgreementCallbackOutcome,
   expireAgreement,
   type AgreementStatus,
   type AgreementRecord,
