@@ -177,6 +177,7 @@ export interface GenerateAgreementPdfParams {
   generatedAtIso: string;
   expiresAtIso?: string | null;
   templateLegalStatus?: 'DRAFT' | 'LEGAL_REVIEW' | 'APPROVED';
+  issuanceMode?: 'FIRST_PARTY_TYPED' | 'EXTERNAL_PROVIDER' | null;
   brandSignedAt?: string | null;
   creatorSignedAt?: string | null;
   brandSignatureDetails?: {
@@ -203,6 +204,7 @@ export async function generatePremiumAgreementPdf(
     generatedAtIso,
     expiresAtIso,
     templateLegalStatus = 'DRAFT',
+    issuanceMode = null,
     brandSignedAt = null,
     creatorSignedAt = null,
     brandSignatureDetails = null,
@@ -210,7 +212,8 @@ export async function generatePremiumAgreementPdf(
     brandLogoPng = null,
   } = params;
 
-  const isDraft = templateLegalStatus !== 'APPROVED';
+  const isFirstPartyIssued = issuanceMode === 'FIRST_PARTY_TYPED';
+  const isDraft = !isFirstPartyIssued && templateLegalStatus !== 'APPROVED';
   const isFullySigned = Boolean(brandSignedAt && creatorSignedAt);
 
   const doc = await PDFDocument.create();
@@ -987,7 +990,13 @@ export async function generatePremiumAgreementPdf(
         thickness: 0.6,
         color: C.hairline,
       });
-      page.drawText(isDraft ? 'Draft — Signing disabled until template approved' : 'Signature pending', {
+      page.drawText(
+        isDraft
+          ? 'Draft — Signing disabled until template approved'
+          : isFirstPartyIssued
+            ? 'Awaiting typed electronic acceptance'
+            : 'Signature pending',
+        {
         x: ML + 230,
         y: y - 56,
         font: fontItalic,
@@ -1020,7 +1029,20 @@ export async function generatePremiumAgreementPdf(
   const refRows: Array<[string, string]> = [
     ['Agreement Reference', agrRef],
     ['Booking Reference', bkgRef],
-    ['Template & Approval', `${terms.templateVersion} (${isFullySigned ? 'SIGNED' : isDraft ? 'DRAFT — Pending Legal Approval' : `APPROVED ${terms.templateApproval?.approvalRef ?? ''}`})`],
+    [
+      'Template & Approval',
+      `${terms.templateVersion} (${
+        isFullySigned
+          ? isFirstPartyIssued
+            ? 'SIGNED · Typed Electronic Acceptance'
+            : 'SIGNED'
+          : isFirstPartyIssued
+            ? 'Issued for First-Party Typed Acceptance'
+            : isDraft
+              ? 'DRAFT — Pending Legal Approval'
+              : `APPROVED ${terms.templateApproval?.approvalRef ?? ''}`
+      })`,
+    ],
     ['Clause Library & Fee Config', `${terms.templateApproval?.clauseLibraryVersion ?? 'cl_v1_2026_11'} · ${terms.feeConfigVersion} · v${terms.rateCardItemVersion}`],
     ['Integrity', 'SHA-256 recorded in private system'],
   ];

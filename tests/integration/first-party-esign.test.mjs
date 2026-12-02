@@ -7,10 +7,16 @@ import {
   createBookingRequest,
   getActiveAgreementForBooking,
   getBookingById,
+  getBookingPaymentSummary,
   getPaymentsMongoDb,
+  listAgreementsForBooking,
   recordVerifiedAgreementSignature,
 } from '../../packages/payments-db/src/index.ts';
 import { closeStorageDb } from '../../packages/storage-db/src/index.ts';
+import {
+  evaluateAgreementSigningReadiness,
+  getTemplateApprovalMetadata,
+} from '../../apps/web/src/lib/bookings/clause-library.ts';
 import {
   FIRST_PARTY_CONSENT_TEXT,
   FIRST_PARTY_CONSENT_VERSION,
@@ -72,6 +78,8 @@ async function createIsolatedBooking(suffix) {
       currency: 'INR',
       feeConfigVersion: 'fee_v1_2026_11',
       rateCardItemVersion: 1,
+      totalBrandPayable: 322140,
+      creatorNetPayout: 247000,
       pricing: {
         baseAmount: 200000,
         addonsTotal: 60000,
@@ -131,15 +139,39 @@ test('First-party typed e-signing end-to-end (ESIGN_PROVIDER=first_party)', asyn
     await closePaymentsDb();
   });
 
-  await t.test('1. Draft agreements remain blocked even with ESIGN_PROVIDER=first_party', async () => {
+  await t.test('1. Legacy v1 draft -> failed reissue keeps v1 active -> reissue v2 -> sign -> payment handoff (no CA approval ref)', async () => {
     const storage = createMemoryStorage();
-    const { booking, creatorId } = await createIsolatedBooking('draft_block');
-    const { agreement } = await generateOrGetBookingAgreement({
+    const { booking, brandId, creatorId } = await createIsolatedBooking('legacy_reissue');
+
+    // Generate v1 while ESIGN_PROVIDER=off (legacy draft without issuanceMode)
+    process.env.ESIGN_PROVIDER = 'off';
+    const { agreement: v1 } = await generateOrGetBookingAgreement({
       bookingId: booking.bookingId,
-      actorId: creatorId,
-      actorRole: 'CREATOR',
+      actorId: brandId,
+      actorRole: 'BRAND',
       storageOverride: { port: storage.putPort, privateBucket: 'private-vault' },
     });
+    const v1Sha = v1.pdfSha256;
+    assert.equal(v1.version, 1);
+    assert.equal(v1.termsSnapshot.issuanceMode, undefined);
+    assert.equal(v1.termsSnapshot.templateApproval.legalStatus, 'DRAFT');
+
+    // Switch to ESIGN_PROVIDER=first_party: v1 is still a legacy draft and cannot be signed directly
+    process.env.ESIGN_PROVIDER = 'first_party';
+    const v1Readiness = evaluateAgreementSigningReadiness({
+      templateApproval: getTemplateApprovalMetadata(v1.templateVersion),
+      missingRequiredFields: v1.termsSnapshot.missingRequiredFields,
+      esignConfigured: true,
+      esignProvider: 'first_party',
+      issuanceMode: null,
+      isAgreementActive: true,
+      isExpired: false,
+      hasImmutablePdf: true,
+    });
+    assert.equal(v1Readiness.allowed, false);
+    assert.equal(v1Readiness.isLegacyDraft, true);
+    assert.equal(v1Readiness.needsReissue, true);
+    assert.doesNotMatch(v1Readiness.primaryReason ?? '', /CA|counsel/i);
 
     await assert.rejects(
       () =>
@@ -147,17 +179,95 @@ test('First-party typed e-signing end-to-end (ESIGN_PROVIDER=first_party)', asyn
           bookingId: booking.bookingId,
           actorId: creatorId,
           actorRole: 'CREATOR',
-          agreementId: agreement.agreementId,
-          version: agreement.version,
-          pdfSha256: agreement.pdfSha256,
+          agreementId: v1.agreementId,
+          version: v1.version,
+          pdfSha256: v1.pdfSha256,
           agreed: true,
           consentVersion: FIRST_PARTY_CONSENT_VERSION,
           fullLegalName: 'Achhuta Nand Jha',
           place: 'Darbhanga, Bihar',
           storageOverride: { port: storage.putPort, privateBucket: 'private-vault' },
         }),
-      (err) => err.code === 'AGREEMENT_DRAFT_SIGNING_BLOCKED' && err.status === 409
+      (err) => err.code === 'AGREEMENT_LEGACY_DRAFT_REISSUE_REQUIRED' && err.status === 409
     );
+
+    // Failed reissue leaves v1 active and accessible
+    storage.setFailNextPut(true);
+    await assert.rejects(
+      () =>
+        issueReplacementBookingAgreement({
+          bookingId: booking.bookingId,
+          actorId: brandId,
+          actorRole: 'BRAND',
+          reason: 'Reissue for first-party signing',
+          storageOverride: { port: storage.putPort, privateBucket: 'private-vault' },
+        }),
+      (err) => err.code === 'AGREEMENT_STORAGE_FAILED' && err.status === 503
+    );
+    const stillV1 = await getActiveAgreementForBooking(booking.bookingId);
+    assert.equal(stillV1.agreementId, v1.agreementId);
+    assert.equal(stillV1.status, 'PENDING_SIGNATURES');
+
+    // Successful reissue activates v2 with FIRST_PARTY_TYPED (without fabricating CA approvalRef)
+    const v2 = await issueReplacementBookingAgreement({
+      bookingId: booking.bookingId,
+      actorId: brandId,
+      actorRole: 'BRAND',
+      reason: 'Reissue for first-party signing',
+      storageOverride: { port: storage.putPort, privateBucket: 'private-vault' },
+    });
+    assert.equal(v2.version, 2);
+    assert.equal(v2.status, 'PENDING_SIGNATURES');
+    assert.equal(v2.termsSnapshot.issuanceMode, 'FIRST_PARTY_TYPED');
+    assert.equal(v2.termsSnapshot.templateApproval.approvalRef, null);
+    assert.notEqual(v2.pdfSha256, v1Sha);
+
+    const history = await listAgreementsForBooking(booking.bookingId);
+    assert.equal(history.length, 2);
+    const oldV1 = history.find((h) => h.version === 1);
+    assert.equal(oldV1.status, 'SUPERSEDED');
+    assert.equal(oldV1.pdfSha256, v1Sha);
+
+    // Both Brand and Creator sign v2
+    await submitFirstPartyAgreementSignature({
+      bookingId: booking.bookingId,
+      actorId: brandId,
+      actorRole: 'BRAND',
+      agreementId: v2.agreementId,
+      version: v2.version,
+      pdfSha256: v2.pdfSha256,
+      agreed: true,
+      consentVersion: FIRST_PARTY_CONSENT_VERSION,
+      fullLegalName: 'Raghav Sharma',
+      place: 'Mathura, Uttar Pradesh',
+      storageOverride: { port: storage.putPort, privateBucket: 'private-vault' },
+    });
+    const signedRes = await submitFirstPartyAgreementSignature({
+      bookingId: booking.bookingId,
+      actorId: creatorId,
+      actorRole: 'CREATOR',
+      agreementId: v2.agreementId,
+      version: v2.version,
+      pdfSha256: v2.pdfSha256,
+      agreed: true,
+      consentVersion: FIRST_PARTY_CONSENT_VERSION,
+      fullLegalName: 'Achhuta Nand Jha',
+      place: 'Darbhanga, Bihar',
+      storageOverride: { port: storage.putPort, privateBucket: 'private-vault' },
+    });
+    assert.equal(signedRes.agreement.status, 'SIGNED');
+    assert.equal(signedRes.bookingStatus, 'SIGNED');
+    assert.ok(signedRes.agreement.signedPdfSha256);
+
+    // Hand off to payment: payment summary reflects SIGNED and authorized Brand quote (even with FEATURE_PAYMENTS=false)
+    const paySummary = await getBookingPaymentSummary({
+      bookingId: booking.bookingId,
+      actorId: brandId,
+      actorRole: 'BRAND',
+    });
+    assert.equal(paySummary.bookingStatus, 'SIGNED');
+    assert.equal(paySummary.roleAmountPaise, '32214000');
+    assert.equal(paySummary.latestAttempt, null);
   });
 
   await t.test('2. Do not agree, Brand -> Creator order, duplicate clicks, audit trail, and identical signed PDF', async () => {
@@ -169,7 +279,6 @@ test('First-party typed e-signing end-to-end (ESIGN_PROVIDER=first_party)', asyn
       actorRole: 'BRAND',
       storageOverride: { port: storage.putPort, privateBucket: 'private-vault' },
     });
-    await approveAgreementFixture(agreement.agreementId);
 
     const originalKey = agreement.pdfObjectKey;
     const originalSha = agreement.pdfSha256;
@@ -350,7 +459,6 @@ test('First-party typed e-signing end-to-end (ESIGN_PROVIDER=first_party)', asyn
       actorRole: 'CREATOR',
       storageOverride: { port: storage.putPort, privateBucket: 'private-vault' },
     });
-    await approveAgreementFixture(agreement.agreementId);
 
     const creatorRes = await submitFirstPartyAgreementSignature({
       bookingId: booking.bookingId,
@@ -391,7 +499,6 @@ test('First-party typed e-signing end-to-end (ESIGN_PROVIDER=first_party)', asyn
       actorRole: 'BRAND',
       storageOverride: { port: storage.putPort, privateBucket: 'private-vault' },
     });
-    await approveAgreementFixture(a2.agreementId);
 
     const [r1, r2] = await Promise.all([
       submitFirstPartyAgreementSignature({
@@ -437,7 +544,6 @@ test('First-party typed e-signing end-to-end (ESIGN_PROVIDER=first_party)', asyn
       actorRole: 'BRAND',
       storageOverride: { port: storage.putPort, privateBucket: 'private-vault' },
     });
-    await approveAgreementFixture(v1.agreementId);
 
     // Supersede v1 with v2
     const v2 = await issueReplacementBookingAgreement({
@@ -447,7 +553,6 @@ test('First-party typed e-signing end-to-end (ESIGN_PROVIDER=first_party)', asyn
       reason: 'Superseded for test',
       storageOverride: { port: storage.putPort, privateBucket: 'private-vault' },
     });
-    await approveAgreementFixture(v2.agreementId);
 
     // Attempt signing superseded v1
     await assert.rejects(
@@ -501,7 +606,6 @@ test('First-party typed e-signing end-to-end (ESIGN_PROVIDER=first_party)', asyn
       actorRole: 'BRAND',
       storageOverride: { port: storage.putPort, privateBucket: 'private-vault' },
     });
-    await approveAgreementFixture(agreement.agreementId);
 
     // Brand signs cleanly
     await submitFirstPartyAgreementSignature({
@@ -576,7 +680,6 @@ test('First-party typed e-signing end-to-end (ESIGN_PROVIDER=first_party)', asyn
       storageOverride: { port: storage.putPort, privateBucket: 'private-vault' },
     });
     assert.equal(agreement.provider, 'UNPINNED');
-    await approveAgreementFixture(agreement.agreementId);
 
     // leegality with missing credentials: external initiate unavailable AND no fallback to first-party
     await assert.rejects(
@@ -626,15 +729,22 @@ test('First-party typed e-signing end-to-end (ESIGN_PROVIDER=first_party)', asyn
       (err) => err.code === 'ESIGN_NOT_CONFIGURED' && err.status === 503
     );
 
-    // Env change before signing activity applies immediately: switch to first_party and Brand signs
+    // Env change before signing activity applies immediately: switch to first_party, reissue for first-party, and Brand signs
     process.env.ESIGN_PROVIDER = 'first_party';
+    const fpAgreement = await issueReplacementBookingAgreement({
+      bookingId: booking.bookingId,
+      actorId: brandId,
+      actorRole: 'BRAND',
+      reason: 'Reissue for first-party signing after env switch',
+      storageOverride: { port: storage.putPort, privateBucket: 'private-vault' },
+    });
     const first = await submitFirstPartyAgreementSignature({
       bookingId: booking.bookingId,
       actorId: brandId,
       actorRole: 'BRAND',
-      agreementId: agreement.agreementId,
-      version: agreement.version,
-      pdfSha256: agreement.pdfSha256,
+      agreementId: fpAgreement.agreementId,
+      version: fpAgreement.version,
+      pdfSha256: fpAgreement.pdfSha256,
       agreed: true,
       consentVersion: FIRST_PARTY_CONSENT_VERSION,
       fullLegalName: 'Raghav Sharma',

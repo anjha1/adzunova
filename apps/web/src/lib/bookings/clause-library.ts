@@ -106,17 +106,79 @@ export function getTemplateApprovalMetadata(templateVersion: string): TemplateAp
 export interface SigningReadinessCheck {
   allowed: boolean;
   reasons: string[];
+  primaryReason: string | null;
+  isLegacyDraft: boolean;
+  needsReissue: boolean;
 }
 
 export function evaluateAgreementSigningReadiness(params: {
   templateApproval: TemplateApprovalMetadata;
   missingRequiredFields: string[];
   esignConfigured: boolean;
-  firstPartySigningEnabled?: boolean;
+  esignProvider?: 'off' | 'first_party' | 'leegality' | 'digio' | 'docusign';
+  issuanceMode?: 'FIRST_PARTY_TYPED' | 'EXTERNAL_PROVIDER' | null;
+  isAgreementActive?: boolean;
+  isExpired?: boolean;
+  hasImmutablePdf?: boolean;
+  pinnedProvider?: string | null;
   clauses?: readonly { status: string }[];
   decisions?: readonly { id: string; status: string }[];
 }): SigningReadinessCheck {
   const reasons: string[] = [];
+  let isLegacyDraft = false;
+  let needsReissue = false;
+
+  if (params.esignProvider === 'off') {
+    reasons.push('E-sign provider is disabled (ESIGN_PROVIDER=off).');
+    return {
+      allowed: false,
+      reasons,
+      primaryReason: reasons[0] ?? null,
+      isLegacyDraft: false,
+      needsReissue: false,
+    };
+  }
+
+  if (params.esignProvider === 'first_party') {
+    if (params.pinnedProvider && params.pinnedProvider !== 'ADZUNOVA_FIRST_PARTY') {
+      reasons.push(
+        `This agreement version is pinned to ${params.pinnedProvider} and cannot use first_party.`
+      );
+    }
+    if (params.isAgreementActive === false) {
+      reasons.push('Agreement is not in PENDING_SIGNATURES state.');
+    }
+    if (params.issuanceMode !== 'FIRST_PARTY_TYPED') {
+      isLegacyDraft = true;
+      needsReissue = true;
+      reasons.push(
+        'This revision was issued as a draft. Reissue a new first-party revision to enable typed electronic acceptance.'
+      );
+    }
+    if (params.hasImmutablePdf === false) {
+      reasons.push('Agreement PDF is not stored or missing SHA-256.');
+    }
+    if (params.isExpired === true) {
+      reasons.push('Agreement signing deadline has passed.');
+    }
+
+    return {
+      allowed: reasons.length === 0,
+      reasons,
+      primaryReason: reasons[0] ?? null,
+      isLegacyDraft,
+      needsReissue,
+    };
+  }
+
+  if (params.pinnedProvider && params.esignProvider) {
+    const expected = params.esignProvider.toUpperCase();
+    if (params.pinnedProvider !== expected) {
+      reasons.push(
+        `This agreement version is pinned to ${params.pinnedProvider} and cannot switch to ${params.esignProvider}.`
+      );
+    }
+  }
 
   if (params.templateApproval.legalStatus !== 'APPROVED' || !params.templateApproval.approvalRef) {
     reasons.push('Template is in DRAFT status pending legal counsel & CA approval (A-01–A-08).');
@@ -136,12 +198,19 @@ export function evaluateAgreementSigningReadiness(params: {
     reasons.push(`Missing required party/agreement details: ${params.missingRequiredFields.join(', ')}.`);
   }
 
-  if (!params.esignConfigured && !params.firstPartySigningEnabled) {
+  if (!params.esignConfigured) {
     reasons.push('E-sign provider is not configured.');
+  }
+
+  if (params.isExpired === true) {
+    reasons.push('Agreement signing deadline has passed.');
   }
 
   return {
     allowed: reasons.length === 0,
     reasons,
+    primaryReason: reasons[0] ?? null,
+    isLegacyDraft,
+    needsReissue,
   };
 }

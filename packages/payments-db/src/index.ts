@@ -87,6 +87,7 @@ export {
   beginAgreementGeneration,
   finalizeAgreementPdf,
   createReplacementAgreement,
+  activateReplacementAgreement,
   setAgreementEnvelopeId,
   recordVerifiedAgreementSignature,
   completeSignedAgreementPdf,

@@ -1,8 +1,9 @@
+import crypto from 'node:crypto';
 import {
   AGREEMENT_TEMPLATE_VERSION,
+  activateReplacementAgreement,
   beginAgreementGeneration,
   completeSignedAgreementPdf,
-  createReplacementAgreement,
   finalizeAgreementPdf,
   getActiveAgreementForBooking,
   getBookingById,
@@ -44,10 +45,12 @@ export async function generateOrGetBookingAgreement(params: {
   }
 
   const env = loadPaymentsEnv();
+  const issuanceMode = env.esignProvider === 'first_party' ? ('FIRST_PARTY_TYPED' as const) : undefined;
   const { logo: resolvedLogo, fallbackReason } = await resolveBrandLogoForPdfWithReason(booking.brandId);
   const initialTerms = buildAgreementTermsSnapshot(booking, 1, {
     brandLogoAssetRef: resolvedLogo?.assetRef ?? null,
     brandLogoFallbackReason: fallbackReason,
+    issuanceMode,
   });
 
   const begun = await beginAgreementGeneration({
@@ -66,6 +69,7 @@ export async function generateOrGetBookingAgreement(params: {
   const terms = buildAgreementTermsSnapshot(booking, begun.agreement.version, {
     brandLogoAssetRef: resolvedLogo?.assetRef ?? null,
     brandLogoFallbackReason: fallbackReason,
+    issuanceMode,
   });
   const { pdfBuffer, sha256, sizeBytes } = await generatePremiumAgreementPdf({
     agreementId: begun.agreement.agreementId,
@@ -73,6 +77,7 @@ export async function generateOrGetBookingAgreement(params: {
     generatedAtIso: begun.agreement.createdAt,
     expiresAtIso: begun.agreement.expiresAt,
     templateLegalStatus: terms.templateApproval?.legalStatus ?? 'DRAFT',
+    issuanceMode: issuanceMode ?? null,
     brandSignedAt: begun.agreement.brandSignedAt,
     creatorSignedAt: begun.agreement.creatorSignedAt,
     brandLogoPng: resolvedLogo?.pngBytes ?? null,
@@ -157,33 +162,47 @@ export async function issueReplacementBookingAgreement(params: {
     });
   }
 
+  if (booking.status === 'SIGNED') {
+    throw new AppProblemError({
+      status: 409,
+      code: 'AGREEMENT_ALREADY_SIGNED',
+      title: 'Agreement Already Signed',
+      detail: 'Cannot replace an already signed agreement.',
+    });
+  }
+  if (booking.status !== 'AGREEMENT_PENDING' && booking.status !== 'ACCEPTED') {
+    throw new AppProblemError({
+      status: 409,
+      code: 'ILLEGAL_BOOKING_TRANSITION',
+      title: 'Illegal State',
+      detail: `Cannot reissue agreement when booking is ${booking.status}`,
+    });
+  }
+
   const env = loadPaymentsEnv();
   const existing = await getActiveAgreementForBooking(params.bookingId);
   const nextVer = existing ? existing.version + 1 : 1;
+  const issuanceMode = env.esignProvider === 'first_party' ? ('FIRST_PARTY_TYPED' as const) : undefined;
   const { logo: resolvedLogo, fallbackReason } = await resolveBrandLogoForPdfWithReason(booking.brandId);
   const terms = buildAgreementTermsSnapshot(booking, nextVer, {
     brandLogoAssetRef: resolvedLogo?.assetRef ?? null,
     brandLogoFallbackReason: fallbackReason,
+    issuanceMode,
   });
 
-  const agr = await createReplacementAgreement({
-    bookingId: params.bookingId,
-    actorId: params.actorId,
-    actorRole: params.actorRole,
-    templateVersion: AGREEMENT_TEMPLATE_VERSION,
-    termsSnapshot: terms as unknown as Record<string, unknown>,
-    signWindowHours: env.agreementSignWindowHours,
-    reason: params.reason,
-  });
+  const agreementId = `agr_${crypto.randomUUID()}`;
+  const createdAt = new Date();
+  const expiresAt = new Date(createdAt.getTime() + env.agreementSignWindowHours * 60 * 60 * 1000);
 
   const { pdfBuffer, sha256, sizeBytes } = await generatePremiumAgreementPdf({
-    agreementId: agr.agreementId,
+    agreementId,
     terms,
-    generatedAtIso: agr.createdAt,
-    expiresAtIso: agr.expiresAt,
+    generatedAtIso: createdAt.toISOString(),
+    expiresAtIso: expiresAt.toISOString(),
     templateLegalStatus: terms.templateApproval?.legalStatus ?? 'DRAFT',
-    brandSignedAt: agr.brandSignedAt,
-    creatorSignedAt: agr.creatorSignedAt,
+    issuanceMode: issuanceMode ?? null,
+    brandSignedAt: null,
+    creatorSignedAt: null,
     brandLogoPng: resolvedLogo?.pngBytes ?? null,
   });
 
@@ -211,28 +230,49 @@ export async function issueReplacementBookingAgreement(params: {
     domain: 'agreements',
     tenantShard: computeTenantShard(booking.brandId),
     entityId: booking.bookingId,
-    assetId: agr.agreementId,
-    version: agr.version,
+    assetId: agreementId,
+    version: nextVer,
     ext: 'pdf',
   });
 
-  await putPort.put(privateBucket, objectKey, pdfBuffer, {
-    contentType: 'application/pdf',
-    contentLength: pdfBuffer.length,
-    cacheControl: 'private, no-store',
-  });
+  try {
+    await putPort.put(privateBucket, objectKey, pdfBuffer, {
+      contentType: 'application/pdf',
+      contentLength: pdfBuffer.length,
+      cacheControl: 'private, no-store',
+    });
+  } catch (err: unknown) {
+    throw new AppProblemError({
+      status: 503,
+      code: 'AGREEMENT_STORAGE_FAILED',
+      title: 'Agreement PDF Upload Failed',
+      detail:
+        err instanceof Error
+          ? `Could not store replacement agreement PDF (${err.message}). Current revision remains active.`
+          : 'Could not store replacement agreement PDF. Current revision remains active.',
+    });
+  }
 
-  return finalizeAgreementPdf({
-    agreementId: agr.agreementId,
+  const activated = await activateReplacementAgreement({
+    agreementId,
     bookingId: params.bookingId,
+    version: nextVer,
+    actorId: params.actorId,
+    actorRole: params.actorRole,
+    templateVersion: AGREEMENT_TEMPLATE_VERSION,
+    termsSnapshot: terms as unknown as Record<string, unknown>,
     pdfBucket: privateBucket,
     pdfObjectKey: objectKey,
     pdfSha256: sha256,
     pdfSizeBytes: sizeBytes,
-    provider: 'UNPINNED',
-    actorId: params.actorId,
-    actorRole: params.actorRole,
+    createdAt,
+    expiresAt,
+    expectedPrevAgreementId: existing?.agreementId ?? null,
+    targetIssuanceMode: issuanceMode ?? null,
+    reason: params.reason,
   });
+
+  return activated.agreement;
 }
 
 export async function issueAuthorizedAgreementPdfUrl(params: {
@@ -544,12 +584,17 @@ async function generateAndStoreFinalSignedPdf(params: {
     templateVersion: agreement.templateVersion,
   };
 
+  const effectiveIssuanceMode =
+    existingTerms.issuanceMode ??
+    (agreement.provider === 'ADZUNOVA_FIRST_PARTY' ? 'FIRST_PARTY_TYPED' : null);
+
   const { pdfBuffer, sha256 } = await generatePremiumAgreementPdf({
     agreementId: agreement.agreementId,
     terms,
     generatedAtIso: agreement.createdAt,
     expiresAtIso: agreement.expiresAt,
     templateLegalStatus: terms.templateApproval?.legalStatus ?? 'DRAFT',
+    issuanceMode: effectiveIssuanceMode,
     brandSignedAt: agreement.brandSignedAt,
     creatorSignedAt: agreement.creatorSignedAt,
     brandSignatureDetails: extractSignatureDetails(agreement.brandSignedAt, agreement.brandSignatureEvidence),
@@ -769,15 +814,27 @@ export async function submitFirstPartyAgreementSignature(params: {
     templateApproval,
     missingRequiredFields: Array.isArray(snap.missingRequiredFields) ? snap.missingRequiredFields : [],
     esignConfigured: env.esignConfigured,
+    esignProvider: env.esignProvider,
+    issuanceMode: snap.issuanceMode ?? null,
+    isAgreementActive: agr.status === 'PENDING_SIGNATURES',
+    isExpired: new Date() > new Date(agr.expiresAt),
+    hasImmutablePdf: Boolean(agr.pdfObjectKey && agr.pdfBucket && agr.pdfSha256),
+    pinnedProvider:
+      hasSigningActivity &&
+      agr.provider &&
+      agr.provider !== 'UNPINNED' &&
+      agr.provider !== 'UNCONFIGURED'
+        ? agr.provider
+        : null,
     ...(Array.isArray(snap.clauses) ? { clauses: snap.clauses } : {}),
     ...(Array.isArray(snap.decisions) ? { decisions: snap.decisions } : {}),
   });
   if (!readiness.allowed) {
     throw new AppProblemError({
       status: 409,
-      code: 'AGREEMENT_DRAFT_SIGNING_BLOCKED',
-      title: 'Agreement Signing Blocked',
-      detail: readiness.reasons[0] || 'Agreement is not approved for signing.',
+      code: readiness.isLegacyDraft ? 'AGREEMENT_LEGACY_DRAFT_REISSUE_REQUIRED' : 'AGREEMENT_DRAFT_SIGNING_BLOCKED',
+      title: readiness.isLegacyDraft ? 'Agreement Revision Needs Reissue' : 'Agreement Signing Blocked',
+      detail: readiness.primaryReason || 'Agreement is not ready for first-party signing.',
     });
   }
 

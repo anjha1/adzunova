@@ -27,7 +27,9 @@ interface PaymentSummary {
   currency?: string;
   featurePaymentsEnabled: boolean;
   razorpayMode: string;
+  razorpayConfigured?: boolean;
   razorpayWebhookConfigured?: boolean;
+  paymentBlockerReason?: string | null;
 }
 
 function formatInrFromPaise(paiseStr: string | undefined): string {
@@ -283,6 +285,10 @@ export function BookingPaymentPanel({
             Refresh status
           </button>
         </div>
+      ) : summary.paymentBlockerReason ? (
+        <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300">
+          {summary.paymentBlockerReason}
+        </div>
       ) : summary.featurePaymentsEnabled && summary.razorpayWebhookConfigured === false ? (
         <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300">
           Razorpay webhook secret is not configured on the server — checkout disabled.
@@ -291,7 +297,7 @@ export function BookingPaymentPanel({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-muted-foreground">
             {viewerRole === 'BRAND'
-              ? 'Agreement signed. Proceed to Razorpay test-mode checkout to fund this booking.'
+              ? `Agreement signed. Proceed to Razorpay (${summary.razorpayMode} mode) checkout to fund this booking.`
               : 'Agreement signed. Awaiting brand payment verification.'}
           </span>
           {viewerRole === 'BRAND' && summary.featurePaymentsEnabled && (

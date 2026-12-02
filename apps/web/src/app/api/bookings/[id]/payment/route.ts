@@ -24,12 +24,24 @@ export async function GET(
       isPaymentFeatureEnabled('FEATURE_PAYMENTS'),
     ]);
     const env = loadPaymentsEnv();
+    let paymentBlockerReason: string | null = null;
+    if (!featureEnabled) {
+      paymentBlockerReason = 'Payments are currently disabled (FEATURE_PAYMENTS=false).';
+    } else if (env.razorpayMode === 'off') {
+      paymentBlockerReason = 'Razorpay checkout is disabled (RAZORPAY_MODE=off).';
+    } else if (!env.razorpayConfigured) {
+      paymentBlockerReason = 'Razorpay credentials are not configured on the server.';
+    } else if (!env.razorpayWebhookConfigured) {
+      paymentBlockerReason = 'Razorpay webhook secret is not configured on the server — checkout disabled.';
+    }
 
     return NextResponse.json({
       ...summary,
       featurePaymentsEnabled: featureEnabled,
       razorpayMode: env.razorpayMode,
+      razorpayConfigured: env.razorpayConfigured,
       razorpayWebhookConfigured: env.razorpayWebhookConfigured,
+      paymentBlockerReason,
     });
   } catch (err) {
     const problem = toProblemDetails(err);

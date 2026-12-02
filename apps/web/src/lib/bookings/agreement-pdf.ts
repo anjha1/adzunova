@@ -45,6 +45,7 @@ export interface AgreementTermsSnapshot {
   bookingVersion: number;
   agreementVersion: number;
   templateVersion: string;
+  issuanceMode?: 'FIRST_PARTY_TYPED' | 'EXTERNAL_PROVIDER';
   brandId: string;
   brandName: string;
   creatorId: string;
@@ -98,6 +99,7 @@ export function buildAgreementTermsSnapshot(
     usageRights?: string;
     brandLogoAssetRef?: string | null;
     brandLogoFallbackReason?: string | null;
+    issuanceMode?: 'FIRST_PARTY_TYPED' | 'EXTERNAL_PROVIDER';
   }
 ): AgreementTermsSnapshot {
   const addons = Array.isArray(booking.selectedAddons) ? booking.selectedAddons : [];
@@ -130,6 +132,7 @@ export function buildAgreementTermsSnapshot(
     bookingVersion: booking.version,
     agreementVersion,
     templateVersion: AGREEMENT_TEMPLATE_VERSION,
+    ...(opts?.issuanceMode ? { issuanceMode: opts.issuanceMode } : {}),
     brandId: booking.brandId,
     brandName: booking.brandName,
     creatorId: booking.creatorId,

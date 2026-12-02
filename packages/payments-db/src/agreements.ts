@@ -597,6 +597,178 @@ export async function createReplacementAgreement(input: {
   return docToAgreement(newDoc!);
 }
 
+/**
+ * Atomically activates a replacement agreement revision ONLY AFTER its PDF has already been stored.
+ * If a concurrent retry already activated an equivalent revision, returns it without creating duplicates.
+ */
+export async function activateReplacementAgreement(input: {
+  agreementId: string;
+  bookingId: string;
+  version: number;
+  actorId: string;
+  actorRole: 'BRAND' | 'CREATOR' | 'SYSTEM';
+  templateVersion?: string;
+  termsSnapshot: Record<string, unknown>;
+  pdfBucket: string;
+  pdfObjectKey: string;
+  pdfSha256: string;
+  pdfSizeBytes: number;
+  createdAt: Date;
+  expiresAt: Date;
+  expectedPrevAgreementId?: string | null;
+  targetIssuanceMode?: 'FIRST_PARTY_TYPED' | 'EXTERNAL_PROVIDER' | null;
+  reason?: string;
+}): Promise<{ agreement: AgreementRecord; alreadyActivated: boolean }> {
+  const client = await getPaymentsMongoClient();
+  const db = await getPaymentsMongoDb();
+  const session = client.startSession();
+  let resultDoc: Record<string, unknown> | null = null;
+  let alreadyActivated = false;
+
+  try {
+    await session.withTransaction(async () => {
+      const booking = await db
+        .collection('pay_bookings')
+        .findOne({ bookingId: input.bookingId }, { session });
+      if (!booking) {
+        throw new AppProblemError({
+          status: 404,
+          code: 'BOOKING_NOT_FOUND',
+          title: 'Booking Not Found',
+          detail: `Booking ${input.bookingId} does not exist`,
+        });
+      }
+      assertParticipant(booking as Record<string, unknown>, input.actorId, input.actorRole);
+
+      if (booking.status === 'SIGNED') {
+        throw new AppProblemError({
+          status: 409,
+          code: 'AGREEMENT_ALREADY_SIGNED',
+          title: 'Agreement Already Signed',
+          detail: 'Cannot replace an already signed agreement.',
+        });
+      }
+      if (booking.status !== 'AGREEMENT_PENDING' && booking.status !== 'ACCEPTED') {
+        throw new AppProblemError({
+          status: 409,
+          code: 'ILLEGAL_BOOKING_TRANSITION',
+          title: 'Illegal State',
+          detail: `Cannot create replacement agreement when booking is ${booking.status}`,
+        });
+      }
+
+      const now = new Date();
+      const prevActive = await db
+        .collection('pay_agreements')
+        .findOne({ bookingId: input.bookingId, isActive: true }, { session });
+
+      if (
+        prevActive &&
+        input.expectedPrevAgreementId &&
+        String(prevActive.agreementId) !== input.expectedPrevAgreementId &&
+        prevActive.status === 'PENDING_SIGNATURES' &&
+        input.targetIssuanceMode
+      ) {
+        const prevSnap = parseJsonSafe(prevActive.termsSnapshotJson);
+        if (prevSnap?.issuanceMode === input.targetIssuanceMode) {
+          alreadyActivated = true;
+          resultDoc = prevActive as Record<string, unknown>;
+          return;
+        }
+      }
+
+      if (prevActive) {
+        await db.collection('pay_agreements').updateOne(
+          { agreementId: prevActive.agreementId, isActive: true },
+          { $set: { isActive: false, status: 'SUPERSEDED', updatedAt: now } },
+          { session }
+        );
+      }
+
+      const latest = await db
+        .collection('pay_agreements')
+        .find({ bookingId: input.bookingId }, { session })
+        .sort({ version: -1 })
+        .limit(1)
+        .toArray();
+      const nextVersion = Math.max(
+        input.version,
+        latest.length > 0 ? Number(latest[0].version) + 1 : 1
+      );
+      const bookingVersion = Number(booking.version ?? 1);
+
+      const doc = {
+        agreementId: input.agreementId,
+        bookingId: input.bookingId,
+        bookingVersion,
+        version: nextVersion,
+        isActive: true,
+        idempotencyKey: `agr:${input.bookingId}:bv${bookingVersion}:v${nextVersion}`,
+        templateVersion: input.templateVersion ?? AGREEMENT_TEMPLATE_VERSION,
+        status: 'PENDING_SIGNATURES',
+        termsSnapshotJson: JSON.stringify(input.termsSnapshot),
+        pdfBucket: input.pdfBucket,
+        pdfObjectKey: input.pdfObjectKey,
+        pdfSha256: input.pdfSha256,
+        pdfSizeBytes: input.pdfSizeBytes,
+        signedPdfBucket: null,
+        signedPdfObjectKey: null,
+        signedPdfSha256: null,
+        provider: 'UNPINNED',
+        providerEnvelopeId: null,
+        brandSignedAt: null,
+        brandSignerId: null,
+        brandSignatureEvidenceJson: null,
+        creatorSignedAt: null,
+        creatorSignerId: null,
+        creatorSignatureEvidenceJson: null,
+        expiresAt: input.expiresAt,
+        signedAt: null,
+        createdAt: input.createdAt,
+        updatedAt: now,
+      };
+
+      await db.collection('pay_agreements').insertOne(doc, { session });
+      resultDoc = doc;
+
+      if (booking.status === 'ACCEPTED') {
+        assertValidBookingTransition('ACCEPTED', 'AGREEMENT_PENDING');
+        await db.collection('pay_bookings').updateOne(
+          { bookingId: input.bookingId, version: bookingVersion },
+          { $set: { status: 'AGREEMENT_PENDING', updatedAt: now }, $inc: { version: 1 } },
+          { session }
+        );
+      }
+
+      await appendPaymentAuditEvent(
+        {
+          actorId: input.actorId,
+          actorRole: input.actorRole,
+          action: 'AGREEMENT_REPLACED',
+          resourceType: 'AGREEMENT',
+          resourceId: input.agreementId,
+          reason: input.reason ?? 'Replacement agreement activated',
+          payload: {
+            bookingId: input.bookingId,
+            previousAgreementId: prevActive ? String(prevActive.agreementId) : null,
+            newVersion: nextVersion,
+            pdfSha256: input.pdfSha256,
+            issuanceMode: input.targetIssuanceMode ?? null,
+          },
+        },
+        session
+      );
+    });
+  } finally {
+    await session.endSession();
+  }
+
+  return {
+    agreement: docToAgreement(resultDoc!),
+    alreadyActivated,
+  };
+}
+
 export async function setAgreementEnvelopeId(input: {
   agreementId: string;
   provider: string;

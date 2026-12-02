@@ -62,6 +62,14 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
   const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
   const [esignConfigured, setEsignConfigured] = useState(false);
   const [firstPartySigningEnabled, setFirstPartySigningEnabled] = useState(false);
+  const [canSign, setCanSign] = useState(false);
+  const [signingReadiness, setSigningReadiness] = useState<{
+    allowed: boolean;
+    reasons: string[];
+    primaryReason: string | null;
+    isLegacyDraft: boolean;
+    needsReissue: boolean;
+  } | null>(null);
   const [templateLegalStatus, setTemplateLegalStatus] = useState<'DRAFT' | 'LEGAL_REVIEW' | 'APPROVED'>('DRAFT');
   const [consentVersion, setConsentVersion] = useState('consent_v1_2026_12');
   const [consentText, setConsentText] = useState(DEFAULT_CONSENT_TEXT);
@@ -122,6 +130,8 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
       }
       setEsignConfigured(Boolean(metaJson.esignConfigured));
       setFirstPartySigningEnabled(Boolean(metaJson.firstPartySigningEnabled));
+      setCanSign(Boolean(metaJson.canSign));
+      setSigningReadiness(metaJson.signingReadiness ?? null);
       setTemplateLegalStatus(metaJson.templateLegalStatus ?? 'DRAFT');
       if (metaJson.consentVersion) setConsentVersion(String(metaJson.consentVersion));
       if (metaJson.consentText) setConsentText(String(metaJson.consentText));
@@ -375,7 +385,8 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
     viewerRole === 'BRAND' ? Boolean(agreement?.creatorSignedAt) : Boolean(agreement?.brandSignedAt);
   const bothSigned = Boolean(agreement?.brandSignedAt && agreement?.creatorSignedAt);
   const isApproved = templateLegalStatus === 'APPROVED';
-  const canSignInApp = esignConfigured;
+  const canSignNow = canSign || (isApproved && esignConfigured);
+  const needsReissue = Boolean(signingReadiness?.needsReissue && agreement?.status === 'PENDING_SIGNATURES');
 
   let statusLabel = 'Draft · Not for Signature';
   if (agreement?.status === 'SIGNED' && agreement.brandSignedAt && agreement.creatorSignedAt) {
@@ -383,10 +394,12 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
   } else if (agreement?.status === 'EXPIRED') {
     statusLabel = 'Expired';
   } else if (agreement?.status === 'PENDING_SIGNATURES') {
-    if (!isApproved) statusLabel = 'Draft · Not for Signature';
-    else if (bothSigned && !agreement.signedPdfSha256) statusLabel = 'Finalizing Signed PDF';
+    if (bothSigned && !agreement.signedPdfSha256) statusLabel = 'Finalizing Signed PDF';
     else if (viewerSigned && !counterpartySigned) statusLabel = 'Waiting for the other signer';
-    else statusLabel = 'Ready to sign';
+    else if (canSignNow) statusLabel = 'Ready to sign';
+    else if (needsReissue) statusLabel = 'Legacy Draft · Reissue Required';
+    else if (!esignConfigured) statusLabel = 'E-sign is currently unavailable';
+    else statusLabel = 'Draft · Not for Signature';
   }
 
   const downloadUrl = `/api/bookings/${encodeURIComponent(bookingId)}/agreement/pdf?${
@@ -710,33 +723,45 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
           </div>
 
           {/* E-Sign & Signed PDF Actions */}
-          {agreement?.status === 'PENDING_SIGNATURES' && !isApproved && (
-            <div className="pt-2 border-t border-border">
-              <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px]">
-                Draft · Not for signature. Template is pending legal approval.
-              </div>
-            </div>
-          )}
-
-          {agreement?.status === 'PENDING_SIGNATURES' && isApproved && !viewerSigned && (
+          {agreement?.status === 'PENDING_SIGNATURES' && needsReissue && (
             <div className="pt-2 border-t border-border space-y-2">
-              {!canSignInApp && (
-                <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px]">
-                  {esignMessage || 'E-sign not configured'}
-                </div>
-              )}
+              <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px]">
+                {signingReadiness?.primaryReason ||
+                  'This revision was issued as a draft. Reissue a clean first-party revision to enable typed electronic acceptance.'}
+              </div>
               <button
                 type="button"
-                disabled={busy || !canSignInApp}
-                onClick={() => void handleSign()}
+                disabled={busy}
+                onClick={() => void handleRegenerate()}
                 className="w-full px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 !text-white text-xs font-bold"
               >
-                {canSignInApp ? 'Sign Agreement' : 'E-sign not configured'}
+                {busy ? 'Reissuing...' : 'Reissue for First-Party Signing'}
               </button>
             </div>
           )}
 
-          {agreement?.status === 'PENDING_SIGNATURES' && isApproved && viewerSigned && !counterpartySigned && (
+          {agreement?.status === 'PENDING_SIGNATURES' && !needsReissue && !canSignNow && !bothSigned && (
+            <div className="pt-2 border-t border-border">
+              <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px]">
+                {signingReadiness?.primaryReason || esignMessage || 'Draft · Not for signature.'}
+              </div>
+            </div>
+          )}
+
+          {agreement?.status === 'PENDING_SIGNATURES' && canSignNow && !viewerSigned && (
+            <div className="pt-2 border-t border-border space-y-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleSign()}
+                className="w-full px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 !text-white text-xs font-bold"
+              >
+                Sign Agreement
+              </button>
+            </div>
+          )}
+
+          {agreement?.status === 'PENDING_SIGNATURES' && canSignNow && viewerSigned && !counterpartySigned && (
             <div className="pt-2 border-t border-border">
               <div className="p-2.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-[11px] font-medium">
                 Waiting for the other signer.
@@ -744,7 +769,7 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
             </div>
           )}
 
-          {agreement?.status === 'PENDING_SIGNATURES' && isApproved && bothSigned && !agreement.signedPdfSha256 && (
+          {agreement?.status === 'PENDING_SIGNATURES' && bothSigned && !agreement.signedPdfSha256 && (
             <div className="pt-2 border-t border-border space-y-2">
               <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px]">
                 Both signatures recorded. Final signed PDF storage is pending.

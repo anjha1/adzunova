@@ -55,6 +55,14 @@ export function BookingAgreementPanel({
   const [templateApprovalReasons, setTemplateApprovalReasons] = useState<string[]>([]);
   const [esignConfigured, setEsignConfigured] = useState(false);
   const [firstPartySigningEnabled, setFirstPartySigningEnabled] = useState(false);
+  const [canSign, setCanSign] = useState(false);
+  const [signingReadiness, setSigningReadiness] = useState<{
+    allowed: boolean;
+    reasons: string[];
+    primaryReason: string | null;
+    isLegacyDraft: boolean;
+    needsReissue: boolean;
+  } | null>(null);
   const [consentVersion, setConsentVersion] = useState('consent_v1_2026_12');
   const [consentText, setConsentText] = useState(DEFAULT_CONSENT_TEXT);
   const [authorizedSignatory, setAuthorizedSignatory] = useState<string | null>(null);
@@ -89,6 +97,8 @@ export function BookingAgreementPanel({
         setTemplateApprovalReasons(Array.isArray(data.templateApprovalReasons) ? data.templateApprovalReasons : []);
         setEsignConfigured(Boolean(data.esignConfigured));
         setFirstPartySigningEnabled(Boolean(data.firstPartySigningEnabled));
+        setCanSign(Boolean(data.canSign));
+        setSigningReadiness(data.signingReadiness ?? null);
         if (data.consentVersion) setConsentVersion(String(data.consentVersion));
         if (data.consentText) setConsentText(String(data.consentText));
         setAuthorizedSignatory(data.authorizedSignatory ?? null);
@@ -135,6 +145,8 @@ export function BookingAgreementPanel({
       setTemplateApprovalReasons(Array.isArray(data.templateApprovalReasons) ? data.templateApprovalReasons : []);
       setEsignConfigured(Boolean(data.esignConfigured));
       setFirstPartySigningEnabled(Boolean(data.firstPartySigningEnabled));
+      setCanSign(Boolean(data.canSign));
+      setSigningReadiness(data.signingReadiness ?? null);
       if (data.consentVersion) setConsentVersion(String(data.consentVersion));
       if (data.consentText) setConsentText(String(data.consentText));
       setAuthorizedSignatory(data.authorizedSignatory ?? null);
@@ -200,6 +212,8 @@ export function BookingAgreementPanel({
       setTemplateApprovalReasons(Array.isArray(data.templateApprovalReasons) ? data.templateApprovalReasons : []);
       setEsignConfigured(Boolean(data.esignConfigured));
       setFirstPartySigningEnabled(Boolean(data.firstPartySigningEnabled));
+      setCanSign(Boolean(data.canSign));
+      setSigningReadiness(data.signingReadiness ?? null);
       if (data.consentVersion) setConsentVersion(String(data.consentVersion));
       if (data.consentText) setConsentText(String(data.consentText));
       setAuthorizedSignatory(data.authorizedSignatory ?? null);
@@ -271,7 +285,8 @@ export function BookingAgreementPanel({
   const isSigned = bookingStatus === 'SIGNED' || agreement?.status === 'SIGNED';
   const isExpired = bookingStatus === 'EXPIRED' || agreement?.status === 'EXPIRED';
   const isApproved = templateLegalStatus === 'APPROVED';
-  const canSignInApp = esignConfigured && (firstPartySigningEnabled || true);
+  const canSignNow = canSign || (isApproved && esignConfigured);
+  const needsReissue = Boolean(signingReadiness?.needsReissue && agreement?.status === 'PENDING_SIGNATURES');
 
   let statusLabel = 'Agreement Ready';
   if (isSigned) {
@@ -279,11 +294,12 @@ export function BookingAgreementPanel({
   } else if (isExpired) {
     statusLabel = 'Expired';
   } else if (agreement?.status === 'PENDING_SIGNATURES') {
-    if (!isApproved) statusLabel = 'Draft · Not for signature';
-    else if (bothSigned && !agreement.signedPdfSha256) statusLabel = 'Finalizing Signed PDF';
+    if (bothSigned && !agreement.signedPdfSha256) statusLabel = 'Finalizing Signed PDF';
     else if (viewerSigned && !counterpartySigned) statusLabel = 'Waiting for the other signer';
-    else if (!canSignInApp) statusLabel = 'E-sign is currently unavailable';
-    else statusLabel = 'Ready to sign';
+    else if (canSignNow) statusLabel = 'Ready to sign';
+    else if (needsReissue) statusLabel = 'Legacy Draft · Reissue Required';
+    else if (!esignConfigured) statusLabel = 'E-sign is currently unavailable';
+    else statusLabel = 'Draft · Not for signature';
   }
 
   return (
@@ -391,7 +407,7 @@ export function BookingAgreementPanel({
 
           {(bookingStatus === 'SIGNED' || agreement.status === 'SIGNED') && (
             <div className="p-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-medium">
-              Agreement signed. Payment is not enabled yet.
+              Agreement signed by both parties.
             </div>
           )}
 
@@ -401,28 +417,43 @@ export function BookingAgreementPanel({
             </div>
           )}
 
-          {agreement.status === 'PENDING_SIGNATURES' && !isApproved && (
-            <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300">
-              <span className="font-semibold">Draft · Not for signature.</span>{' '}
-              {templateApprovalReasons[0] ||
-                'Template legal approval is pending. You can preview or download the draft PDF below.'}
+          {agreement.status === 'PENDING_SIGNATURES' && needsReissue && (
+            <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="font-semibold">Legacy draft revision.</span>{' '}
+                {signingReadiness?.primaryReason ||
+                  'Reissue a clean first-party revision to enable typed electronic acceptance.'}
+              </div>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleRegenerate()}
+                className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 !text-white text-xs font-bold shrink-0"
+              >
+                {busy ? 'Reissuing...' : 'Reissue for First-Party Signing'}
+              </button>
             </div>
           )}
 
-          {agreement.status === 'PENDING_SIGNATURES' && isApproved && !canSignInApp && (
+          {agreement.status === 'PENDING_SIGNATURES' && !needsReissue && !canSignNow && !bothSigned && (
             <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300">
-              <span className="font-semibold">E-sign is currently unavailable.</span>{' '}
-              {esignMessage || 'Provider credentials are not configured on the server.'}
+              <span className="font-semibold">
+                {!esignConfigured ? 'E-sign is currently unavailable.' : 'Draft · Not for signature.'}
+              </span>{' '}
+              {signingReadiness?.primaryReason ||
+                esignMessage ||
+                templateApprovalReasons[0] ||
+                'Agreement is not eligible for signing.'}
             </div>
           )}
 
-          {agreement.status === 'PENDING_SIGNATURES' && isApproved && bothSigned && !agreement.signedPdfSha256 && (
+          {agreement.status === 'PENDING_SIGNATURES' && bothSigned && !agreement.signedPdfSha256 && (
             <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 font-medium">
               Both parties have signed. Final signed PDF storage is pending—retry safely without signing again.
             </div>
           )}
 
-          {agreement.status === 'PENDING_SIGNATURES' && isApproved && viewerSigned && !counterpartySigned && (
+          {agreement.status === 'PENDING_SIGNATURES' && canSignNow && viewerSigned && !counterpartySigned && (
             <div className="p-2.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-medium">
               Waiting for the other signer.
             </div>
@@ -465,7 +496,6 @@ export function BookingAgreementPanel({
               </>
             )}
             {agreement.status === 'PENDING_SIGNATURES' &&
-              isApproved &&
               bothSigned &&
               !agreement.signedPdfSha256 && (
                 <button
@@ -478,8 +508,7 @@ export function BookingAgreementPanel({
                 </button>
               )}
             {agreement.status === 'PENDING_SIGNATURES' &&
-              isApproved &&
-              canSignInApp &&
+              canSignNow &&
               !viewerSigned && (
                 <button
                   type="button"

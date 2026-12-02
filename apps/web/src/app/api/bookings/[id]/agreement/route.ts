@@ -20,36 +20,7 @@ import {
 } from '@/lib/bookings/agreement-service';
 import type { AuthSession } from '@/lib/auth';
 
-function resolveTemplateReadiness(agreement: Awaited<ReturnType<typeof getActiveAgreementForBooking>>) {
-  if (!agreement) {
-    const meta = getTemplateApprovalMetadata(AGREEMENT_TEMPLATE_VERSION);
-    return {
-      templateLegalStatus: meta.legalStatus,
-      templateApprovalReasons: [] as string[],
-    };
-  }
-  const snap = agreement.termsSnapshot as {
-    templateApproval?: ReturnType<typeof getTemplateApprovalMetadata>;
-    missingRequiredFields?: string[];
-    clauses?: readonly { status: string }[];
-    decisions?: readonly { id: string; status: string }[];
-  };
-  const meta = snap.templateApproval ?? getTemplateApprovalMetadata(agreement.templateVersion);
-  const env = loadPaymentsEnv();
-  const readiness = evaluateAgreementSigningReadiness({
-    templateApproval: meta,
-    missingRequiredFields: Array.isArray(snap.missingRequiredFields) ? snap.missingRequiredFields : [],
-    esignConfigured: env.esignConfigured,
-    ...(Array.isArray(snap.clauses) ? { clauses: snap.clauses } : {}),
-    ...(Array.isArray(snap.decisions) ? { decisions: snap.decisions } : {}),
-  });
-  return {
-    templateLegalStatus: meta.legalStatus,
-    templateApprovalReasons: readiness.reasons,
-  };
-}
-
-function resolveAgreementSigningCapabilities(
+function resolveAgreementReadinessAndCaps(
   agreement: Awaited<ReturnType<typeof getActiveAgreementForBooking>>
 ) {
   const env = loadPaymentsEnv();
@@ -78,14 +49,54 @@ function resolveAgreementSigningCapabilities(
     env.esignProvider === 'first_party' && (!pinnedProvider || pinnedProvider === 'ADZUNOVA_FIRST_PARTY');
   const esignConfigured = env.esignConfigured && !providerMismatch;
 
+  const snap = (agreement?.termsSnapshot ?? {}) as {
+    templateApproval?: ReturnType<typeof getTemplateApprovalMetadata>;
+    missingRequiredFields?: string[];
+    issuanceMode?: 'FIRST_PARTY_TYPED' | 'EXTERNAL_PROVIDER';
+    clauses?: readonly { status: string }[];
+    decisions?: readonly { id: string; status: string }[];
+  };
+  const meta = agreement
+    ? snap.templateApproval ?? getTemplateApprovalMetadata(agreement.templateVersion)
+    : getTemplateApprovalMetadata(AGREEMENT_TEMPLATE_VERSION);
+
+  const readiness = agreement
+    ? evaluateAgreementSigningReadiness({
+        templateApproval: meta,
+        missingRequiredFields: Array.isArray(snap.missingRequiredFields) ? snap.missingRequiredFields : [],
+        esignConfigured,
+        esignProvider: env.esignProvider,
+        issuanceMode: snap.issuanceMode ?? null,
+        isAgreementActive: agreement.status === 'PENDING_SIGNATURES',
+        isExpired: new Date() > new Date(agreement.expiresAt),
+        hasImmutablePdf: Boolean(agreement.pdfObjectKey && agreement.pdfBucket && agreement.pdfSha256),
+        pinnedProvider,
+        ...(Array.isArray(snap.clauses) ? { clauses: snap.clauses } : {}),
+        ...(Array.isArray(snap.decisions) ? { decisions: snap.decisions } : {}),
+      })
+    : {
+        allowed: false,
+        reasons: [] as string[],
+        primaryReason: null as string | null,
+        isLegacyDraft: false,
+        needsReissue: false,
+      };
+
   let esignMessage: string | null = null;
   if (providerMismatch) {
     esignMessage = `This agreement version is pinned to ${pinnedProvider} and cannot switch to ${env.esignProvider}.`;
   } else if (!env.esignConfigured) {
     esignMessage = env.esignDiagnosticReason || 'E-sign is currently unavailable.';
+  } else if (!readiness.allowed && readiness.primaryReason) {
+    esignMessage = readiness.primaryReason;
   }
 
   return {
+    templateLegalStatus: meta.legalStatus,
+    templateApprovalReasons: readiness.reasons,
+    canSign: readiness.allowed,
+    signingReadiness: readiness,
+    issuanceMode: snap.issuanceMode ?? null,
     pinnedProvider,
     firstPartySigningEnabled,
     esignConfigured,
@@ -149,8 +160,7 @@ export async function GET(
 
     const agreement = await getActiveAgreementForBooking(id);
     const allVersions = await listAgreementsForBooking(id);
-    const { templateLegalStatus, templateApprovalReasons } = resolveTemplateReadiness(agreement);
-    const signingCaps = resolveAgreementSigningCapabilities(agreement);
+    const readinessAndCaps = resolveAgreementReadinessAndCaps(agreement);
     const signerDefaults = resolveSignerDefaults(session, booking);
     return NextResponse.json({
       agreement,
@@ -161,12 +171,10 @@ export async function GET(
         createdAt: v.createdAt,
         pdfSha256: v.pdfSha256,
       })),
-      templateLegalStatus,
-      templateApprovalReasons,
       consentVersion: FIRST_PARTY_CONSENT_VERSION,
       consentText: FIRST_PARTY_CONSENT_TEXT,
       ...signerDefaults,
-      ...signingCaps,
+      ...readinessAndCaps,
     });
   } catch (err) {
     const problem = toProblemDetails(err);
@@ -191,20 +199,17 @@ export async function POST(
       actorRole: session.user.role,
     });
     const booking = await getBookingById(id);
-    const { templateLegalStatus, templateApprovalReasons } = resolveTemplateReadiness(result.agreement);
-    const signingCaps = resolveAgreementSigningCapabilities(result.agreement);
+    const readinessAndCaps = resolveAgreementReadinessAndCaps(result.agreement);
     const signerDefaults = booking ? resolveSignerDefaults(session, booking) : {};
     return NextResponse.json(
       {
         agreement: result.agreement,
         booking,
         created: result.created,
-        templateLegalStatus,
-        templateApprovalReasons,
         consentVersion: FIRST_PARTY_CONSENT_VERSION,
         consentText: FIRST_PARTY_CONSENT_TEXT,
         ...signerDefaults,
-        ...signingCaps,
+        ...readinessAndCaps,
       },
       { status: result.created ? 201 : 200 }
     );
@@ -246,20 +251,17 @@ export async function PUT(
       bookingId: id,
       actorId: session.user.id,
       actorRole: session.user.role,
-      reason: 'PDF regenerated (storage migration)',
+      reason: 'Agreement reissued',
     });
-    const env = loadPaymentsEnv();
-    const { templateLegalStatus, templateApprovalReasons } = resolveTemplateReadiness(result);
+    const readinessAndCaps = resolveAgreementReadinessAndCaps(result);
+    const signerDefaults = resolveSignerDefaults(session, booking);
     return NextResponse.json(
       {
         agreement: result,
-        templateLegalStatus,
-        templateApprovalReasons,
-        esignConfigured: env.esignConfigured,
-        esignProvider: env.esignProvider,
-        esignMessage: env.esignConfigured
-          ? null
-          : env.esignDiagnosticReason || 'E-sign is currently unavailable.',
+        consentVersion: FIRST_PARTY_CONSENT_VERSION,
+        consentText: FIRST_PARTY_CONSENT_TEXT,
+        ...signerDefaults,
+        ...readinessAndCaps,
       },
       { status: 200 }
     );
