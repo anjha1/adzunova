@@ -52,7 +52,10 @@ export function resolveStorageRuntime(
     return { configured: false, reason: 'Storage metadata database not configured' };
   }
 
-  const useDev = Boolean((env.R2_DEV_ENDPOINT || '').trim() && (env.R2_DEV_ACCESS_KEY_ID || '').trim());
+  const isProdRuntime = env.APP_ENV === 'production';
+  const useDev =
+    !isProdRuntime &&
+    Boolean((env.R2_DEV_ENDPOINT || '').trim() && (env.R2_DEV_ACCESS_KEY_ID || '').trim());
   if (useDev) {
     const buckets: ResolvedBuckets = {
       public: (env.R2_DEV_PUBLIC_BUCKET_NAME || 'adzunova-dev-public').trim(),
