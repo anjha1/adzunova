@@ -66,8 +66,11 @@ function getSessionTtlSeconds(env: Record<string, string | undefined> = process.
 }
 
 function buildDevOrCdnPublicUrl(objectKey: string, cdnBase: string, isDevTarget: boolean): string {
-  if (!isDevTarget && cdnBase) {
-    return buildPublicCdnUrl(objectKey, cdnBase);
+  if (!isDevTarget) {
+    if (cdnBase) {
+      return buildPublicCdnUrl(objectKey, cdnBase);
+    }
+    return `/api/storage/public?key=${encodeURIComponent(objectKey)}`;
   }
   if (process.env.NEXT_PUBLIC_DEV_CDN_BASE) {
     return buildPublicCdnUrl(objectKey, process.env.NEXT_PUBLIC_DEV_CDN_BASE);

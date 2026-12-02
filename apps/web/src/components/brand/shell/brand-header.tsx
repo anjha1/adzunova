@@ -42,6 +42,7 @@ export function BrandHeader({
   } | null>(null);
   const [logoImgFailed, setLogoImgFailed] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const logoImgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     function handleWorkspaceUpdated(e: Event) {
@@ -85,6 +86,17 @@ export function BrandHeader({
   const effectiveCompanyName = liveWorkspace?.companyName || companyName;
   const effectiveLogoUrl = liveWorkspace !== null ? liveWorkspace.logoUrl : logoUrl;
   const initials = (effectiveCompanyName?.[0] || contactName?.[0] || userEmail?.[0] || 'B').toUpperCase();
+
+  useEffect(() => {
+    setLogoImgFailed(false);
+  }, [effectiveLogoUrl]);
+
+  useEffect(() => {
+    const img = logoImgRef.current;
+    if (img && img.complete && img.naturalWidth === 0) {
+      setLogoImgFailed(true);
+    }
+  }, [effectiveLogoUrl]);
 
   return (
     <header className="sticky top-0 z-20 h-16 border-b border-border bg-card/90 backdrop-blur-md px-4 desk:px-6 flex items-center justify-between gap-4">
@@ -182,6 +194,7 @@ export function BrandHeader({
               {effectiveLogoUrl && !logoImgFailed ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
+                  ref={logoImgRef}
                   src={effectiveLogoUrl}
                   alt={effectiveCompanyName || 'Brand logo'}
                   onError={() => setLogoImgFailed(true)}

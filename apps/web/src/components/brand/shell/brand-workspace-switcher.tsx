@@ -33,6 +33,7 @@ export function BrandWorkspaceSwitcher({
   } | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     function handleWorkspaceUpdated(e: Event) {
@@ -92,6 +93,13 @@ export function BrandWorkspaceSwitcher({
     setImgFailed(false);
   }, [activeEntity.id, activeLogoUrl]);
 
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth === 0) {
+      setImgFailed(true);
+    }
+  }, [activeEntity.id, activeLogoUrl]);
+
   return (
     <div className="relative" ref={dropdownRef}>
       <button
@@ -104,6 +112,7 @@ export function BrandWorkspaceSwitcher({
         <div className="w-7 h-7 rounded-lg bg-indigo-600/10 dark:bg-indigo-400/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 overflow-hidden">
           {activeLogoUrl && !imgFailed ? (
             <img
+              ref={imgRef}
               src={activeLogoUrl}
               alt={`${activeEntity.name} logo`}
               className="w-full h-full object-contain"
