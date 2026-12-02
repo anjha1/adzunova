@@ -77,6 +77,21 @@ export const NAV_ITEMS: NavItem[] = [
     href: '/resources',
     children: [
       {
+        label: 'Blog & Guides',
+        href: '/blog',
+        description: 'Guides on API audience verification, pricing, and disclosure rules',
+      },
+      {
+        label: 'Free Tools',
+        href: '/tools',
+        description: 'Engagement Rate, CPM, and CPE calculator in INR',
+      },
+      {
+        label: 'Creator Glossary',
+        href: '/glossary',
+        description: 'Key creator-commerce terms: CPM, CPV, CPE, UGC, and usage rights',
+      },
+      {
         label: 'Trust & Safety',
         href: '/trust',
         description: 'Platform verification, milestone escrow, and AI ethics',
@@ -87,9 +102,9 @@ export const NAV_ITEMS: NavItem[] = [
         description: 'Answers about creator onboarding, rates, and payments',
       },
       {
-        label: 'Early Access Cohort',
-        href: '/#join',
-        description: 'Join the priority access queue for creators & brands',
+        label: 'About & Contact',
+        href: '/about',
+        description: 'Registered enterprise details and support contact',
       },
     ],
   },
