@@ -19,6 +19,20 @@ export const AGREEMENT_STATUSES = [
 
 export type AgreementStatus = (typeof AGREEMENT_STATUSES)[number];
 
+export interface TypedSignatureEvidence {
+  method: 'FIRST_PARTY_TYPED_ACCEPTANCE';
+  typedName: string;
+  place: string;
+  signerRole: 'BRAND' | 'CREATOR';
+  signerId: string;
+  consentVersion: string;
+  consentText: string;
+  agreedAt: string;
+  agreementId: string;
+  version: number;
+  pdfSha256: string;
+}
+
 export interface AgreementRecord {
   agreementId: string;
   bookingId: string;
@@ -40,12 +54,23 @@ export interface AgreementRecord {
   providerEnvelopeId: string | null;
   brandSignedAt: string | null;
   brandSignerId: string | null;
+  brandSignatureEvidence: TypedSignatureEvidence | Record<string, unknown> | null;
   creatorSignedAt: string | null;
   creatorSignerId: string | null;
+  creatorSignatureEvidence: TypedSignatureEvidence | Record<string, unknown> | null;
   expiresAt: string;
   signedAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+function parseJsonSafe(raw: unknown): Record<string, unknown> | null {
+  if (!raw || typeof raw !== 'string') return null;
+  try {
+    return JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
 }
 
 function docToAgreement(doc: Record<string, unknown>): AgreementRecord {
@@ -70,8 +95,10 @@ function docToAgreement(doc: Record<string, unknown>): AgreementRecord {
     providerEnvelopeId: doc.providerEnvelopeId ? String(doc.providerEnvelopeId) : null,
     brandSignedAt: doc.brandSignedAt ? new Date(doc.brandSignedAt as Date | string).toISOString() : null,
     brandSignerId: doc.brandSignerId ? String(doc.brandSignerId) : null,
+    brandSignatureEvidence: parseJsonSafe(doc.brandSignatureEvidenceJson),
     creatorSignedAt: doc.creatorSignedAt ? new Date(doc.creatorSignedAt as Date | string).toISOString() : null,
     creatorSignerId: doc.creatorSignerId ? String(doc.creatorSignerId) : null,
+    creatorSignatureEvidence: parseJsonSafe(doc.creatorSignatureEvidenceJson),
     expiresAt: new Date(doc.expiresAt as Date | string).toISOString(),
     signedAt: doc.signedAt ? new Date(doc.signedAt as Date | string).toISOString() : null,
     createdAt: new Date(doc.createdAt as Date | string).toISOString(),
@@ -713,6 +740,24 @@ export async function recordVerifiedAgreementSignature(input: {
         });
       }
 
+      const hasSigningActivity = Boolean(
+        agr.brandSignedAt || agr.creatorSignedAt || agr.providerEnvelopeId
+      );
+      if (
+        hasSigningActivity &&
+        agr.provider &&
+        agr.provider !== 'UNPINNED' &&
+        agr.provider !== 'UNCONFIGURED' &&
+        agr.provider !== input.provider
+      ) {
+        throw new AppProblemError({
+          status: 409,
+          code: 'ESIGN_PROVIDER_MISMATCH',
+          title: 'Signing Method Already Pinned',
+          detail: `Agreement version ${agr.version} is pinned to ${agr.provider} and cannot accept signatures from ${input.provider}.`,
+        });
+      }
+
       const payloadHash = crypto
         .createHash('sha256')
         .update(JSON.stringify(input.evidence))
@@ -895,8 +940,19 @@ export async function recordVerifiedAgreementSignature(input: {
             payload: {
               bookingId: input.bookingId,
               version: input.version,
+              pdfSha256: input.pdfSha256,
               signerRole: input.signerRole,
+              role: input.signerRole,
               callbackId: input.callbackId,
+              serverTimestamp: now.toISOString(),
+              ...(typeof input.evidence.typedName === 'string'
+                ? {
+                    method: input.evidence.method,
+                    typedName: input.evidence.typedName,
+                    place: input.evidence.place,
+                    consentVersion: input.evidence.consentVersion,
+                  }
+                : {}),
             },
           },
           session
@@ -923,20 +979,22 @@ export async function recordVerifiedAgreementSignature(input: {
           { session }
         );
 
-        await db.collection('pay_notifications').insertOne(
-          {
-            notifId: `ntf_${crypto.randomUUID()}`,
-            userId: counterpartyId,
-            role: counterpartyRole,
-            type: 'AGREEMENT_AWAITING_COUNTERPARTY',
-            title: 'Counterparty Signed Agreement',
-            message: `${input.signerRole === 'BRAND' ? booking.brandName : booking.creatorName} signed "${itemTitle}". Awaiting your signature.`,
-            bookingId: input.bookingId,
-            readAt: null,
-            createdAt: now,
-          },
-          { session }
-        );
+        if (!bothSigned) {
+          await db.collection('pay_notifications').insertOne(
+            {
+              notifId: `ntf_${crypto.randomUUID()}`,
+              userId: counterpartyId,
+              role: counterpartyRole,
+              type: 'AGREEMENT_AWAITING_COUNTERPARTY',
+              title: 'Counterparty Signed Agreement',
+              message: `${input.signerRole === 'BRAND' ? booking.brandName : booking.creatorName} signed "${itemTitle}". Awaiting your signature.`,
+              bookingId: input.bookingId,
+              readAt: null,
+              createdAt: now,
+            },
+            { session }
+          );
+        }
 
         await appendPaymentAuditEvent(
           {
@@ -948,8 +1006,19 @@ export async function recordVerifiedAgreementSignature(input: {
             payload: {
               bookingId: input.bookingId,
               version: input.version,
+              pdfSha256: input.pdfSha256,
               signerRole: input.signerRole,
+              role: input.signerRole,
               callbackId: input.callbackId,
+              serverTimestamp: now.toISOString(),
+              ...(typeof input.evidence.typedName === 'string'
+                ? {
+                    method: input.evidence.method,
+                    typedName: input.evidence.typedName,
+                    place: input.evidence.place,
+                    consentVersion: input.evidence.consentVersion,
+                  }
+                : {}),
             },
           },
           session
@@ -973,6 +1042,222 @@ export async function recordVerifiedAgreementSignature(input: {
     agreement: resultAgreement!,
     bookingStatus: resultBookingStatus,
     duplicate,
+  };
+}
+
+export async function completeSignedAgreementPdf(input: {
+  agreementId: string;
+  bookingId: string;
+  version: number;
+  pdfSha256: string;
+  signedPdf: { bucket: string; objectKey: string; sha256: string };
+  actorId: string;
+  actorRole: 'BRAND' | 'CREATOR' | 'SYSTEM';
+}): Promise<{ agreement: AgreementRecord; bookingStatus: BookingStatus; alreadyCompleted: boolean }> {
+  const client = await getPaymentsMongoClient();
+  const db = await getPaymentsMongoDb();
+  const session = client.startSession();
+
+  let resultAgreement: AgreementRecord | null = null;
+  let resultBookingStatus: BookingStatus = 'SIGNED';
+  let alreadyCompleted = false;
+
+  try {
+    await session.withTransaction(async () => {
+      const agr = await db
+        .collection('pay_agreements')
+        .findOne({ agreementId: input.agreementId, bookingId: input.bookingId }, { session });
+
+      if (!agr || !agr.isActive) {
+        throw new AppProblemError({
+          status: 404,
+          code: 'AGREEMENT_NOT_ACTIVE',
+          title: 'Active Agreement Not Found',
+          detail: `No active agreement ${input.agreementId} for booking ${input.bookingId}`,
+        });
+      }
+
+      if (Number(agr.version) !== input.version || String(agr.pdfSha256) !== input.pdfSha256) {
+        throw new AppProblemError({
+          status: 409,
+          code: 'AGREEMENT_VERSION_MISMATCH',
+          title: 'Agreement Version or Hash Mismatch',
+          detail: 'Agreement version or original PDF hash does not match the active agreement.',
+        });
+      }
+
+      const booking = await db
+        .collection('pay_bookings')
+        .findOne({ bookingId: input.bookingId }, { session });
+      if (!booking) {
+        throw new AppProblemError({
+          status: 404,
+          code: 'BOOKING_NOT_FOUND',
+          title: 'Booking Not Found',
+          detail: `Booking ${input.bookingId} does not exist`,
+        });
+      }
+
+      if (agr.status === 'SIGNED' && agr.signedPdfObjectKey) {
+        alreadyCompleted = true;
+        resultAgreement = docToAgreement(agr as Record<string, unknown>);
+        resultBookingStatus = String(booking.status) as BookingStatus;
+        return;
+      }
+
+      if (agr.status !== 'PENDING_SIGNATURES' || !agr.brandSignedAt || !agr.creatorSignedAt) {
+        throw new AppProblemError({
+          status: 409,
+          code: 'ILLEGAL_AGREEMENT_TRANSITION',
+          title: 'Agreement Not Ready For Final Signed PDF',
+          detail: 'Both Brand and Creator signatures must be recorded before finalizing the signed PDF.',
+        });
+      }
+
+      const now = new Date();
+      const updatedAgr = await db.collection('pay_agreements').findOneAndUpdate(
+        {
+          agreementId: input.agreementId,
+          status: 'PENDING_SIGNATURES',
+          brandSignedAt: { $ne: null },
+          creatorSignedAt: { $ne: null },
+        },
+        {
+          $set: {
+            signedPdfBucket: input.signedPdf.bucket,
+            signedPdfObjectKey: input.signedPdf.objectKey,
+            signedPdfSha256: input.signedPdf.sha256,
+            status: 'SIGNED',
+            signedAt: now,
+            updatedAt: now,
+          },
+        },
+        { returnDocument: 'after', session }
+      );
+
+      if (!updatedAgr) {
+        throw new AppProblemError({
+          status: 409,
+          code: 'AGREEMENT_CONCURRENCY_CONFLICT',
+          title: 'Concurrent Agreement Finalization',
+          detail: 'Agreement was finalized concurrently. Please retry.',
+        });
+      }
+
+      resultAgreement = docToAgreement(updatedAgr as Record<string, unknown>);
+
+      const fromStatus = String(booking.status) as BookingStatus;
+      assertValidBookingTransition(fromStatus, 'SIGNED');
+      const expectedBookingVersion = Number(booking.version ?? 1);
+
+      const updatedBooking = await db.collection('pay_bookings').findOneAndUpdate(
+        { bookingId: input.bookingId, version: expectedBookingVersion },
+        {
+          $set: { status: 'SIGNED', isOpen: false, updatedAt: now },
+          $inc: { version: 1 },
+        },
+        { returnDocument: 'after', session }
+      );
+
+      if (!updatedBooking) {
+        throw new AppProblemError({
+          status: 409,
+          code: 'BOOKING_CONCURRENCY_CONFLICT',
+          title: 'Concurrent Booking Modification',
+          detail: 'Booking was modified concurrently during signature completion.',
+        });
+      }
+
+      resultBookingStatus = 'SIGNED';
+      const itemTitle = String(booking.itemTitle || 'Collaboration');
+
+      await db.collection('pay_booking_events').insertOne(
+        {
+          eventId: `bev_${crypto.randomUUID()}`,
+          bookingId: input.bookingId,
+          eventType: 'SIGNED',
+          actorId: input.actorId,
+          actorRole: input.actorRole,
+          fromStatus,
+          toStatus: 'SIGNED',
+          reason: `Both parties signed agreement ${input.agreementId} v${input.version}`,
+          counterDeltaJson: null,
+          createdAt: now,
+        },
+        { session }
+      );
+
+      await db.collection('pay_notifications').insertMany(
+        [
+          {
+            notifId: `ntf_${crypto.randomUUID()}`,
+            userId: String(booking.brandId),
+            role: 'BRAND',
+            type: 'BOOKING_SIGNED',
+            title: 'Agreement Signed',
+            message: `Both parties signed "${itemTitle}". Signed PDF is ready.`,
+            bookingId: input.bookingId,
+            readAt: null,
+            createdAt: now,
+          },
+          {
+            notifId: `ntf_${crypto.randomUUID()}`,
+            userId: String(booking.creatorId),
+            role: 'CREATOR',
+            type: 'BOOKING_SIGNED',
+            title: 'Agreement Signed',
+            message: `Both parties signed "${itemTitle}". Signed PDF is ready.`,
+            bookingId: input.bookingId,
+            readAt: null,
+            createdAt: now,
+          },
+        ],
+        { session }
+      );
+
+      await enqueueOutboxEvent(
+        {
+          eventType: 'AGREEMENT_SIGNED',
+          aggregateType: 'AGREEMENT',
+          aggregateId: input.agreementId,
+          payload: {
+            bookingId: input.bookingId,
+            agreementId: input.agreementId,
+            version: input.version,
+            pdfSha256: input.pdfSha256,
+            signedPdfSha256: input.signedPdf.sha256,
+            signedAt: now.toISOString(),
+          },
+        },
+        session
+      );
+
+      await appendPaymentAuditEvent(
+        {
+          actorId: input.actorId,
+          actorRole: input.actorRole,
+          action: 'AGREEMENT_SIGNED',
+          resourceType: 'AGREEMENT',
+          resourceId: input.agreementId,
+          payload: {
+            bookingId: input.bookingId,
+            version: input.version,
+            pdfSha256: input.pdfSha256,
+            signedPdfSha256: input.signedPdf.sha256,
+            serverTimestamp: now.toISOString(),
+          },
+        },
+        session
+      );
+    });
+  } finally {
+    await session.endSession();
+  }
+
+  return {
+    agreement: resultAgreement!,
+    bookingStatus: resultBookingStatus,
+    alreadyCompleted,
   };
 }
 

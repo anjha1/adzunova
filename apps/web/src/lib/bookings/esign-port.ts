@@ -101,14 +101,14 @@ function timingSafeHexOrBase64Equal(provided: string, secret: string, rawBody: s
 
 export class HttpESignProviderAdapter implements ESignPort {
   public readonly providerName: string;
-  private readonly provider: Exclude<ESignProvider, 'off'>;
+  private readonly provider: Exclude<ESignProvider, 'off' | 'first_party'>;
   private readonly apiKey: string;
   private readonly webhookSecret: string;
   private readonly baseUrl: string;
   private readonly workflowId?: string;
 
   constructor(cfg: {
-    provider: Exclude<ESignProvider, 'off'>;
+    provider: Exclude<ESignProvider, 'off' | 'first_party'>;
     apiKey: string;
     webhookSecret: string;
     baseUrl: string;
@@ -318,6 +318,11 @@ export function getESignAdapter(
   rawEnv: Record<string, string | undefined> = process.env
 ): ESignPort {
   const env = loadPaymentsEnv(rawEnv);
+  if (env.esignProvider === 'first_party') {
+    return new UnconfiguredESignAdapter(
+      'First-party e-signing is active (ESIGN_PROVIDER=first_party); external provider adapter is not used.'
+    );
+  }
   const creds = env.getESignCredentials();
   if (!creds) {
     return new UnconfiguredESignAdapter(
@@ -325,4 +330,32 @@ export function getESignAdapter(
     );
   }
   return new HttpESignProviderAdapter(creds);
+}
+
+/**
+ * Resolves the adapter used by the external e-sign webhook endpoint.
+ * When ESIGN_PROVIDER=off, new signing actions are paused, but already-issued
+ * provider callbacks can still verify HMAC and reconcile against pinned records
+ * if ESIGN_WEBHOOK_SECRET remains configured.
+ */
+export function getESignWebhookAdapter(
+  rawEnv: Record<string, string | undefined> = process.env
+): ESignPort {
+  const env = loadPaymentsEnv(rawEnv);
+  if (env.esignProvider !== 'off' && env.esignProvider !== 'first_party') {
+    return getESignAdapter(rawEnv);
+  }
+  if (env.esignProvider === 'off' && rawEnv.ESIGN_WEBHOOK_SECRET) {
+    const fallbackProvider =
+      rawEnv.ESIGN_WEBHOOK_PROVIDER === 'digio' || rawEnv.ESIGN_WEBHOOK_PROVIDER === 'docusign'
+        ? rawEnv.ESIGN_WEBHOOK_PROVIDER
+        : 'leegality';
+    return new HttpESignProviderAdapter({
+      provider: fallbackProvider,
+      apiKey: rawEnv.ESIGN_API_KEY || 'webhook-reconcile-only',
+      webhookSecret: rawEnv.ESIGN_WEBHOOK_SECRET,
+      baseUrl: rawEnv.ESIGN_BASE_URL || 'https://sandbox.leegality.com/api/v3.0',
+    });
+  }
+  return getESignAdapter(rawEnv);
 }

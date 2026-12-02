@@ -112,6 +112,7 @@ export function evaluateAgreementSigningReadiness(params: {
   templateApproval: TemplateApprovalMetadata;
   missingRequiredFields: string[];
   esignConfigured: boolean;
+  firstPartySigningEnabled?: boolean;
   clauses?: readonly { status: string }[];
   decisions?: readonly { id: string; status: string }[];
 }): SigningReadinessCheck {
@@ -135,7 +136,7 @@ export function evaluateAgreementSigningReadiness(params: {
     reasons.push(`Missing required party/agreement details: ${params.missingRequiredFields.join(', ')}.`);
   }
 
-  if (!params.esignConfigured) {
+  if (!params.esignConfigured && !params.firstPartySigningEnabled) {
     reasons.push('E-sign provider is not configured.');
   }
 

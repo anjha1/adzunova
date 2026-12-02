@@ -179,6 +179,18 @@ export interface GenerateAgreementPdfParams {
   templateLegalStatus?: 'DRAFT' | 'LEGAL_REVIEW' | 'APPROVED';
   brandSignedAt?: string | null;
   creatorSignedAt?: string | null;
+  brandSignatureDetails?: {
+    typedName?: string | null;
+    place?: string | null;
+    signedAt?: string | null;
+    method?: string | null;
+  } | null;
+  creatorSignatureDetails?: {
+    typedName?: string | null;
+    place?: string | null;
+    signedAt?: string | null;
+    method?: string | null;
+  } | null;
   brandLogoPng?: Buffer | null;
 }
 
@@ -193,6 +205,8 @@ export async function generatePremiumAgreementPdf(
     templateLegalStatus = 'DRAFT',
     brandSignedAt = null,
     creatorSignedAt = null,
+    brandSignatureDetails = null,
+    creatorSignatureDetails = null,
     brandLogoPng = null,
   } = params;
 
@@ -901,8 +915,15 @@ export async function generatePremiumAgreementPdf(
   }
   y -= 8;
 
-  const drawSignatureUnit = (roleLabel: string, partyName: string, capacity: string, signedAt: string | null) => {
-    const boxH = 62;
+  const drawSignatureUnit = (
+    roleLabel: string,
+    partyName: string,
+    capacity: string,
+    signedAt: string | null,
+    details?: { typedName?: string | null; place?: string | null; signedAt?: string | null; method?: string | null } | null
+  ) => {
+    const effectiveSignedAt = details?.signedAt ?? signedAt;
+    const boxH = effectiveSignedAt ? 78 : 62;
     ensureSpace(boxH + 8);
     page.drawRectangle({
       x: ML,
@@ -914,23 +935,51 @@ export async function generatePremiumAgreementPdf(
       borderWidth: 0.6,
     });
     page.drawText(roleLabel, { x: ML + 10, y: y - 13, font: fontBold, size: T.label, color: C.muted });
-    page.drawText(sanitizeText(partyName, fontBold), {
+
+    if (effectiveSignedAt) {
+      page.drawText('Electronically accepted', {
+        x: ML + CW - 125,
+        y: y - 13,
+        font: fontBold,
+        size: T.label,
+        color: C.success,
+      });
+    }
+
+    const displayName = details?.typedName?.trim() ? details.typedName.trim() : partyName;
+    const orgContext =
+      details?.typedName?.trim() && details.typedName.trim() !== partyName
+        ? `${capacity} · ${partyName}`
+        : capacity;
+
+    page.drawText(sanitizeText(displayName, fontBold), {
       x: ML + 10,
       y: y - 26,
       font: fontBold,
       size: T.body,
       color: C.ink,
     });
-    page.drawText(capacity, { x: ML + 10, y: y - 37, font: fontReg, size: T.label, color: C.muted });
+    page.drawText(sanitizeText(orgContext, fontReg), { x: ML + 10, y: y - 37, font: fontReg, size: T.label, color: C.muted });
 
-    if (signedAt) {
-      page.drawText(`Signed: ${formatIst(signedAt)}`, {
+    if (effectiveSignedAt) {
+      const placeStr = details?.place?.trim() ? `Place: ${details.place.trim()} · ` : '';
+      page.drawText(sanitizeText(`${placeStr}Date/Time: ${formatIst(effectiveSignedAt)}`, fontBold), {
         x: ML + 10,
-        y: y - 52,
+        y: y - 51,
         font: fontBold,
         size: T.small,
         color: C.success,
       });
+      page.drawText(
+        sanitizeText(`Method: Typed electronic acceptance (name & consent) · Ref: ${agrRef} (v${terms.agreementVersion})`, fontReg),
+        {
+          x: ML + 10,
+          y: y - 64,
+          font: fontReg,
+          size: T.label,
+          color: C.muted,
+        }
+      );
     } else {
       page.drawLine({
         start: { x: ML + 230, y: y - 46 },
@@ -949,8 +998,20 @@ export async function generatePremiumAgreementPdf(
     y -= boxH + 8;
   };
 
-  drawSignatureUnit('BRAND AUTHORISED SIGNATORY', terms.brandName, 'Authorised Representative', brandSignedAt);
-  drawSignatureUnit('CREATOR', terms.creatorName, 'Individual / Content Creator', creatorSignedAt);
+  drawSignatureUnit(
+    'BRAND AUTHORISED SIGNATORY',
+    terms.brandName,
+    'Authorised Representative',
+    brandSignedAt,
+    brandSignatureDetails
+  );
+  drawSignatureUnit(
+    'CREATOR',
+    terms.creatorName,
+    'Individual / Content Creator',
+    creatorSignedAt,
+    creatorSignatureDetails
+  );
 
   // Compact Document References footer block
   y -= 10;

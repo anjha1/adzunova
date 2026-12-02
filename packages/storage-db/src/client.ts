@@ -64,3 +64,14 @@ export async function checkStorageMetadataHealth(): Promise<{
     };
   }
 }
+
+export async function closeStorageDb(): Promise<void> {
+  if (globalForStorageDb.storagePrisma) {
+    await globalForStorageDb.storagePrisma.$disconnect();
+    globalForStorageDb.storagePrisma = undefined;
+  }
+  if (globalForStorageDb.storageMongoClient) {
+    await globalForStorageDb.storageMongoClient.close();
+    globalForStorageDb.storageMongoClient = undefined;
+  }
+}

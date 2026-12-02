@@ -4,7 +4,7 @@ import { AppProblemError } from '@adzunova/problem-details';
 export const RazorpayModeSchema = z.enum(['off', 'test', 'live_probe', 'live']);
 export type RazorpayMode = z.infer<typeof RazorpayModeSchema>;
 
-export const ESignProviderSchema = z.enum(['off', 'leegality', 'digio', 'docusign']);
+export const ESignProviderSchema = z.enum(['off', 'first_party', 'leegality', 'digio', 'docusign']);
 export type ESignProvider = z.infer<typeof ESignProviderSchema>;
 
 export const PayoutProviderSchema = z.enum(['off', 'razorpayx']);
@@ -75,7 +75,7 @@ export interface ValidatedPaymentsEnv {
   firstPayoutHoldHours: number;
   // Never expose raw key/secret in public status objects
   getESignCredentials(): {
-    provider: Exclude<ESignProvider, 'off'>;
+    provider: Exclude<ESignProvider, 'off' | 'first_party'>;
     apiKey: string;
     webhookSecret: string;
     baseUrl: string;
@@ -184,24 +184,27 @@ export function loadPaymentsEnv(
   const razorpayWebhookConfigured = Boolean(data.RAZORPAY_WEBHOOK_SECRET);
   const razorpayPublicKeyId =
     data.NEXT_PUBLIC_RAZORPAY_KEY_ID || (keyId && keyId.startsWith('rzp_test_') ? keyId : null);
-  const DEFAULT_ESIGN_SANDBOX_URLS: Record<Exclude<ESignProvider, 'off'>, string> = {
+  const DEFAULT_ESIGN_SANDBOX_URLS: Record<Exclude<ESignProvider, 'off' | 'first_party'>, string> = {
     leegality: 'https://sandbox.leegality.com/api/v3.0',
     digio: 'https://ext.digio.in:444/v2/client',
     docusign: 'https://demo.docusign.net/restapi/v2.1',
   };
   const esignConfigured =
-    data.ESIGN_PROVIDER !== 'off' &&
-    Boolean(data.ESIGN_API_KEY && data.ESIGN_WEBHOOK_SECRET);
+    data.ESIGN_PROVIDER === 'first_party' ||
+    (data.ESIGN_PROVIDER !== 'off' &&
+      Boolean(data.ESIGN_API_KEY && data.ESIGN_WEBHOOK_SECRET));
   let esignDiagnosticReason: string | null = null;
   if (data.ESIGN_PROVIDER === 'off') {
     esignDiagnosticReason = 'E-sign provider is disabled (ESIGN_PROVIDER=off).';
+  } else if (data.ESIGN_PROVIDER === 'first_party') {
+    esignDiagnosticReason = null;
   } else if (!data.ESIGN_API_KEY) {
     esignDiagnosticReason = `E-sign API key (ESIGN_API_KEY) is missing for provider "${data.ESIGN_PROVIDER}".`;
   } else if (!data.ESIGN_WEBHOOK_SECRET) {
     esignDiagnosticReason = `E-sign webhook secret (ESIGN_WEBHOOK_SECRET) is missing for provider "${data.ESIGN_PROVIDER}".`;
   }
   const esignBaseUrl =
-    data.ESIGN_PROVIDER !== 'off'
+    data.ESIGN_PROVIDER !== 'off' && data.ESIGN_PROVIDER !== 'first_party'
       ? data.ESIGN_BASE_URL || DEFAULT_ESIGN_SANDBOX_URLS[data.ESIGN_PROVIDER]
       : null;
   const appBaseUrl = (data.APP_BASE_URL || 'https://adzunova.tech').replace(/\/+$/, '');
@@ -242,6 +245,7 @@ export function loadPaymentsEnv(
     getESignCredentials() {
       if (
         data.ESIGN_PROVIDER === 'off' ||
+        data.ESIGN_PROVIDER === 'first_party' ||
         !data.ESIGN_API_KEY ||
         !data.ESIGN_WEBHOOK_SECRET ||
         !esignBaseUrl

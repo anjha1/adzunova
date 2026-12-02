@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { AgreementSummary } from './booking-agreement-panel';
+import { DEFAULT_CONSENT_TEXT, FirstPartySignModal } from './first-party-sign-modal';
 
 interface OutlineItem {
   id: string;
@@ -60,6 +61,14 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
   const [versions, setVersions] = useState<Array<{ version: number; templateVersion: string; status: string }>>([]);
   const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
   const [esignConfigured, setEsignConfigured] = useState(false);
+  const [firstPartySigningEnabled, setFirstPartySigningEnabled] = useState(false);
+  const [templateLegalStatus, setTemplateLegalStatus] = useState<'DRAFT' | 'LEGAL_REVIEW' | 'APPROVED'>('DRAFT');
+  const [consentVersion, setConsentVersion] = useState('consent_v1_2026_12');
+  const [consentText, setConsentText] = useState(DEFAULT_CONSENT_TEXT);
+  const [authorizedSignatory, setAuthorizedSignatory] = useState<string | null>(null);
+  const [suggestedSignerName, setSuggestedSignerName] = useState('');
+  const [suggestedPlace, setSuggestedPlace] = useState('');
+  const [signModalOpen, setSignModalOpen] = useState(false);
   const [esignMessage, setEsignMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -112,6 +121,13 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
         setSelectedVersion(agr.version);
       }
       setEsignConfigured(Boolean(metaJson.esignConfigured));
+      setFirstPartySigningEnabled(Boolean(metaJson.firstPartySigningEnabled));
+      setTemplateLegalStatus(metaJson.templateLegalStatus ?? 'DRAFT');
+      if (metaJson.consentVersion) setConsentVersion(String(metaJson.consentVersion));
+      if (metaJson.consentText) setConsentText(String(metaJson.consentText));
+      setAuthorizedSignatory(metaJson.authorizedSignatory ?? null);
+      setSuggestedSignerName(metaJson.suggestedSignerName ?? '');
+      setSuggestedPlace(metaJson.suggestedPlace ?? '');
       setEsignMessage(metaJson.esignMessage ?? null);
 
       if (!agr || !agr.pdfSha256) {
@@ -121,8 +137,13 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
         return;
       }
 
-      // 2. Fetch PDF bytes through authorized same-origin endpoint
-      const verQs = targetVer ? `?version=${targetVer}` : '';
+      // 2. Fetch PDF bytes through authorized same-origin endpoint (prefer signed PDF once SIGNED)
+      const qsParams = new URLSearchParams();
+      if (targetVer) qsParams.set('version', String(targetVer));
+      if (agr.status === 'SIGNED' && agr.signedPdfSha256 && targetVer === agr.version) {
+        qsParams.set('signed', '1');
+      }
+      const verQs = qsParams.toString() ? `?${qsParams.toString()}` : '';
       const pdfUrl = `/api/bookings/${encodeURIComponent(bookingId)}/agreement/pdf${verQs}`;
       const pdfRes = await fetch(pdfUrl, { cache: 'no-store', credentials: 'include' });
       if (!pdfRes.ok) {
@@ -299,6 +320,10 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
   };
 
   const handleSign = async () => {
+    if (firstPartySigningEnabled) {
+      setSignModalOpen(true);
+      return;
+    }
     setBusy(true);
     setErrorMsg(null);
     try {
@@ -321,9 +346,36 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
     }
   };
 
+  const handleRetryFinalPdf = async () => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/bookings/${encodeURIComponent(bookingId)}/agreement/sign`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'retry_pdf' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(data.detail || data.error || 'Failed to finalize signed PDF');
+        return;
+      }
+      await loadAll();
+    } catch {
+      setErrorMsg('Network error finalizing signed PDF');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const agrRef = agreement ? friendlyRef(agreement.agreementId, agreement.createdAt) : 'Agreement';
   const viewerSigned =
     viewerRole === 'BRAND' ? Boolean(agreement?.brandSignedAt) : Boolean(agreement?.creatorSignedAt);
+  const counterpartySigned =
+    viewerRole === 'BRAND' ? Boolean(agreement?.creatorSignedAt) : Boolean(agreement?.brandSignedAt);
+  const bothSigned = Boolean(agreement?.brandSignedAt && agreement?.creatorSignedAt);
+  const isApproved = templateLegalStatus === 'APPROVED';
+  const canSignInApp = esignConfigured;
 
   let statusLabel = 'Draft · Not for Signature';
   if (agreement?.status === 'SIGNED' && agreement.brandSignedAt && agreement.creatorSignedAt) {
@@ -331,12 +383,15 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
   } else if (agreement?.status === 'EXPIRED') {
     statusLabel = 'Expired';
   } else if (agreement?.status === 'PENDING_SIGNATURES') {
-    statusLabel = 'Draft · Not for Signature';
+    if (!isApproved) statusLabel = 'Draft · Not for Signature';
+    else if (bothSigned && !agreement.signedPdfSha256) statusLabel = 'Finalizing Signed PDF';
+    else if (viewerSigned && !counterpartySigned) statusLabel = 'Waiting for the other signer';
+    else statusLabel = 'Ready to sign';
   }
 
   const downloadUrl = `/api/bookings/${encodeURIComponent(bookingId)}/agreement/pdf?${
     selectedVersion ? `version=${selectedVersion}&` : ''
-  }download=1`;
+  }${agreement?.status === 'SIGNED' && agreement?.signedPdfSha256 ? 'signed=1&' : ''}download=1`;
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
@@ -654,26 +709,99 @@ export function AgreementViewer({ bookingId, viewerRole, backHref }: AgreementVi
             )}
           </div>
 
-          {/* Honest E-Sign State */}
-          {agreement?.status === 'PENDING_SIGNATURES' && !viewerSigned && (
+          {/* E-Sign & Signed PDF Actions */}
+          {agreement?.status === 'PENDING_SIGNATURES' && !isApproved && (
+            <div className="pt-2 border-t border-border">
+              <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px]">
+                Draft · Not for signature. Template is pending legal approval.
+              </div>
+            </div>
+          )}
+
+          {agreement?.status === 'PENDING_SIGNATURES' && isApproved && !viewerSigned && (
             <div className="pt-2 border-t border-border space-y-2">
-              {!esignConfigured && (
+              {!canSignInApp && (
                 <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px]">
                   {esignMessage || 'E-sign not configured'}
                 </div>
               )}
               <button
                 type="button"
-                disabled={busy || !esignConfigured}
+                disabled={busy || !canSignInApp}
                 onClick={() => void handleSign()}
                 className="w-full px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 !text-white text-xs font-bold"
               >
-                {esignConfigured ? 'Sign Agreement' : 'E-sign not configured'}
+                {canSignInApp ? 'Sign Agreement' : 'E-sign not configured'}
               </button>
+            </div>
+          )}
+
+          {agreement?.status === 'PENDING_SIGNATURES' && isApproved && viewerSigned && !counterpartySigned && (
+            <div className="pt-2 border-t border-border">
+              <div className="p-2.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-[11px] font-medium">
+                Waiting for the other signer.
+              </div>
+            </div>
+          )}
+
+          {agreement?.status === 'PENDING_SIGNATURES' && isApproved && bothSigned && !agreement.signedPdfSha256 && (
+            <div className="pt-2 border-t border-border space-y-2">
+              <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px]">
+                Both signatures recorded. Final signed PDF storage is pending.
+              </div>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleRetryFinalPdf()}
+                className="w-full px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-50 !text-white text-xs font-bold"
+              >
+                {busy ? 'Retrying...' : 'Retry Final Signed PDF'}
+              </button>
+            </div>
+          )}
+
+          {agreement?.signedPdfSha256 && (
+            <div className="pt-2 border-t border-border space-y-2">
+              <a
+                href={`/api/bookings/${encodeURIComponent(bookingId)}/agreement/pdf?signed=1`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full text-center px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold"
+              >
+                View Signed PDF
+              </a>
+              <a
+                href={`/api/bookings/${encodeURIComponent(bookingId)}/agreement/pdf?signed=1&download=1`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full text-center px-3.5 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold"
+              >
+                Download Signed PDF
+              </a>
             </div>
           )}
         </aside>
       </div>
+      {agreement?.pdfSha256 && (
+        <FirstPartySignModal
+          open={signModalOpen}
+          bookingId={bookingId}
+          viewerRole={viewerRole}
+          agreementId={agreement.agreementId}
+          version={agreement.version}
+          templateVersion={agreement.templateVersion}
+          pdfSha256={agreement.pdfSha256}
+          consentVersion={consentVersion}
+          consentText={consentText}
+          authorizedSignatory={authorizedSignatory}
+          suggestedSignerName={suggestedSignerName}
+          suggestedPlace={suggestedPlace}
+          onClose={() => setSignModalOpen(false)}
+          onSigned={() => {
+            void loadAll();
+          }}
+        />
+      )}
     </div>
   );
 }

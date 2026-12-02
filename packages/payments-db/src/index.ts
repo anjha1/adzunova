@@ -89,10 +89,12 @@ export {
   createReplacementAgreement,
   setAgreementEnvelopeId,
   recordVerifiedAgreementSignature,
+  completeSignedAgreementPdf,
   recordAgreementCallbackOutcome,
   expireAgreement,
   type AgreementStatus,
   type AgreementRecord,
+  type TypedSignatureEvidence,
   type PolicyConsentRecord,
 } from './agreements';
 export {

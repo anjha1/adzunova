@@ -5,7 +5,7 @@ import {
   recordAgreementCallbackOutcome,
   recordVerifiedAgreementSignature,
 } from '@adzunova/payments-db';
-import { getESignAdapter } from '@/lib/bookings/esign-port';
+import { getESignWebhookAdapter } from '@/lib/bookings/esign-port';
 import { getStorageAdapterForRole } from '@/lib/storage/runtime';
 
 export async function POST(req: NextRequest) {
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
       headers[key.toLowerCase()] = value;
     });
 
-    const adapter = getESignAdapter();
+    const adapter = getESignWebhookAdapter();
     const verified = await adapter.verifyCallback({ rawBody, headers });
 
     const eventType = verified.eventType ?? 'SIGNED';

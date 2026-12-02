@@ -12,7 +12,13 @@ import {
   evaluateAgreementSigningReadiness,
   getTemplateApprovalMetadata,
 } from '@/lib/bookings/clause-library';
-import { generateOrGetBookingAgreement, issueReplacementBookingAgreement } from '@/lib/bookings/agreement-service';
+import {
+  FIRST_PARTY_CONSENT_TEXT,
+  FIRST_PARTY_CONSENT_VERSION,
+  generateOrGetBookingAgreement,
+  issueReplacementBookingAgreement,
+} from '@/lib/bookings/agreement-service';
+import type { AuthSession } from '@/lib/auth';
 
 function resolveTemplateReadiness(agreement: Awaited<ReturnType<typeof getActiveAgreementForBooking>>) {
   if (!agreement) {
@@ -25,6 +31,8 @@ function resolveTemplateReadiness(agreement: Awaited<ReturnType<typeof getActive
   const snap = agreement.termsSnapshot as {
     templateApproval?: ReturnType<typeof getTemplateApprovalMetadata>;
     missingRequiredFields?: string[];
+    clauses?: readonly { status: string }[];
+    decisions?: readonly { id: string; status: string }[];
   };
   const meta = snap.templateApproval ?? getTemplateApprovalMetadata(agreement.templateVersion);
   const env = loadPaymentsEnv();
@@ -32,10 +40,88 @@ function resolveTemplateReadiness(agreement: Awaited<ReturnType<typeof getActive
     templateApproval: meta,
     missingRequiredFields: Array.isArray(snap.missingRequiredFields) ? snap.missingRequiredFields : [],
     esignConfigured: env.esignConfigured,
+    ...(Array.isArray(snap.clauses) ? { clauses: snap.clauses } : {}),
+    ...(Array.isArray(snap.decisions) ? { decisions: snap.decisions } : {}),
   });
   return {
     templateLegalStatus: meta.legalStatus,
     templateApprovalReasons: readiness.reasons,
+  };
+}
+
+function resolveAgreementSigningCapabilities(
+  agreement: Awaited<ReturnType<typeof getActiveAgreementForBooking>>
+) {
+  const env = loadPaymentsEnv();
+  const hasSigningActivity = Boolean(
+    agreement && (agreement.brandSignedAt || agreement.creatorSignedAt || agreement.providerEnvelopeId)
+  );
+  const pinnedProvider =
+    hasSigningActivity &&
+    agreement?.provider &&
+    agreement.provider !== 'UNPINNED' &&
+    agreement.provider !== 'UNCONFIGURED'
+      ? agreement.provider
+      : null;
+
+  const expectedProviderName =
+    env.esignProvider === 'first_party'
+      ? 'ADZUNOVA_FIRST_PARTY'
+      : env.esignProvider === 'off'
+        ? null
+        : env.esignProvider.toUpperCase();
+
+  const providerMismatch = Boolean(
+    pinnedProvider && expectedProviderName && pinnedProvider !== expectedProviderName
+  );
+  const firstPartySigningEnabled =
+    env.esignProvider === 'first_party' && (!pinnedProvider || pinnedProvider === 'ADZUNOVA_FIRST_PARTY');
+  const esignConfigured = env.esignConfigured && !providerMismatch;
+
+  let esignMessage: string | null = null;
+  if (providerMismatch) {
+    esignMessage = `This agreement version is pinned to ${pinnedProvider} and cannot switch to ${env.esignProvider}.`;
+  } else if (!env.esignConfigured) {
+    esignMessage = env.esignDiagnosticReason || 'E-sign is currently unavailable.';
+  }
+
+  return {
+    pinnedProvider,
+    firstPartySigningEnabled,
+    esignConfigured,
+    esignProvider: env.esignProvider,
+    esignMessage,
+  };
+}
+
+function resolveSignerDefaults(
+  session: AuthSession,
+  booking: NonNullable<Awaited<ReturnType<typeof getBookingById>>>
+) {
+  if (session.user.role === 'BRAND') {
+    const authorizedSignatory =
+      session.profile?.contactName?.trim() ||
+      session.user.displayName?.trim() ||
+      session.profile?.billingContact?.name?.trim() ||
+      '';
+    const city = session.profile?.legalAddress?.city?.trim() || '';
+    const state = session.profile?.legalAddress?.state?.trim() || '';
+    const suggestedPlace = [city, state].filter(Boolean).join(', ');
+    return {
+      authorizedSignatory: authorizedSignatory || null,
+      suggestedSignerName: authorizedSignatory,
+      suggestedPlace,
+    };
+  }
+  const creatorDisplay =
+    session.profile?.displayName?.trim() ||
+    session.user.displayName?.trim() ||
+    booking.creatorName?.trim() ||
+    '';
+  return {
+    authorizedSignatory: null,
+    suggestedSignerName: creatorDisplay,
+    suggestedPlace: '',
   };
 }
 
@@ -63,8 +149,9 @@ export async function GET(
 
     const agreement = await getActiveAgreementForBooking(id);
     const allVersions = await listAgreementsForBooking(id);
-    const env = loadPaymentsEnv();
     const { templateLegalStatus, templateApprovalReasons } = resolveTemplateReadiness(agreement);
+    const signingCaps = resolveAgreementSigningCapabilities(agreement);
+    const signerDefaults = resolveSignerDefaults(session, booking);
     return NextResponse.json({
       agreement,
       versions: allVersions.map((v) => ({
@@ -76,11 +163,10 @@ export async function GET(
       })),
       templateLegalStatus,
       templateApprovalReasons,
-      esignConfigured: env.esignConfigured,
-      esignProvider: env.esignProvider,
-      esignMessage: env.esignConfigured
-        ? null
-        : env.esignDiagnosticReason || 'E-sign is currently unavailable.',
+      consentVersion: FIRST_PARTY_CONSENT_VERSION,
+      consentText: FIRST_PARTY_CONSENT_TEXT,
+      ...signerDefaults,
+      ...signingCaps,
     });
   } catch (err) {
     const problem = toProblemDetails(err);
@@ -105,8 +191,9 @@ export async function POST(
       actorRole: session.user.role,
     });
     const booking = await getBookingById(id);
-    const env = loadPaymentsEnv();
     const { templateLegalStatus, templateApprovalReasons } = resolveTemplateReadiness(result.agreement);
+    const signingCaps = resolveAgreementSigningCapabilities(result.agreement);
+    const signerDefaults = booking ? resolveSignerDefaults(session, booking) : {};
     return NextResponse.json(
       {
         agreement: result.agreement,
@@ -114,11 +201,10 @@ export async function POST(
         created: result.created,
         templateLegalStatus,
         templateApprovalReasons,
-        esignConfigured: env.esignConfigured,
-        esignProvider: env.esignProvider,
-        esignMessage: env.esignConfigured
-          ? null
-          : env.esignDiagnosticReason || 'E-sign is currently unavailable.',
+        consentVersion: FIRST_PARTY_CONSENT_VERSION,
+        consentText: FIRST_PARTY_CONSENT_TEXT,
+        ...signerDefaults,
+        ...signingCaps,
       },
       { status: result.created ? 201 : 200 }
     );
