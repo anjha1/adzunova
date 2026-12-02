@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import {
+  checkPaymentsHealth,
   runDuePaymentTimers,
   runPaymentReconciliation,
 } from '@adzunova/payments-db';
@@ -35,7 +36,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const body = (await req.json().catch(() => ({}))) as { maxTicks?: number };
+  const body = (await req.json().catch(() => ({}))) as { maxTicks?: number; dryRun?: boolean };
+  if (body?.dryRun === true) {
+    const health = await checkPaymentsHealth();
+    return NextResponse.json({
+      ok: health.configured && health.reachable,
+      dryRun: true,
+      health,
+    });
+  }
+
   const maxTicks = Number.isInteger(body?.maxTicks) ? Math.min(Math.max(body.maxTicks!, 1), 25) : 10;
 
   const worker = new PaymentsWorker(`cron-${crypto.randomUUID().slice(0, 8)}`);
