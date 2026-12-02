@@ -168,7 +168,20 @@ export async function createUploadSession(params: {
   const ttlSeconds = getUploadPresignTtl();
 
   if (existing) {
-    if (existing.status === 'COMPLETED' && existing.result) {
+    const staleDevResult =
+      !signer.runtime.isDevTarget &&
+      existing.result &&
+      (String(existing.result.bucket || '').includes('dev') ||
+        String(existing.result.publicUrl || '').startsWith('/api/storage/dev-public'));
+
+    if (staleDevResult) {
+      await sessions.updateOne(
+        { _id: existing._id },
+        { $set: { idempotencyKey: `${params.idempotencyKey}:stale:${existing.sessionUuid}`, updatedAt: new Date() } }
+      );
+    }
+
+    if (existing.status === 'COMPLETED' && existing.result && !staleDevResult) {
       return {
         sessionId: existing.sessionUuid,
         mode: existing.mode,
