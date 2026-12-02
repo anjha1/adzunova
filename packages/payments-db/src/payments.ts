@@ -4,6 +4,7 @@ import { getPaymentsMongoClient, getPaymentsMongoDb } from './client';
 import { appendPaymentAuditEvent } from './audit';
 import { enqueueOutboxEvent } from './outbox';
 import { postLedgerEntry } from './ledger';
+import { MongoQueueAdapter } from './queue-port';
 import { assertValidBookingTransition, type BookingStatus } from './bookings';
 import { AppProblemError } from '@adzunova/problem-details';
 
@@ -982,6 +983,9 @@ export async function getBookingPaymentSummary(params: {
   holdOrSettlementStatus: string;
   routeTransferStatus?: string | null;
   settlementStatus?: string | null;
+  refundStatus?: string | null;
+  refundedPaise?: string;
+  pendingTimerDecision?: string | null;
   roleAmountPaise: string;
   currency: string;
 }> {
@@ -1027,6 +1031,17 @@ export async function getBookingPaymentSummary(params: {
   const routeTransfer = await db
     .collection('pay_route_transfers')
     .findOne({ bookingId: params.bookingId }, { sort: { createdAt: -1 } });
+  const latestRefund = await db
+    .collection('pay_refunds')
+    .findOne({ bookingId: params.bookingId }, { sort: { createdAt: -1 } });
+  const confirmedRefunds = await db
+    .collection('pay_refunds')
+    .find({ bookingId: params.bookingId, status: 'CONFIRMED' })
+    .toArray();
+  const refundedPaise = confirmedRefunds.reduce(
+    (sum, r) => sum + fromBsonInt64(r.amountPaise),
+    BigInt(0)
+  );
 
   return {
     bookingStatus: String(booking.status) as BookingStatus,
@@ -1036,6 +1051,9 @@ export async function getBookingPaymentSummary(params: {
     holdOrSettlementStatus: attempt?.holdOrSettlementStatus ?? 'NONE',
     routeTransferStatus: routeTransfer ? String(routeTransfer.releaseStatus ?? routeTransfer.status ?? null) : null,
     settlementStatus: routeTransfer ? String(routeTransfer.settlementStatus ?? 'PENDING') : null,
+    refundStatus: latestRefund ? String(latestRefund.status) : null,
+    refundedPaise: refundedPaise.toString(),
+    pendingTimerDecision: booking.pendingTimerDecision ? String(booking.pendingTimerDecision) : null,
     roleAmountPaise,
     currency: attempt?.currency ?? 'INR',
     holdNote:
@@ -1404,7 +1422,12 @@ export async function processRouteWebhookEvent(input: {
   onHold: boolean;
   payloadHash: string;
 }): Promise<{
-  outcome: 'SETTLED_VIA_ROUTE' | 'DUPLICATE' | 'RECONCILIATION_REQUIRED' | 'IGNORED';
+  outcome:
+    | 'SETTLED_VIA_ROUTE'
+    | 'TRANSFER_RELEASED_SETTLEMENT_PENDING'
+    | 'DUPLICATE'
+    | 'RECONCILIATION_REQUIRED'
+    | 'IGNORED';
   bookingId?: string;
   detail: string;
 }> {
@@ -1485,6 +1508,32 @@ export async function processRouteWebhookEvent(input: {
     return { outcome: 'IGNORED', bookingId, detail: 'Transfer still on hold.' };
   }
 
+  if (input.eventType === 'transfer.processed') {
+    await db.collection('pay_route_transfers').updateOne(
+      { transferId: input.transferId },
+      {
+        $set: {
+          onHold: false,
+          status: input.providerStatus,
+          releaseStatus: 'RELEASED',
+          settlementStatus:
+            transfer.settlementStatus === 'SETTLED' ? 'SETTLED' : 'PENDING',
+          updatedAt: now,
+        },
+      }
+    );
+    await db.collection('pay_webhook_events').updateOne(
+      { eventId: input.eventId },
+      { $set: { status: 'PROCESSED', processedAt: now } }
+    );
+    return {
+      outcome: 'TRANSFER_RELEASED_SETTLEMENT_PENDING',
+      bookingId,
+      detail: `Transfer ${input.transferId} processed; awaiting settlement.processed confirmation.`,
+    };
+  }
+
+  // Only settlement.processed confirms actual settlement
   const booking = await db.collection('pay_bookings').findOne({ bookingId });
   if (booking) {
     await postLedgerEntry({
@@ -1493,7 +1542,7 @@ export async function processRouteWebhookEvent(input: {
       eventType: 'ROUTE_SETTLEMENT_CONFIRMED',
       actorId: 'webhook:razorpay',
       actorRole: 'SYSTEM',
-      reason: `Razorpay Route transfer ${input.transferId} settled`,
+      reason: `Razorpay Route settlement confirmed for transfer ${input.transferId}`,
       lines: [
         {
           accountCode: 'ESCROW_HELD',
@@ -1542,4 +1591,556 @@ export async function processRouteWebhookEvent(input: {
     bookingId,
     detail: `Transfer ${input.transferId} confirmed settled.`,
   };
+}
+
+export const PAYMENT_TIMER_POLICY_VERSION = 'timer_v1_2026_12';
+
+export const PAYMENT_TIMER_RULES = {
+  PAYMENT_EXPIRE_48H: {
+    policyVersion: PAYMENT_TIMER_POLICY_VERSION,
+    startEvent: 'SIGNED',
+    deadlineHours: 48,
+    eligibleStates: ['SIGNED', 'PAYMENT_PENDING'] as const,
+    requiresApproval: false,
+  },
+  AUTO_RELEASE_HOLD_7D: {
+    policyVersion: PAYMENT_TIMER_POLICY_VERSION,
+    startEvent: 'COMPLETED',
+    deadlineHours: 168,
+    eligibleStates: ['COMPLETED'] as const,
+    requiresApproval: false,
+  },
+  AUTO_REFUND_NO_DELIVERY: {
+    policyVersion: PAYMENT_TIMER_POLICY_VERSION,
+    startEvent: 'FUNDS_SECURED',
+    graceHoursAfterDeliveryDate: 24,
+    eligibleStates: ['FUNDS_SECURED', 'IN_PRODUCTION'] as const,
+    requiresApproval: true,
+    pendingDecision: 'Q-04: Auto-refund rules and cancellation percentages pending counsel approval.',
+  },
+} as const;
+
+export async function scheduleBookingPaymentTimers(params: {
+  bookingId: string;
+  nowOverride?: Date;
+  autoRefundPolicyApproved?: boolean;
+}): Promise<{ timerPolicyVersion: string; paymentExpiresAt: string | null; autoReleaseAt: string | null; autoRefundAt: string | null }> {
+  const db = await getPaymentsMongoDb();
+  const booking = await db.collection('pay_bookings').findOne({ bookingId: params.bookingId });
+  if (!booking) {
+    throw new AppProblemError({
+      status: 404,
+      code: 'BOOKING_NOT_FOUND',
+      title: 'Booking Not Found',
+      detail: `Booking ${params.bookingId} not found`,
+    });
+  }
+
+  const now = params.nowOverride ?? new Date();
+  const existingDeadlines = (booking.timerDeadlines as Record<string, unknown> | undefined) ?? {};
+  const paymentExpiresAt =
+    existingDeadlines.paymentExpiresAt
+      ? String(existingDeadlines.paymentExpiresAt)
+      : booking.status === 'SIGNED' || booking.status === 'PAYMENT_PENDING'
+        ? new Date(now.getTime() + PAYMENT_TIMER_RULES.PAYMENT_EXPIRE_48H.deadlineHours * 3600_000).toISOString()
+        : null;
+  const autoReleaseAt =
+    existingDeadlines.autoReleaseAt
+      ? String(existingDeadlines.autoReleaseAt)
+      : booking.completedAt
+        ? new Date(
+            new Date(booking.completedAt as Date | string).getTime() +
+              PAYMENT_TIMER_RULES.AUTO_RELEASE_HOLD_7D.deadlineHours * 3600_000
+          ).toISOString()
+        : null;
+  const deliveryBase = booking.deliveryDate ? new Date(`${String(booking.deliveryDate)}T23:59:59+05:30`) : null;
+  const autoRefundAt =
+    existingDeadlines.autoRefundAt
+      ? String(existingDeadlines.autoRefundAt)
+      : deliveryBase && !Number.isNaN(deliveryBase.getTime())
+        ? new Date(
+            deliveryBase.getTime() +
+              PAYMENT_TIMER_RULES.AUTO_REFUND_NO_DELIVERY.graceHoursAfterDeliveryDate * 3600_000
+          ).toISOString()
+        : null;
+
+  const autoRefundApproved =
+    typeof booking.autoRefundPolicyApproved === 'boolean'
+      ? booking.autoRefundPolicyApproved
+      : Boolean(params.autoRefundPolicyApproved);
+
+  await db.collection('pay_bookings').updateOne(
+    { bookingId: params.bookingId },
+    {
+      $set: {
+        timerPolicyVersion: booking.timerPolicyVersion ?? PAYMENT_TIMER_POLICY_VERSION,
+        autoRefundPolicyApproved: autoRefundApproved,
+        pendingTimerDecision: autoRefundApproved
+          ? null
+          : PAYMENT_TIMER_RULES.AUTO_REFUND_NO_DELIVERY.pendingDecision,
+        timerDeadlines: {
+          paymentExpiresAt,
+          autoReleaseAt,
+          autoRefundAt,
+        },
+        updatedAt: now,
+      },
+    }
+  );
+
+  const queue = new MongoQueueAdapter();
+  if (autoReleaseAt) {
+    await queue.enqueue({
+      queueName: 'payments_default',
+      jobType: 'AUTO_RELEASE_HOLD',
+      dedupKey: `timer:auto_release:${params.bookingId}`,
+      payload: { bookingId: params.bookingId },
+      runAt: new Date(autoReleaseAt),
+    });
+  }
+  if (autoRefundAt && autoRefundApproved) {
+    await queue.enqueue({
+      queueName: 'payments_default',
+      jobType: 'AUTO_REFUND_DELIVERY',
+      dedupKey: `timer:auto_refund:${params.bookingId}`,
+      payload: { bookingId: params.bookingId },
+      runAt: new Date(autoRefundAt),
+    });
+  }
+
+  return {
+    timerPolicyVersion: String(booking.timerPolicyVersion ?? PAYMENT_TIMER_POLICY_VERSION),
+    paymentExpiresAt,
+    autoReleaseAt,
+    autoRefundAt,
+  };
+}
+
+export async function requestAndExecuteBookingRefund(input: {
+  bookingId: string;
+  actorId: string;
+  actorRole: 'BRAND' | 'CREATOR' | 'ADMIN' | 'SYSTEM';
+  approvedBy?: string | null;
+  amountPaiseOverride?: bigint;
+  reason: string;
+  allowDuringDisputeResolution?: boolean;
+  gateway: {
+    createRefund(p: {
+      paymentId: string;
+      amountPaise: bigint;
+      reverseTransfer?: boolean;
+      notes?: Record<string, string>;
+    }): Promise<{ id: string; paymentId: string; amount: number; currency: string; status: string }>;
+    fetchPaymentRefunds(
+      paymentId: string
+    ): Promise<Array<{ id: string; paymentId: string; amount: number; currency: string; status: string }>>;
+  };
+}): Promise<{
+  refundId: string;
+  providerRefundId: string;
+  status: 'PROCESSING' | 'CONFIRMED' | 'FAILED';
+  amountPaise: string;
+  reconciledAfterTimeout: boolean;
+}> {
+  const db = await getPaymentsMongoDb();
+  const booking = await db.collection('pay_bookings').findOne({ bookingId: input.bookingId });
+  if (!booking) {
+    throw new AppProblemError({
+      status: 404,
+      code: 'BOOKING_NOT_FOUND',
+      title: 'Booking Not Found',
+      detail: `Booking ${input.bookingId} not found`,
+    });
+  }
+
+  // Maker-checker enforcement for manual admin refunds
+  if (input.actorRole === 'ADMIN') {
+    if (!input.approvedBy || input.approvedBy.trim() === '' || input.approvedBy === input.actorId) {
+      throw new AppProblemError({
+        status: 409,
+        code: 'MAKER_CHECKER_REQUIRED',
+        title: 'Maker-Checker Approval Required',
+        detail: 'Admin-initiated refunds require approval from a different admin (approvedBy !== actorId).',
+      });
+    }
+  }
+
+  if (Boolean(booking.isFrozen) && !input.allowDuringDisputeResolution) {
+    throw new AppProblemError({
+      status: 409,
+      code: 'REFUND_BLOCKED_BY_FREEZE',
+      title: 'Refund Blocked',
+      detail: 'Booking is frozen/disputed. Resolve the dispute with maker-checker approval before refunding.',
+    });
+  }
+
+  const attempt = await db
+    .collection('pay_payment_attempts')
+    .findOne({ bookingId: input.bookingId, status: 'CAPTURED' }, { sort: { createdAt: -1 } });
+
+  if (!attempt || !attempt.providerPaymentId) {
+    throw new AppProblemError({
+      status: 409,
+      code: 'NO_CAPTURED_PAYMENT_FOR_REFUND',
+      title: 'No Captured Payment',
+      detail: 'Cannot refund a booking without a captured provider payment.',
+    });
+  }
+
+  const capturedPaise = fromBsonInt64(attempt.amountPaise);
+  const priorRefunds = await db
+    .collection('pay_refunds')
+    .find({
+      bookingId: input.bookingId,
+      status: { $in: ['REQUESTED', 'PROCESSING', 'CONFIRMED'] },
+    })
+    .toArray();
+  const alreadyRefundedOrInFlight = priorRefunds.reduce(
+    (sum, r) => sum + fromBsonInt64(r.amountPaise),
+    BigInt(0)
+  );
+  const eligiblePaise = capturedPaise - alreadyRefundedOrInFlight;
+  const targetPaise = input.amountPaiseOverride ?? eligiblePaise;
+
+  if (targetPaise <= BigInt(0) || targetPaise > eligiblePaise) {
+    throw new AppProblemError({
+      status: 409,
+      code: 'INSUFFICIENT_REFUNDABLE_BALANCE',
+      title: 'Invalid Refund Amount',
+      detail: `Requested refund (${targetPaise.toString()} paise) exceeds eligible balance (${eligiblePaise.toString()} paise).`,
+    });
+  }
+
+  const routeTransfer = await db
+    .collection('pay_route_transfers')
+    .findOne({ bookingId: input.bookingId }, { sort: { createdAt: -1 } });
+  const reverseTransfer = Boolean(routeTransfer);
+
+  const refundId = `rfnd_${crypto.randomUUID()}`;
+  const operationId = `refund:${input.bookingId}:${attempt.attemptId}:${priorRefunds.length + 1}`;
+  const paymentId = String(attempt.providerPaymentId);
+  const now = new Date();
+
+  await db.collection('pay_refunds').insertOne({
+    refundId,
+    operationId,
+    bookingId: input.bookingId,
+    attemptId: String(attempt.attemptId),
+    paymentId,
+    amountPaise: Long.fromBigInt(targetPaise),
+    currency: String(attempt.currency || 'INR'),
+    status: 'REQUESTED',
+    providerRefundId: null,
+    reverseTransfer,
+    reason: input.reason.slice(0, 240),
+    requestedBy: input.actorId,
+    requestedRole: input.actorRole,
+    approvedBy: input.approvedBy ?? null,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  let reconciledAfterTimeout = false;
+  let providerRes: { id: string; paymentId: string; amount: number; currency: string; status: string };
+  try {
+    providerRes = await input.gateway.createRefund({
+      paymentId,
+      amountPaise: targetPaise,
+      reverseTransfer,
+      notes: { bookingId: input.bookingId, refundId, operationId },
+    });
+  } catch {
+    const existingList = await input.gateway.fetchPaymentRefunds(paymentId);
+    const matched = existingList.find((r) => BigInt(r.amount) === targetPaise);
+    if (matched) {
+      providerRes = matched;
+      reconciledAfterTimeout = true;
+    } else {
+      await db.collection('pay_refunds').updateOne(
+        { refundId },
+        { $set: { status: 'FAILED', updatedAt: new Date() } }
+      );
+      throw new AppProblemError({
+        status: 502,
+        code: 'REFUND_PROVIDER_TIMEOUT',
+        title: 'Refund Provider Unavailable',
+        detail: 'Refund call timed out and no matching refund was found on Razorpay.',
+      });
+    }
+  }
+
+  const mappedStatus =
+    providerRes.status === 'failed'
+      ? 'FAILED'
+      : 'PROCESSING';
+
+  await db.collection('pay_refunds').updateOne(
+    { refundId },
+    {
+      $set: {
+        providerRefundId: providerRes.id,
+        status: mappedStatus,
+        updatedAt: new Date(),
+      },
+    }
+  );
+
+  await appendPaymentAuditEvent({
+    actorId: input.actorId,
+    actorRole: input.actorRole === 'ADMIN' ? 'ADMIN' : input.actorRole === 'CREATOR' ? 'CREATOR' : input.actorRole === 'BRAND' ? 'BRAND' : 'SYSTEM',
+    action: 'BOOKING_REFUND_REQUESTED',
+    resourceType: 'BOOKING',
+    resourceId: input.bookingId,
+    payload: {
+      refundId,
+      providerRefundId: providerRes.id,
+      amountPaise: targetPaise.toString(),
+      reverseTransfer,
+      approvedBy: input.approvedBy ?? null,
+      reconciledAfterTimeout,
+    },
+  });
+
+  return {
+    refundId,
+    providerRefundId: providerRes.id,
+    status: mappedStatus,
+    amountPaise: targetPaise.toString(),
+    reconciledAfterTimeout,
+  };
+}
+
+export async function processRefundWebhookEvent(input: {
+  eventId: string;
+  eventType: 'refund.processed' | 'refund.failed';
+  refundId: string;
+  paymentId: string;
+  amountPaise: bigint;
+  currency: string;
+  payloadHash: string;
+}): Promise<{
+  outcome: 'REFUND_CONFIRMED' | 'REFUND_FAILED' | 'DUPLICATE' | 'IGNORED';
+  bookingId?: string;
+  detail: string;
+}> {
+  const db = await getPaymentsMongoDb();
+  const now = new Date();
+  const existingEvent = await db.collection('pay_webhook_events').findOne({ eventId: input.eventId });
+  if (existingEvent && existingEvent.status === 'PROCESSED') {
+    return { outcome: 'DUPLICATE', detail: `Webhook event ${input.eventId} already processed.` };
+  }
+
+  if (!existingEvent) {
+    try {
+      await db.collection('pay_webhook_events').insertOne({
+        eventId: input.eventId,
+        provider: 'RAZORPAY',
+        eventType: input.eventType,
+        orderId: null,
+        paymentId: input.paymentId,
+        refundId: input.refundId,
+        amountPaise: Long.fromBigInt(input.amountPaise),
+        currency: input.currency,
+        payloadHash: input.payloadHash,
+        status: 'RECEIVED',
+        businessOpId: `refund_event:${input.refundId}`,
+        errorDetail: null,
+        processedAt: null,
+        createdAt: now,
+      });
+    } catch (err: unknown) {
+      if ((err as { code?: number })?.code === 11000) {
+        return { outcome: 'DUPLICATE', detail: `Webhook event ${input.eventId} already recorded.` };
+      }
+      throw err;
+    }
+  }
+
+  const refundDoc = await db.collection('pay_refunds').findOne({
+    $or: [{ providerRefundId: input.refundId }, { refundId: input.refundId }],
+  });
+  if (!refundDoc) {
+    await db.collection('pay_webhook_events').updateOne(
+      { eventId: input.eventId },
+      { $set: { status: 'IGNORED', errorDetail: 'Unknown refundId', processedAt: now } }
+    );
+    return { outcome: 'IGNORED', detail: `Unknown refund ${input.refundId}` };
+  }
+
+  const bookingId = String(refundDoc.bookingId);
+  if (input.eventType === 'refund.failed') {
+    await db.collection('pay_refunds').updateOne(
+      { refundId: refundDoc.refundId },
+      { $set: { status: 'FAILED', updatedAt: now } }
+    );
+    await db.collection('pay_webhook_events').updateOne(
+      { eventId: input.eventId },
+      { $set: { status: 'PROCESSED', processedAt: now } }
+    );
+    return { outcome: 'REFUND_FAILED', bookingId, detail: `Refund ${input.refundId} failed.` };
+  }
+
+  const expectedPaise = fromBsonInt64(refundDoc.amountPaise);
+  const booking = await db.collection('pay_bookings').findOne({ bookingId });
+  if (booking) {
+    await postLedgerEntry({
+      idempotencyKey: `refund_confirmed:${input.refundId}`,
+      bookingId,
+      eventType: 'REFUND_CONFIRMED',
+      actorId: 'webhook:razorpay',
+      actorRole: 'SYSTEM',
+      reason: `Razorpay refund ${input.refundId} confirmed`,
+      lines: [
+        {
+          accountCode: 'ESCROW_HELD',
+          ownerType: 'PLATFORM',
+          ownerId: 'adzunova',
+          currency: input.currency,
+          direction: 'DEBIT',
+          amountPaise: expectedPaise,
+        },
+        {
+          accountCode: 'REFUND_PAYABLE',
+          ownerType: 'BRAND',
+          ownerId: String(booking.brandId),
+          currency: input.currency,
+          direction: 'CREDIT',
+          amountPaise: expectedPaise,
+        },
+      ],
+    });
+  }
+
+  await db.collection('pay_refunds').updateOne(
+    { refundId: refundDoc.refundId },
+    { $set: { status: 'CONFIRMED', confirmedAt: now, updatedAt: now } }
+  );
+  await db.collection('pay_webhook_events').updateOne(
+    { eventId: input.eventId },
+    { $set: { status: 'PROCESSED', processedAt: now } }
+  );
+
+  return { outcome: 'REFUND_CONFIRMED', bookingId, detail: `Refund ${input.refundId} confirmed.` };
+}
+
+export async function runDuePaymentTimers(params: {
+  nowOverride?: Date;
+  workerId?: string;
+  releaseAdapter?: {
+    releaseTransferHold(transferId: string): Promise<{ onHold?: boolean; status?: string }>;
+    fetchTransfer(transferId: string): Promise<{ onHold?: boolean; status?: string; settlementStatus?: string | null }>;
+  };
+  refundGateway?: Parameters<typeof requestAndExecuteBookingRefund>[0]['gateway'];
+}): Promise<{
+  expiredCount: number;
+  releasedCount: number;
+  refundedCount: number;
+  blockedCount: number;
+}> {
+  const db = await getPaymentsMongoDb();
+  const now = params.nowOverride ?? new Date();
+  let expiredCount = 0;
+  let releasedCount = 0;
+  let refundedCount = 0;
+  let blockedCount = 0;
+
+  // 1. Payment window expiry (48h) — includes legacy records without timerDeadlines
+  const pendingPayBookings = await db
+    .collection('pay_bookings')
+    .find({ status: { $in: ['SIGNED', 'PAYMENT_PENDING'] } })
+    .toArray();
+
+  for (const b of pendingPayBookings) {
+    const bookingId = String(b.bookingId);
+    const captured = await db
+      .collection('pay_payment_attempts')
+      .findOne({ bookingId, status: 'CAPTURED' });
+    if (captured || Boolean(b.isFrozen)) continue;
+
+    const deadlines = (b.timerDeadlines as Record<string, unknown> | undefined) ?? {};
+    const expIso = deadlines.paymentExpiresAt ?? b.expiresAt;
+    if (!expIso || now.getTime() < new Date(String(expIso)).getTime()) continue;
+
+    const updated = await db.collection('pay_bookings').findOneAndUpdate(
+      { bookingId, version: Number(b.version ?? 1), status: { $in: ['SIGNED', 'PAYMENT_PENDING'] } },
+      { $set: { status: 'EXPIRED', isOpen: false, updatedAt: now }, $inc: { version: 1 } }
+    );
+    if (updated) {
+      expiredCount += 1;
+      await appendPaymentAuditEvent({
+        actorId: params.workerId ?? 'system:timer',
+        actorRole: 'SYSTEM',
+        action: 'PAYMENT_WINDOW_EXPIRED',
+        resourceType: 'BOOKING',
+        resourceId: bookingId,
+        payload: { policyVersion: String(b.timerPolicyVersion ?? PAYMENT_TIMER_POLICY_VERSION) },
+      });
+    }
+  }
+
+  // 2. Auto-release hold after 7 days on COMPLETED bookings (respects dispute freeze & CAPTURED_NO_ROUTE)
+  if (params.releaseAdapter) {
+    const completedBookings = await db
+      .collection('pay_bookings')
+      .find({ status: 'COMPLETED' })
+      .toArray();
+    for (const b of completedBookings) {
+      const bookingId = String(b.bookingId);
+      const deadlines = (b.timerDeadlines as Record<string, unknown> | undefined) ?? {};
+      const relIso =
+        deadlines.autoReleaseAt ??
+        (b.completedAt
+          ? new Date(
+              new Date(b.completedAt as Date | string).getTime() +
+                PAYMENT_TIMER_RULES.AUTO_RELEASE_HOLD_7D.deadlineHours * 3600_000
+            ).toISOString()
+          : null);
+      if (!relIso || now.getTime() < new Date(String(relIso)).getTime()) continue;
+
+      try {
+        const res = await releaseRouteHoldForBooking({
+          bookingId,
+          actorId: params.workerId ?? 'system:timer',
+          actorRole: 'SYSTEM',
+          releaseAdapter: params.releaseAdapter,
+        });
+        if (res.releaseStatus === 'RELEASE_REQUESTED') releasedCount += 1;
+      } catch {
+        blockedCount += 1;
+      }
+    }
+  }
+
+  // 3. Auto-refund on missed delivery deadline (only if autoRefundPolicyApproved === true)
+  if (params.refundGateway) {
+    const fundedBookings = await db
+      .collection('pay_bookings')
+      .find({ status: { $in: ['FUNDS_SECURED', 'IN_PRODUCTION'] } })
+      .toArray();
+    for (const b of fundedBookings) {
+      const bookingId = String(b.bookingId);
+      if (!b.autoRefundPolicyApproved) {
+        blockedCount += 1;
+        continue;
+      }
+      const deadlines = (b.timerDeadlines as Record<string, unknown> | undefined) ?? {};
+      const refIso = deadlines.autoRefundAt;
+      if (!refIso || now.getTime() < new Date(String(refIso)).getTime()) continue;
+
+      try {
+        await requestAndExecuteBookingRefund({
+          bookingId,
+          actorId: params.workerId ?? 'system:timer',
+          actorRole: 'SYSTEM',
+          reason: 'Auto-refund triggered: creator missed delivery deadline',
+          gateway: params.refundGateway,
+        });
+        refundedCount += 1;
+      } catch {
+        blockedCount += 1;
+      }
+    }
+  }
+
+  return { expiredCount, releasedCount, refundedCount, blockedCount };
 }

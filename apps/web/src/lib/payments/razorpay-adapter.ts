@@ -24,6 +24,14 @@ export interface RazorpayTransferResult {
   settlementStatus?: string | null;
 }
 
+export interface RazorpayRefundResult {
+  id: string;
+  paymentId: string;
+  amount: number;
+  currency: string;
+  status: 'pending' | 'processed' | 'failed';
+}
+
 export interface PaymentGatewayPort {
   createOrder(input: {
     amountPaise: bigint;
@@ -44,6 +52,14 @@ export interface PaymentGatewayPort {
   fetchPaymentTransfers(paymentId: string): Promise<RazorpayTransferResult[]>;
   releaseTransferHold(transferId: string): Promise<RazorpayTransferResult>;
   fetchTransfer(transferId: string): Promise<RazorpayTransferResult>;
+  createRefund(input: {
+    paymentId: string;
+    amountPaise: bigint;
+    reverseTransfer?: boolean;
+    notes?: Record<string, string>;
+  }): Promise<RazorpayRefundResult>;
+  fetchRefund(refundId: string): Promise<RazorpayRefundResult>;
+  fetchPaymentRefunds(paymentId: string): Promise<RazorpayRefundResult[]>;
   verifyCheckoutSignature(input: {
     orderId: string;
     paymentId: string;
@@ -333,6 +349,102 @@ export class RazorpayGatewayAdapter implements PaymentGatewayPort {
       status: String(data.status || ''),
       settlementStatus: data.settlement_status ? String(data.settlement_status) : null,
     };
+  }
+
+  async createRefund(input: {
+    paymentId: string;
+    amountPaise: bigint;
+    reverseTransfer?: boolean;
+    notes?: Record<string, string>;
+  }): Promise<RazorpayRefundResult> {
+    const creds = this.getTestCredentials();
+    const auth = `Basic ${Buffer.from(`${creds.keyId}:${creds.keySecret}`).toString('base64')}`;
+    const res = await fetch(
+      `https://api.razorpay.com/v1/payments/${encodeURIComponent(input.paymentId)}/refund`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: auth,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: Number(input.amountPaise),
+          speed: 'normal',
+          ...(input.reverseTransfer ? { reverse_all: 1 } : {}),
+          ...(input.notes ? { notes: input.notes } : {}),
+        }),
+        signal: AbortSignal.timeout(10_000),
+      }
+    );
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      const errObj = data.error as Record<string, unknown> | undefined;
+      throw new AppProblemError({
+        status: res.status >= 500 ? 502 : 400,
+        code: 'RAZORPAY_REFUND_FAILED',
+        title: 'Razorpay Refund Failed',
+        detail: scrubSecrets(String(errObj?.description || 'Failed to initiate Razorpay refund.')),
+      });
+    }
+    return {
+      id: String(data.id || ''),
+      paymentId: String(data.payment_id || input.paymentId),
+      amount: Number(data.amount ?? Number(input.amountPaise)),
+      currency: String(data.currency || 'INR'),
+      status: (String(data.status || 'pending') as 'pending' | 'processed' | 'failed'),
+    };
+  }
+
+  async fetchRefund(refundId: string): Promise<RazorpayRefundResult> {
+    const creds = this.getTestCredentials();
+    const auth = `Basic ${Buffer.from(`${creds.keyId}:${creds.keySecret}`).toString('base64')}`;
+    const res = await fetch(
+      `https://api.razorpay.com/v1/refunds/${encodeURIComponent(refundId)}`,
+      {
+        method: 'GET',
+        headers: { Authorization: auth },
+        signal: AbortSignal.timeout(10_000),
+      }
+    );
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      throw new AppProblemError({
+        status: 502,
+        code: 'RAZORPAY_FETCH_REFUND_FAILED',
+        title: 'Razorpay Refund Fetch Failed',
+        detail: 'Unable to fetch refund status from Razorpay.',
+      });
+    }
+    return {
+      id: String(data.id || refundId),
+      paymentId: String(data.payment_id || ''),
+      amount: Number(data.amount ?? 0),
+      currency: String(data.currency || 'INR'),
+      status: (String(data.status || 'pending') as 'pending' | 'processed' | 'failed'),
+    };
+  }
+
+  async fetchPaymentRefunds(paymentId: string): Promise<RazorpayRefundResult[]> {
+    const creds = this.getTestCredentials();
+    const auth = `Basic ${Buffer.from(`${creds.keyId}:${creds.keySecret}`).toString('base64')}`;
+    const res = await fetch(
+      `https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}/refunds`,
+      {
+        method: 'GET',
+        headers: { Authorization: auth },
+        signal: AbortSignal.timeout(10_000),
+      }
+    );
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) return [];
+    const items = Array.isArray(data.items) ? (data.items as Record<string, unknown>[]) : [];
+    return items.map((r) => ({
+      id: String(r.id || ''),
+      paymentId: String(r.payment_id || paymentId),
+      amount: Number(r.amount ?? 0),
+      currency: String(r.currency || 'INR'),
+      status: (String(r.status || 'pending') as 'pending' | 'processed' | 'failed'),
+    }));
   }
 
   verifyCheckoutSignature(input: {

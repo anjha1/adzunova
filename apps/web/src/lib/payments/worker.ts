@@ -7,7 +7,10 @@ import {
   checkPaymentsHealth,
   closePaymentsDb,
   processDeliverableReviewSlaJob,
+  releaseRouteHoldForBooking,
+  requestAndExecuteBookingRefund,
 } from '@adzunova/payments-db';
+import { RazorpayGatewayAdapter } from './razorpay-adapter';
 import { scrubSecrets } from '@adzunova/problem-details';
 
 export interface WorkerTickResult {
@@ -62,6 +65,25 @@ export class PaymentsWorker {
             submissionId: payload.submissionId,
             version: payload.version,
             workerId: this.workerId,
+          });
+        } else if (job.jobType === 'AUTO_RELEASE_HOLD') {
+          const payload = JSON.parse(job.payloadJson) as { bookingId: string };
+          const gateway = new RazorpayGatewayAdapter();
+          await releaseRouteHoldForBooking({
+            bookingId: payload.bookingId,
+            actorId: this.workerId,
+            actorRole: 'SYSTEM',
+            releaseAdapter: gateway,
+          });
+        } else if (job.jobType === 'AUTO_REFUND_DELIVERY') {
+          const payload = JSON.parse(job.payloadJson) as { bookingId: string };
+          const gateway = new RazorpayGatewayAdapter();
+          await requestAndExecuteBookingRefund({
+            bookingId: payload.bookingId,
+            actorId: this.workerId,
+            actorRole: 'SYSTEM',
+            reason: 'Auto-refund triggered by missed delivery deadline',
+            gateway,
           });
         }
         await this.queue.ack(job.dedupKey, this.workerId);

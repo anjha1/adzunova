@@ -241,17 +241,41 @@ test('M6.2 Razorpay Route Hold, Release, Timeout Recovery, Dispute Block, and Se
     assert.equal(rel.reconciledAfterTimeout, true);
     assert.equal(rel.releaseStatus, 'RELEASE_REQUESTED');
 
-    // Settlement webhook (transfer.processed) -> SETTLED_VIA_ROUTE + duplicate idempotency
-    const settleEvtId = `evt_trf_proc_${Date.now()}`;
-    const settled1 = await processRouteWebhookEvent({
-      eventId: settleEvtId,
+    // 1) transfer.processed only confirms release, NOT settlement
+    const trfEvtId = `evt_trf_proc_${Date.now()}`;
+    const released = await processRouteWebhookEvent({
+      eventId: trfEvtId,
       eventType: 'transfer.processed',
       transferId,
       paymentId,
       amountPaise: BigInt(1000000),
       currency: 'INR',
       providerStatus: 'processed',
-      settlementStatus: 'processed',
+      settlementStatus: 'pending',
+      onHold: false,
+      payloadHash: 't'.repeat(64),
+    });
+    assert.equal(released.outcome, 'TRANSFER_RELEASED_SETTLEMENT_PENDING');
+
+    const midSummary = await getBookingPaymentSummary({
+      bookingId: booking.bookingId,
+      actorId: CREATOR_ID,
+      actorRole: 'CREATOR',
+    });
+    assert.equal(midSummary.holdOrSettlementStatus, 'ROUTE_HELD');
+    assert.equal(midSummary.settlementStatus, 'PENDING');
+
+    // 2) settlement.processed confirms actual settlement -> SETTLED_VIA_ROUTE + duplicate idempotency
+    const settleEvtId = `evt_settle_proc_${Date.now()}`;
+    const settled1 = await processRouteWebhookEvent({
+      eventId: settleEvtId,
+      eventType: 'settlement.processed',
+      transferId,
+      paymentId,
+      amountPaise: BigInt(1000000),
+      currency: 'INR',
+      providerStatus: 'processed',
+      settlementStatus: 'settled',
       onHold: false,
       payloadHash: 's'.repeat(64),
     });
@@ -259,13 +283,13 @@ test('M6.2 Razorpay Route Hold, Release, Timeout Recovery, Dispute Block, and Se
 
     const settledDup = await processRouteWebhookEvent({
       eventId: settleEvtId,
-      eventType: 'transfer.processed',
+      eventType: 'settlement.processed',
       transferId,
       paymentId,
       amountPaise: BigInt(1000000),
       currency: 'INR',
       providerStatus: 'processed',
-      settlementStatus: 'processed',
+      settlementStatus: 'settled',
       onHold: false,
       payloadHash: 's'.repeat(64),
     });

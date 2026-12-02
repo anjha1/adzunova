@@ -20,6 +20,9 @@ interface PaymentSummary {
   holdOrSettlementStatus?: string;
   routeTransferStatus?: string | null;
   settlementStatus?: string | null;
+  refundStatus?: string | null;
+  refundedPaise?: string;
+  pendingTimerDecision?: string | null;
   roleAmountPaise?: string;
   currency?: string;
   featurePaymentsEnabled: boolean;
@@ -252,8 +255,13 @@ export function BookingPaymentPanel({
             {summary.holdNote}
           </div>
           <div className="text-[11px] text-muted-foreground">
-            {`Payment Receipt: ${summary.receiptNumber ?? 'Issued'} · Hold/Settlement: ${summary.holdOrSettlementStatus ?? 'NONE'}${summary.routeTransferStatus ? ` (${summary.routeTransferStatus})` : ''} · Tax Invoice: ${summary.taxInvoiceStatus} (pending approved tax config)`}
+            {`Payment Receipt: ${summary.receiptNumber ?? 'Issued'} · Hold/Settlement: ${summary.holdOrSettlementStatus ?? 'NONE'}${summary.routeTransferStatus ? ` (${summary.routeTransferStatus})` : ''}${summary.refundStatus ? ` · Refund: ${summary.refundStatus} (${formatInrFromPaise(summary.refundedPaise)})` : ''} · Tax Invoice: ${summary.taxInvoiceStatus} (pending approved tax config)`}
           </div>
+          {summary.pendingTimerDecision && (
+            <div className="text-[11px] text-amber-700 dark:text-amber-300">
+              {`Pending Timer Policy: ${summary.pendingTimerDecision}`}
+            </div>
+          )}
         </div>
       ) : isCapturedHoldPending ? (
         <div className="space-y-1.5">
