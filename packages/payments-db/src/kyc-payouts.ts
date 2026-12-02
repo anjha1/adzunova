@@ -372,6 +372,63 @@ export async function addOrReplaceCreatorBankAccount(params: {
   };
 }
 
+export async function applyBankAccountValidationResult(params: {
+  creatorId: string;
+  bankAccountId: string;
+  expectedVersion: number;
+  validationStatus: 'VERIFIED' | 'FAILED';
+  validationProvider: string;
+  validationProviderRef?: string | null;
+  nowOverride?: Date;
+}): Promise<{ applied: boolean; reason: string }> {
+  const db = await getPaymentsMongoDb();
+  const now = params.nowOverride ?? new Date();
+  const updated = await db.collection('pay_creator_bank_accounts').findOneAndUpdate(
+    {
+      creatorId: params.creatorId,
+      bankAccountId: params.bankAccountId,
+      version: params.expectedVersion,
+      isActive: true,
+    },
+    {
+      $set: {
+        validationStatus: params.validationStatus,
+        validationProvider: params.validationProvider,
+        validationProviderRef: params.validationProviderRef ?? null,
+        pennyDropVerifiedAt: params.validationStatus === 'VERIFIED' ? now : null,
+        updatedAt: now,
+      },
+    },
+    { returnDocument: 'after' }
+  );
+
+  if (!updated) {
+    return {
+      applied: false,
+      reason: 'Stale or inactive bank account version; verification result ignored.',
+    };
+  }
+
+  await appendPaymentAuditEvent({
+    actorId: 'system:bank-validation',
+    actorRole: 'SYSTEM',
+    action: 'CREATOR_BANK_VALIDATION_APPLIED',
+    resourceType: 'CreatorBankAccount',
+    resourceId: params.bankAccountId,
+    payload: {
+      creatorId: params.creatorId,
+      version: params.expectedVersion,
+      validationStatus: params.validationStatus,
+      provider: params.validationProvider,
+    },
+  });
+
+  return {
+    applied: true,
+    reason: `Bank account v${params.expectedVersion} marked ${params.validationStatus}.`,
+  };
+}
+
 export async function evaluateAndReleaseBookingEarning(params: {
   bookingId: string;
   actorId: string;

@@ -1069,6 +1069,7 @@ export async function runPaymentReconciliation(staleThresholdMinutes = 30): Prom
   missingLedgerCount: number;
   staleAttemptCount: number;
   routeUnavailableCount: number;
+  recoveredTimersCount: number;
   openReconItemsCount: number;
 }> {
   const db = await getPaymentsMongoDb();
@@ -1150,6 +1151,23 @@ export async function runPaymentReconciliation(staleThresholdMinutes = 30): Prom
     );
   }
 
+  // Recover missing AUTO_RELEASE_HOLD timers if COMPLETED committed before timer scheduling
+  let recoveredTimersCount = 0;
+  const completedBookings = await db
+    .collection('pay_bookings')
+    .find({ status: 'COMPLETED', completedAt: { $ne: null } })
+    .toArray();
+  for (const cb of completedBookings) {
+    const bId = String(cb.bookingId);
+    const existingJob = await db
+      .collection('pay_queue_jobs')
+      .findOne({ dedupKey: `timer:auto_release:${bId}` });
+    if (!existingJob) {
+      await scheduleBookingPaymentTimers({ bookingId: bId });
+      recoveredTimersCount += 1;
+    }
+  }
+
   const openReconItemsCount = await db
     .collection('pay_reconciliation_items')
     .countDocuments({ status: 'OPEN' });
@@ -1158,6 +1176,7 @@ export async function runPaymentReconciliation(staleThresholdMinutes = 30): Prom
     missingLedgerCount,
     staleAttemptCount: staleAttempts.length,
     routeUnavailableCount,
+    recoveredTimersCount,
     openReconItemsCount,
   };
 }

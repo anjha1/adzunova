@@ -158,6 +158,7 @@ export {
   hashSensitiveFingerprint,
   upsertCreatorPanKyc,
   addOrReplaceCreatorBankAccount,
+  applyBankAccountValidationResult,
   evaluateAndReleaseBookingEarning,
   getCreatorWalletSummary,
   requestCreatorWithdrawal,
