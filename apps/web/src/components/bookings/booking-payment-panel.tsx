@@ -17,8 +17,24 @@ interface PaymentSummary {
   receiptNumber: string | null;
   taxInvoiceStatus: string;
   holdNote: string;
+  holdOrSettlementStatus?: string;
+  roleAmountPaise?: string;
+  currency?: string;
   featurePaymentsEnabled: boolean;
   razorpayMode: string;
+  razorpayWebhookConfigured?: boolean;
+}
+
+function formatInrFromPaise(paiseStr: string | undefined): string {
+  if (!paiseStr) return '—';
+  const paise = Number(paiseStr);
+  if (!Number.isFinite(paise)) return '—';
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(paise / 100);
 }
 
 interface BookingPaymentPanelProps {
@@ -64,7 +80,8 @@ export function BookingPaymentPanel({
   const shouldRender =
     bookingStatus === 'SIGNED' ||
     bookingStatus === 'PAYMENT_PENDING' ||
-    bookingStatus === 'FUNDS_SECURED';
+    bookingStatus === 'FUNDS_SECURED' ||
+    bookingStatus === 'COMPLETED';
 
   const loadSummary = useCallback(async () => {
     if (!shouldRender) return;
@@ -90,6 +107,20 @@ export function BookingPaymentPanel({
   useEffect(() => {
     void loadSummary();
   }, [loadSummary, bookingStatus]);
+
+  useEffect(() => {
+    if (summary?.latestAttempt?.status !== 'VERIFICATION_PENDING') return;
+    let ticks = 0;
+    const timer = setInterval(() => {
+      ticks += 1;
+      if (ticks > 20) {
+        clearInterval(timer);
+        return;
+      }
+      void loadSummary();
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [summary?.latestAttempt?.status, loadSummary]);
 
   if (!shouldRender) return null;
 
@@ -205,7 +236,15 @@ export function BookingPaymentPanel({
         </div>
       )}
 
-      {bookingStatus === 'FUNDS_SECURED' ? (
+      {summary.roleAmountPaise && (
+        <div className="text-[11px] text-muted-foreground">
+          {viewerRole === 'BRAND'
+            ? `Authorized Brand Total: ${formatInrFromPaise(summary.roleAmountPaise)}`
+            : `Creator Net Payout (before applicable TDS): ${formatInrFromPaise(summary.roleAmountPaise)}`}
+        </div>
+      )}
+
+      {bookingStatus === 'FUNDS_SECURED' || bookingStatus === 'COMPLETED' ? (
         <div className="space-y-1.5">
           <div className="p-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-medium">
             {summary.holdNote}
@@ -217,15 +256,26 @@ export function BookingPaymentPanel({
       ) : isCapturedHoldPending ? (
         <div className="space-y-1.5">
           <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 font-medium">
-            Payment received. Funds protection is pending.
+            Payment received. Funds protection is pending (Route unavailable; transfer and payout blocked).
           </div>
           <div className="text-[11px] text-muted-foreground">
             {`Payment Receipt: ${summary.receiptNumber ?? 'Issued'} · Tax Invoice: ${summary.taxInvoiceStatus} (pending approved tax config) · Creator work blocked until funds protection is verified.`}
           </div>
         </div>
       ) : attemptStatus === 'VERIFICATION_PENDING' ? (
+        <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 flex items-center justify-between gap-2">
+          <span>Payment verification pending. Creator work unlocks only after verified webhook confirmation.</span>
+          <button
+            type="button"
+            onClick={() => void loadSummary()}
+            className="underline font-semibold shrink-0"
+          >
+            Refresh status
+          </button>
+        </div>
+      ) : summary.featurePaymentsEnabled && summary.razorpayWebhookConfigured === false ? (
         <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300">
-          Payment verification pending. Creator work unlocks only after verified webhook confirmation.
+          Razorpay webhook secret is not configured on the server — checkout disabled.
         </div>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">

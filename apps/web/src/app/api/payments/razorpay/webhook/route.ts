@@ -1,7 +1,10 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { AppProblemError, toProblemDetails } from '@adzunova/problem-details';
-import { processVerifiedPaymentWebhook } from '@adzunova/payments-db';
+import {
+  processVerifiedPaymentWebhook,
+  recordFailedPaymentWebhook,
+} from '@adzunova/payments-db';
 import { RazorpayGatewayAdapter } from '@/lib/payments/razorpay-adapter';
 
 export async function POST(req: NextRequest) {
@@ -37,6 +40,29 @@ export async function POST(req: NextRequest) {
     const orderEntity = (payloadObj?.order as Record<string, unknown> | undefined)?.entity as
       | Record<string, unknown>
       | undefined;
+
+    if (eventType === 'payment.failed') {
+      const paymentId = String(paymentEntity?.id || '');
+      const orderId = String(paymentEntity?.order_id || orderEntity?.id || '');
+      const reason = String(
+        paymentEntity?.error_description ||
+          paymentEntity?.error_reason ||
+          'Razorpay reported payment failure'
+      );
+      const eventId =
+        req.headers.get('x-razorpay-event-id') || `rzp_${eventType}_${orderId}_${paymentId}`;
+      const payloadHash = crypto.createHash('sha256').update(rawBody).digest('hex');
+
+      const failedResult = await recordFailedPaymentWebhook({
+        eventId,
+        eventType,
+        orderId,
+        paymentId,
+        reason,
+        payloadHash,
+      });
+      return NextResponse.json({ ok: true, ...failedResult });
+    }
 
     if (eventType !== 'payment.captured' && eventType !== 'order.paid') {
       return NextResponse.json({ ok: true, outcome: 'IGNORED', eventType });

@@ -29,6 +29,16 @@ export async function POST(
       });
     }
 
+    const env = loadPaymentsEnv();
+    if (!env.razorpayWebhookConfigured) {
+      throw new AppProblemError({
+        status: 503,
+        code: 'RAZORPAY_WEBHOOK_NOT_CONFIGURED',
+        title: 'Webhook Secret Not Configured',
+        detail: 'RAZORPAY_WEBHOOK_SECRET is required before starting Razorpay checkout.',
+      });
+    }
+
     const { id } = await context.params;
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const idempotencyKey =
@@ -42,7 +52,6 @@ export async function POST(
       idempotencyKey,
     });
 
-    const env = loadPaymentsEnv();
     let finalAttempt = attempt;
 
     if (!finalAttempt.providerOrderId) {

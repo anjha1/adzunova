@@ -887,6 +887,88 @@ export async function processVerifiedPaymentWebhook(input: {
       };
 }
 
+export async function recordFailedPaymentWebhook(input: {
+  eventId: string;
+  eventType: string;
+  orderId: string;
+  paymentId: string;
+  reason: string;
+  payloadHash: string;
+}): Promise<{ outcome: 'FAILED_RECORDED' | 'DUPLICATE' | 'IGNORED'; bookingId?: string; detail: string }> {
+  const db = await getPaymentsMongoDb();
+  const now = new Date();
+
+  const existingEvent = await db.collection('pay_webhook_events').findOne({ eventId: input.eventId });
+  if (existingEvent && existingEvent.status === 'PROCESSED') {
+    return { outcome: 'DUPLICATE', detail: `Webhook event ${input.eventId} already processed.` };
+  }
+
+  if (!existingEvent) {
+    try {
+      await db.collection('pay_webhook_events').insertOne({
+        eventId: input.eventId,
+        provider: 'RAZORPAY',
+        eventType: input.eventType,
+        orderId: input.orderId,
+        paymentId: input.paymentId,
+        amountPaise: Long.fromBigInt(BigInt(0)),
+        currency: 'INR',
+        payloadHash: input.payloadHash,
+        status: 'RECEIVED',
+        businessOpId: `payment_failed:${input.orderId}:${input.paymentId}`,
+        errorDetail: input.reason.slice(0, 240),
+        processedAt: null,
+        createdAt: now,
+      });
+    } catch (err: unknown) {
+      if ((err as { code?: number })?.code === 11000) {
+        return { outcome: 'DUPLICATE', detail: `Webhook event ${input.eventId} already recorded.` };
+      }
+      throw err;
+    }
+  }
+
+  const attempt = await db.collection('pay_payment_attempts').findOne({ providerOrderId: input.orderId });
+  if (!attempt) {
+    await db.collection('pay_webhook_events').updateOne(
+      { eventId: input.eventId },
+      { $set: { status: 'PROCESSED', processedAt: now } }
+    );
+    return { outcome: 'IGNORED', detail: `No attempt found for failed order ${input.orderId}` };
+  }
+
+  const bookingId = String(attempt.bookingId);
+  if (
+    attempt.status === 'CREATING_ORDER' ||
+    attempt.status === 'ORDER_CREATED' ||
+    attempt.status === 'VERIFICATION_PENDING'
+  ) {
+    await db.collection('pay_payment_attempts').updateOne(
+      { attemptId: attempt.attemptId },
+      {
+        $set: {
+          status: 'FAILED',
+          isActive: false,
+          providerPaymentId: input.paymentId || attempt.providerPaymentId || null,
+          lastError: input.reason.slice(0, 240),
+          updatedAt: now,
+        },
+      }
+    );
+  }
+
+  await db.collection('pay_webhook_events').updateOne(
+    { eventId: input.eventId },
+    { $set: { status: 'PROCESSED', processedAt: now } }
+  );
+
+  return {
+    outcome: 'FAILED_RECORDED',
+    bookingId,
+    detail: `Recorded failed payment ${input.paymentId} for order ${input.orderId}.`,
+  };
+}
+
 export async function getBookingPaymentSummary(params: {
   bookingId: string;
   actorId: string;
@@ -897,6 +979,9 @@ export async function getBookingPaymentSummary(params: {
   receiptNumber: string | null;
   taxInvoiceStatus: 'NOT_CONFIGURED';
   holdNote: string;
+  holdOrSettlementStatus: string;
+  roleAmountPaise: string;
+  currency: string;
 }> {
   const db = await getPaymentsMongoDb();
   const booking = await db.collection('pay_bookings').findOne({ bookingId: params.bookingId });
@@ -928,16 +1013,28 @@ export async function getBookingPaymentSummary(params: {
     .toArray();
 
   const attempt = latest.length > 0 ? docToAttempt(latest[0] as Record<string, unknown>) : null;
+  const quoteSnapshot = booking.quoteSnapshotJson
+    ? (JSON.parse(String(booking.quoteSnapshotJson)) as Record<string, unknown>)
+    : {};
+  const { totalBrandPayablePaise, escrowHeldPaise } = extractQuotePaise(quoteSnapshot);
+  const roleAmountPaise =
+    params.actorRole === 'BRAND'
+      ? totalBrandPayablePaise.toString()
+      : escrowHeldPaise.toString();
+
   return {
     bookingStatus: String(booking.status) as BookingStatus,
     latestAttempt: attempt,
     receiptNumber: attempt?.receiptNumber ?? null,
     taxInvoiceStatus: 'NOT_CONFIGURED',
+    holdOrSettlementStatus: attempt?.holdOrSettlementStatus ?? 'NONE',
+    roleAmountPaise,
+    currency: attempt?.currency ?? 'INR',
     holdNote:
       String(booking.status) === 'FUNDS_SECURED'
         ? 'Payment received; work can start.'
         : attempt?.holdOrSettlementStatus === 'CAPTURED_NO_ROUTE'
-          ? 'Payment received. Funds protection is pending.'
+          ? 'Payment received. Funds protection is pending (Route unavailable; transfer/payout blocked).'
           : 'Pending payment verification.',
   };
 }

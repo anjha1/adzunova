@@ -115,6 +115,7 @@ export {
   markAttemptVerificationPending,
   cancelOrFailPaymentAttempt,
   processVerifiedPaymentWebhook,
+  recordFailedPaymentWebhook,
   getBookingPaymentSummary,
   runPaymentReconciliation,
   type PaymentAttemptStatus,
