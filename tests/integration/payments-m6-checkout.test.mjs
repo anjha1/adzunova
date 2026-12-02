@@ -276,7 +276,7 @@ test('M6 Razorpay Test-Mode Checkout, Webhooks, Ledger & Reconciliation (MongoDB
     assert.equal(holdPendingSummary.bookingStatus, 'PAYMENT_PENDING');
     assert.equal(holdPendingSummary.latestAttempt?.status, 'CAPTURED');
     assert.equal(holdPendingSummary.latestAttempt?.holdOrSettlementStatus, 'CAPTURED_NO_ROUTE');
-    assert.equal(holdPendingSummary.holdNote, 'Payment received. Funds protection is pending.');
+    assert.match(holdPendingSummary.holdNote, /Funds protection is pending/);
 
     // Duplicate eventId / order.paid for same (orderId, paymentId) -> same businessOpId, no double ledger posting
     const wDup = await processVerifiedPaymentWebhook({

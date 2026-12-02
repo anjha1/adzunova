@@ -980,6 +980,8 @@ export async function getBookingPaymentSummary(params: {
   taxInvoiceStatus: 'NOT_CONFIGURED';
   holdNote: string;
   holdOrSettlementStatus: string;
+  routeTransferStatus?: string | null;
+  settlementStatus?: string | null;
   roleAmountPaise: string;
   currency: string;
 }> {
@@ -1022,12 +1024,18 @@ export async function getBookingPaymentSummary(params: {
       ? totalBrandPayablePaise.toString()
       : escrowHeldPaise.toString();
 
+  const routeTransfer = await db
+    .collection('pay_route_transfers')
+    .findOne({ bookingId: params.bookingId }, { sort: { createdAt: -1 } });
+
   return {
     bookingStatus: String(booking.status) as BookingStatus,
     latestAttempt: attempt,
     receiptNumber: attempt?.receiptNumber ?? null,
     taxInvoiceStatus: 'NOT_CONFIGURED',
     holdOrSettlementStatus: attempt?.holdOrSettlementStatus ?? 'NONE',
+    routeTransferStatus: routeTransfer ? String(routeTransfer.releaseStatus ?? routeTransfer.status ?? null) : null,
+    settlementStatus: routeTransfer ? String(routeTransfer.settlementStatus ?? 'PENDING') : null,
     roleAmountPaise,
     currency: attempt?.currency ?? 'INR',
     holdNote:
@@ -1133,5 +1141,405 @@ export async function runPaymentReconciliation(staleThresholdMinutes = 30): Prom
     staleAttemptCount: staleAttempts.length,
     routeUnavailableCount,
     openReconItemsCount,
+  };
+}
+
+export async function recordRouteTransferHold(input: {
+  bookingId: string;
+  attemptId: string;
+  paymentId: string;
+  transferId: string;
+  linkedAccountId: string;
+  transferAmountPaise: bigint;
+  currency?: string;
+  onHold: boolean;
+  providerStatus: string;
+  operationId: string;
+  actorId?: string;
+}): Promise<{
+  bookingStatus: BookingStatus;
+  holdOrSettlementStatus: 'ROUTE_HELD' | 'CAPTURED_NO_ROUTE';
+  duplicate: boolean;
+}> {
+  const db = await getPaymentsMongoDb();
+  const existing = await db.collection('pay_route_transfers').findOne({
+    $or: [{ operationId: input.operationId }, { transferId: input.transferId }],
+  });
+  if (existing) {
+    const booking = await db.collection('pay_bookings').findOne({ bookingId: input.bookingId });
+    return {
+      bookingStatus: (booking ? String(booking.status) : 'PAYMENT_PENDING') as BookingStatus,
+      holdOrSettlementStatus: existing.onHold ? 'ROUTE_HELD' : 'CAPTURED_NO_ROUTE',
+      duplicate: true,
+    };
+  }
+
+  const now = new Date();
+  const holdStatus = input.onHold ? 'ROUTE_HELD' : 'CAPTURED_NO_ROUTE';
+  const client = await getPaymentsMongoClient();
+  const session = client.startSession();
+  let finalBookingStatus: BookingStatus = 'PAYMENT_PENDING';
+
+  try {
+    await session.withTransaction(async () => {
+      await db.collection('pay_route_transfers').insertOne(
+        {
+          operationId: input.operationId,
+          bookingId: input.bookingId,
+          attemptId: input.attemptId,
+          paymentId: input.paymentId,
+          transferId: input.transferId,
+          linkedAccountId: input.linkedAccountId,
+          transferAmountPaise: Long.fromBigInt(input.transferAmountPaise),
+          currency: input.currency ?? 'INR',
+          onHold: input.onHold,
+          status: input.providerStatus,
+          releaseStatus: input.onHold ? 'HELD' : 'UNHELD',
+          settlementStatus: 'PENDING',
+          releaseOperationId: null,
+          releasedAt: null,
+          settledAt: null,
+          createdAt: now,
+          updatedAt: now,
+        },
+        { session }
+      );
+
+      await db.collection('pay_payment_attempts').updateOne(
+        { attemptId: input.attemptId },
+        {
+          $set: {
+            providerTransferId: input.transferId,
+            holdOrSettlementStatus: holdStatus,
+            updatedAt: now,
+          },
+        },
+        { session }
+      );
+
+      const booking = await db
+        .collection('pay_bookings')
+        .findOne({ bookingId: input.bookingId }, { session });
+
+      if (booking) {
+        finalBookingStatus = String(booking.status) as BookingStatus;
+        if (
+          input.onHold &&
+          (finalBookingStatus === 'PAYMENT_PENDING' || finalBookingStatus === 'SIGNED')
+        ) {
+          assertValidBookingTransition(finalBookingStatus, 'FUNDS_SECURED');
+          await db.collection('pay_bookings').updateOne(
+            { bookingId: input.bookingId, version: Number(booking.version ?? 1) },
+            { $set: { status: 'FUNDS_SECURED', isOpen: false, updatedAt: now }, $inc: { version: 1 } },
+            { session }
+          );
+          finalBookingStatus = 'FUNDS_SECURED';
+          await db.collection('pay_booking_events').insertOne(
+            {
+              eventId: `bev_${crypto.randomUUID()}`,
+              bookingId: input.bookingId,
+              eventType: 'FUNDS_SECURED',
+              actorId: input.actorId ?? 'system:route',
+              actorRole: 'SYSTEM',
+              fromStatus: String(booking.status),
+              toStatus: 'FUNDS_SECURED',
+              reason: `Razorpay Route hold confirmed (transfer ${input.transferId})`,
+              counterDeltaJson: null,
+              createdAt: now,
+            },
+            { session }
+          );
+        }
+      }
+
+      await appendPaymentAuditEvent(
+        {
+          actorId: input.actorId ?? 'system:route',
+          actorRole: 'SYSTEM',
+          action: 'ROUTE_TRANSFER_RECORDED',
+          resourceType: 'BOOKING',
+          resourceId: input.bookingId,
+          payload: {
+            transferId: input.transferId,
+            paymentId: input.paymentId,
+            onHold: input.onHold,
+            holdStatus,
+          },
+        },
+        session
+      );
+    });
+  } finally {
+    await session.endSession();
+  }
+
+  return {
+    bookingStatus: finalBookingStatus,
+    holdOrSettlementStatus: holdStatus,
+    duplicate: false,
+  };
+}
+
+export async function releaseRouteHoldForBooking(input: {
+  bookingId: string;
+  actorId: string;
+  actorRole: 'BRAND' | 'CREATOR' | 'SYSTEM';
+  releaseAdapter: {
+    releaseTransferHold(transferId: string): Promise<{ onHold?: boolean; status?: string }>;
+    fetchTransfer(transferId: string): Promise<{ onHold?: boolean; status?: string; settlementStatus?: string | null }>;
+  };
+}): Promise<{
+  transferId: string;
+  releaseStatus: 'RELEASE_REQUESTED' | 'SETTLED';
+  reconciledAfterTimeout: boolean;
+}> {
+  const db = await getPaymentsMongoDb();
+  const booking = await db.collection('pay_bookings').findOne({ bookingId: input.bookingId });
+  if (!booking) {
+    throw new AppProblemError({
+      status: 404,
+      code: 'BOOKING_NOT_FOUND',
+      title: 'Booking Not Found',
+      detail: `Booking ${input.bookingId} not found`,
+    });
+  }
+
+  const rawStatus = String(booking.status);
+  if (Boolean(booking.isFrozen) || rawStatus === 'DISPUTED' || rawStatus === 'REFUNDED' || rawStatus === 'CANCELLED') {
+    throw new AppProblemError({
+      status: 409,
+      code: 'RELEASE_BLOCKED_BY_DISPUTE_OR_REFUND',
+      title: 'Release Blocked',
+      detail: `Cannot release Route hold while booking is ${booking.isFrozen ? 'frozen/disputed' : rawStatus}.`,
+    });
+  }
+
+  const bookingStatus = rawStatus as BookingStatus;
+  if (bookingStatus !== 'COMPLETED') {
+    throw new AppProblemError({
+      status: 409,
+      code: 'RELEASE_REQUIRES_COMPLETED_BOOKING',
+      title: 'Deliverable Approval Required',
+      detail: `Booking must be COMPLETED before releasing Route hold (current: ${bookingStatus}).`,
+    });
+  }
+
+  const transfer = await db
+    .collection('pay_route_transfers')
+    .findOne({ bookingId: input.bookingId }, { sort: { createdAt: -1 } });
+
+  if (!transfer || !transfer.transferId) {
+    throw new AppProblemError({
+      status: 409,
+      code: 'ROUTE_TRANSFER_NOT_FOUND',
+      title: 'Route Transfer Missing',
+      detail: 'No Razorpay Route transfer exists for this booking (CAPTURED_NO_ROUTE).',
+    });
+  }
+
+  const transferId = String(transfer.transferId);
+  if (transfer.settlementStatus === 'SETTLED' || transfer.settlementStatus === 'processed') {
+    return { transferId, releaseStatus: 'SETTLED', reconciledAfterTimeout: false };
+  }
+  if (transfer.releaseStatus === 'RELEASE_REQUESTED') {
+    return { transferId, releaseStatus: 'RELEASE_REQUESTED', reconciledAfterTimeout: false };
+  }
+
+  const releaseOpId = `route_release:${input.bookingId}:${transferId}`;
+  let reconciledAfterTimeout = false;
+  let providerRes: { onHold?: boolean; status?: string; settlementStatus?: string | null };
+
+  try {
+    providerRes = await input.releaseAdapter.releaseTransferHold(transferId);
+  } catch {
+    // Ambiguous timeout recovery: reconcile with provider state before retrying
+    providerRes = await input.releaseAdapter.fetchTransfer(transferId);
+    if (providerRes.onHold === false) {
+      reconciledAfterTimeout = true;
+    } else {
+      providerRes = await input.releaseAdapter.releaseTransferHold(transferId);
+    }
+  }
+
+  const now = new Date();
+  await db.collection('pay_route_transfers').updateOne(
+    { transferId },
+    {
+      $set: {
+        onHold: Boolean(providerRes.onHold),
+        status: String(providerRes.status || 'pending'),
+        releaseStatus: 'RELEASE_REQUESTED',
+        releaseOperationId: releaseOpId,
+        releasedAt: now,
+        updatedAt: now,
+      },
+    }
+  );
+
+  await appendPaymentAuditEvent({
+    actorId: input.actorId,
+    actorRole: input.actorRole,
+    action: 'ROUTE_HOLD_RELEASE_REQUESTED',
+    resourceType: 'BOOKING',
+    resourceId: input.bookingId,
+    payload: {
+      transferId,
+      releaseOpId,
+      reconciledAfterTimeout,
+    },
+  });
+
+  return { transferId, releaseStatus: 'RELEASE_REQUESTED', reconciledAfterTimeout };
+}
+
+export async function processRouteWebhookEvent(input: {
+  eventId: string;
+  eventType: 'transfer.processed' | 'settlement.processed';
+  transferId: string;
+  paymentId?: string;
+  amountPaise: bigint;
+  currency: string;
+  providerStatus: string;
+  settlementStatus?: string | null;
+  onHold: boolean;
+  payloadHash: string;
+}): Promise<{
+  outcome: 'SETTLED_VIA_ROUTE' | 'DUPLICATE' | 'RECONCILIATION_REQUIRED' | 'IGNORED';
+  bookingId?: string;
+  detail: string;
+}> {
+  const db = await getPaymentsMongoDb();
+  const now = new Date();
+  const existingEvent = await db.collection('pay_webhook_events').findOne({ eventId: input.eventId });
+  if (existingEvent && existingEvent.status === 'PROCESSED') {
+    return { outcome: 'DUPLICATE', detail: `Webhook event ${input.eventId} already processed.` };
+  }
+
+  if (!existingEvent) {
+    try {
+      await db.collection('pay_webhook_events').insertOne({
+        eventId: input.eventId,
+        provider: 'RAZORPAY',
+        eventType: input.eventType,
+        orderId: null,
+        paymentId: input.paymentId ?? null,
+        transferId: input.transferId,
+        amountPaise: Long.fromBigInt(input.amountPaise),
+        currency: input.currency,
+        payloadHash: input.payloadHash,
+        status: 'RECEIVED',
+        businessOpId: `route_settled:${input.transferId}`,
+        errorDetail: null,
+        processedAt: null,
+        createdAt: now,
+      });
+    } catch (err: unknown) {
+      if ((err as { code?: number })?.code === 11000) {
+        return { outcome: 'DUPLICATE', detail: `Webhook event ${input.eventId} already recorded.` };
+      }
+      throw err;
+    }
+  }
+
+  const transfer = await db
+    .collection('pay_route_transfers')
+    .findOne({ transferId: input.transferId });
+  if (!transfer) {
+    await db.collection('pay_webhook_events').updateOne(
+      { eventId: input.eventId },
+      { $set: { status: 'IGNORED', errorDetail: 'Unknown transferId', processedAt: now } }
+    );
+    return { outcome: 'IGNORED', detail: `Unknown transfer ${input.transferId}` };
+  }
+
+  const bookingId = String(transfer.bookingId);
+  const expectedPaise = fromBsonInt64(transfer.transferAmountPaise);
+  if (input.amountPaise !== expectedPaise || input.currency !== String(transfer.currency || 'INR')) {
+    await db.collection('pay_reconciliation_items').insertOne({
+      reconId: `rec_${crypto.randomUUID()}`,
+      bookingId,
+      attemptId: String(transfer.attemptId),
+      orderId: null,
+      paymentId: input.paymentId ?? String(transfer.paymentId),
+      kind: 'ROUTE_AMOUNT_MISMATCH',
+      severity: 'CRITICAL',
+      status: 'OPEN',
+      expectedAmountPaise: transfer.transferAmountPaise,
+      actualAmountPaise: Long.fromBigInt(input.amountPaise),
+      detail: `Route settlement mismatch for transfer ${input.transferId}`,
+      createdAt: now,
+      resolvedAt: null,
+    });
+    await db.collection('pay_webhook_events').updateOne(
+      { eventId: input.eventId },
+      { $set: { status: 'RECONCILIATION_REQUIRED', processedAt: now } }
+    );
+    return { outcome: 'RECONCILIATION_REQUIRED', bookingId, detail: 'Route amount mismatch' };
+  }
+
+  if (input.onHold) {
+    await db.collection('pay_webhook_events').updateOne(
+      { eventId: input.eventId },
+      { $set: { status: 'PROCESSED', processedAt: now } }
+    );
+    return { outcome: 'IGNORED', bookingId, detail: 'Transfer still on hold.' };
+  }
+
+  const booking = await db.collection('pay_bookings').findOne({ bookingId });
+  if (booking) {
+    await postLedgerEntry({
+      idempotencyKey: `route_settled:${input.transferId}`,
+      bookingId,
+      eventType: 'ROUTE_SETTLEMENT_CONFIRMED',
+      actorId: 'webhook:razorpay',
+      actorRole: 'SYSTEM',
+      reason: `Razorpay Route transfer ${input.transferId} settled`,
+      lines: [
+        {
+          accountCode: 'ESCROW_HELD',
+          ownerType: 'PLATFORM',
+          ownerId: 'adzunova',
+          currency: input.currency,
+          direction: 'DEBIT',
+          amountPaise: expectedPaise,
+        },
+        {
+          accountCode: 'CREATOR_PAYABLE',
+          ownerType: 'CREATOR',
+          ownerId: String(booking.creatorId),
+          currency: input.currency,
+          direction: 'CREDIT',
+          amountPaise: expectedPaise,
+        },
+      ],
+    });
+  }
+
+  await db.collection('pay_route_transfers').updateOne(
+    { transferId: input.transferId },
+    {
+      $set: {
+        onHold: false,
+        status: input.providerStatus,
+        releaseStatus: 'RELEASED',
+        settlementStatus: 'SETTLED',
+        settledAt: now,
+        updatedAt: now,
+      },
+    }
+  );
+  await db.collection('pay_payment_attempts').updateOne(
+    { attemptId: transfer.attemptId },
+    { $set: { holdOrSettlementStatus: 'SETTLED_VIA_ROUTE', updatedAt: now } }
+  );
+  await db.collection('pay_webhook_events').updateOne(
+    { eventId: input.eventId },
+    { $set: { status: 'PROCESSED', processedAt: now } }
+  );
+
+  return {
+    outcome: 'SETTLED_VIA_ROUTE',
+    bookingId,
+    detail: `Transfer ${input.transferId} confirmed settled.`,
   };
 }

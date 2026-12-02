@@ -18,6 +18,8 @@ interface PaymentSummary {
   taxInvoiceStatus: string;
   holdNote: string;
   holdOrSettlementStatus?: string;
+  routeTransferStatus?: string | null;
+  settlementStatus?: string | null;
   roleAmountPaise?: string;
   currency?: string;
   featurePaymentsEnabled: boolean;
@@ -250,7 +252,7 @@ export function BookingPaymentPanel({
             {summary.holdNote}
           </div>
           <div className="text-[11px] text-muted-foreground">
-            {`Payment Receipt: ${summary.receiptNumber ?? 'Issued'} · Tax Invoice: ${summary.taxInvoiceStatus} (pending approved tax config)`}
+            {`Payment Receipt: ${summary.receiptNumber ?? 'Issued'} · Hold/Settlement: ${summary.holdOrSettlementStatus ?? 'NONE'}${summary.routeTransferStatus ? ` (${summary.routeTransferStatus})` : ''} · Tax Invoice: ${summary.taxInvoiceStatus} (pending approved tax config)`}
           </div>
         </div>
       ) : isCapturedHoldPending ? (

@@ -11,6 +11,19 @@ export interface RazorpayOrderResult {
   status: string;
 }
 
+export interface RazorpayTransferResult {
+  supported: boolean;
+  reason?: string;
+  id?: string;
+  source?: string;
+  recipient?: string;
+  amount?: number;
+  currency?: string;
+  onHold?: boolean;
+  status?: string;
+  settlementStatus?: string | null;
+}
+
 export interface PaymentGatewayPort {
   createOrder(input: {
     amountPaise: bigint;
@@ -19,6 +32,18 @@ export interface PaymentGatewayPort {
     notes: Record<string, string>;
   }): Promise<RazorpayOrderResult>;
   fetchOrder(orderId: string): Promise<RazorpayOrderResult>;
+  createTransfer(input: {
+    paymentId: string;
+    linkedAccountId: string;
+    amountPaise: bigint;
+    currency: string;
+    onHold: boolean;
+    onHoldUntilUnix?: number;
+    notes?: Record<string, string>;
+  }): Promise<RazorpayTransferResult>;
+  fetchPaymentTransfers(paymentId: string): Promise<RazorpayTransferResult[]>;
+  releaseTransferHold(transferId: string): Promise<RazorpayTransferResult>;
+  fetchTransfer(transferId: string): Promise<RazorpayTransferResult>;
   verifyCheckoutSignature(input: {
     orderId: string;
     paymentId: string;
@@ -142,6 +167,171 @@ export class RazorpayGatewayAdapter implements PaymentGatewayPort {
       currency: String(data.currency),
       receipt: String(data.receipt || ''),
       status: String(data.status || ''),
+    };
+  }
+
+  async createTransfer(input: {
+    paymentId: string;
+    linkedAccountId: string;
+    amountPaise: bigint;
+    currency: string;
+    onHold: boolean;
+    onHoldUntilUnix?: number;
+    notes?: Record<string, string>;
+  }): Promise<RazorpayTransferResult> {
+    const creds = this.getTestCredentials();
+    const auth = `Basic ${Buffer.from(`${creds.keyId}:${creds.keySecret}`).toString('base64')}`;
+    const res = await fetch(
+      `https://api.razorpay.com/v1/payments/${encodeURIComponent(input.paymentId)}/transfers`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: auth,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          transfers: [
+            {
+              account: input.linkedAccountId,
+              amount: Number(input.amountPaise),
+              currency: input.currency,
+              on_hold: input.onHold ? 1 : 0,
+              ...(input.onHoldUntilUnix ? { on_hold_until: input.onHoldUntilUnix } : {}),
+              ...(input.notes ? { notes: input.notes } : {}),
+            },
+          ],
+        }),
+        signal: AbortSignal.timeout(10_000),
+      }
+    );
+
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      const errObj = data.error as Record<string, unknown> | undefined;
+      const desc = scrubSecrets(String(errObj?.description || 'Route transfer unavailable'));
+      if (res.status === 400 || res.status === 404) {
+        return { supported: false, reason: desc };
+      }
+      throw new AppProblemError({
+        status: res.status >= 500 ? 502 : 400,
+        code: 'RAZORPAY_TRANSFER_FAILED',
+        title: 'Razorpay Route Transfer Failed',
+        detail: desc,
+      });
+    }
+
+    const items = Array.isArray(data.items) ? (data.items as Record<string, unknown>[]) : [];
+    const trf = items[0] ?? data;
+    return {
+      supported: true,
+      id: String(trf.id || ''),
+      source: String(trf.source || input.paymentId),
+      recipient: String(trf.recipient || input.linkedAccountId),
+      amount: Number(trf.amount ?? Number(input.amountPaise)),
+      currency: String(trf.currency || input.currency),
+      onHold: Boolean(trf.on_hold),
+      status: String(trf.status || 'pending'),
+      settlementStatus: trf.settlement_status ? String(trf.settlement_status) : null,
+    };
+  }
+
+  async fetchPaymentTransfers(paymentId: string): Promise<RazorpayTransferResult[]> {
+    const creds = this.getTestCredentials();
+    const auth = `Basic ${Buffer.from(`${creds.keyId}:${creds.keySecret}`).toString('base64')}`;
+    const res = await fetch(
+      `https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}/transfers`,
+      {
+        method: 'GET',
+        headers: { Authorization: auth },
+        signal: AbortSignal.timeout(10_000),
+      }
+    );
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      return [];
+    }
+    const items = Array.isArray(data.items) ? (data.items as Record<string, unknown>[]) : [];
+    return items.map((trf) => ({
+      supported: true,
+      id: String(trf.id || ''),
+      source: String(trf.source || paymentId),
+      recipient: String(trf.recipient || ''),
+      amount: Number(trf.amount ?? 0),
+      currency: String(trf.currency || 'INR'),
+      onHold: Boolean(trf.on_hold),
+      status: String(trf.status || ''),
+      settlementStatus: trf.settlement_status ? String(trf.settlement_status) : null,
+    }));
+  }
+
+  async releaseTransferHold(transferId: string): Promise<RazorpayTransferResult> {
+    const creds = this.getTestCredentials();
+    const auth = `Basic ${Buffer.from(`${creds.keyId}:${creds.keySecret}`).toString('base64')}`;
+    const res = await fetch(
+      `https://api.razorpay.com/v1/transfers/${encodeURIComponent(transferId)}`,
+      {
+        method: 'PATCH',
+        headers: {
+          Authorization: auth,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ on_hold: false }),
+        signal: AbortSignal.timeout(10_000),
+      }
+    );
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      const errObj = data.error as Record<string, unknown> | undefined;
+      throw new AppProblemError({
+        status: res.status >= 500 ? 502 : 400,
+        code: 'RAZORPAY_RELEASE_FAILED',
+        title: 'Razorpay Hold Release Failed',
+        detail: scrubSecrets(String(errObj?.description || 'Failed to release transfer hold.')),
+      });
+    }
+    return {
+      supported: true,
+      id: String(data.id || transferId),
+      source: data.source ? String(data.source) : undefined,
+      recipient: data.recipient ? String(data.recipient) : undefined,
+      amount: Number(data.amount ?? 0),
+      currency: String(data.currency || 'INR'),
+      onHold: Boolean(data.on_hold),
+      status: String(data.status || 'pending'),
+      settlementStatus: data.settlement_status ? String(data.settlement_status) : null,
+    };
+  }
+
+  async fetchTransfer(transferId: string): Promise<RazorpayTransferResult> {
+    const creds = this.getTestCredentials();
+    const auth = `Basic ${Buffer.from(`${creds.keyId}:${creds.keySecret}`).toString('base64')}`;
+    const res = await fetch(
+      `https://api.razorpay.com/v1/transfers/${encodeURIComponent(transferId)}`,
+      {
+        method: 'GET',
+        headers: { Authorization: auth },
+        signal: AbortSignal.timeout(10_000),
+      }
+    );
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      throw new AppProblemError({
+        status: 502,
+        code: 'RAZORPAY_FETCH_TRANSFER_FAILED',
+        title: 'Razorpay Transfer Fetch Failed',
+        detail: 'Unable to fetch transfer status from Razorpay.',
+      });
+    }
+    return {
+      supported: true,
+      id: String(data.id || transferId),
+      source: data.source ? String(data.source) : undefined,
+      recipient: data.recipient ? String(data.recipient) : undefined,
+      amount: Number(data.amount ?? 0),
+      currency: String(data.currency || 'INR'),
+      onHold: Boolean(data.on_hold),
+      status: String(data.status || ''),
+      settlementStatus: data.settlement_status ? String(data.settlement_status) : null,
     };
   }
 

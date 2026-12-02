@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { AppProblemError, toProblemDetails } from '@adzunova/problem-details';
 import {
+  processRouteWebhookEvent,
   processVerifiedPaymentWebhook,
   recordFailedPaymentWebhook,
 } from '@adzunova/payments-db';
@@ -62,6 +63,38 @@ export async function POST(req: NextRequest) {
         payloadHash,
       });
       return NextResponse.json({ ok: true, ...failedResult });
+    }
+
+    if (eventType === 'transfer.processed' || eventType === 'settlement.processed') {
+      const transferEntity = (payloadObj?.transfer as Record<string, unknown> | undefined)?.entity as
+        | Record<string, unknown>
+        | undefined;
+      const transferId = String(transferEntity?.id || '');
+      const paymentId = transferEntity?.source ? String(transferEntity.source) : undefined;
+      const amountPaise = BigInt(String(transferEntity?.amount ?? 0));
+      const currency = String(transferEntity?.currency || 'INR');
+      const providerStatus = String(transferEntity?.status || 'processed');
+      const settlementStatus = transferEntity?.settlement_status
+        ? String(transferEntity.settlement_status)
+        : null;
+      const onHold = Boolean(transferEntity?.on_hold);
+      const eventId =
+        req.headers.get('x-razorpay-event-id') || `rzp_${eventType}_${transferId}`;
+      const payloadHash = crypto.createHash('sha256').update(rawBody).digest('hex');
+
+      const routeResult = await processRouteWebhookEvent({
+        eventId,
+        eventType,
+        transferId,
+        paymentId,
+        amountPaise,
+        currency,
+        providerStatus,
+        settlementStatus,
+        onHold,
+        payloadHash,
+      });
+      return NextResponse.json({ ok: true, ...routeResult });
     }
 
     if (eventType !== 'payment.captured' && eventType !== 'order.paid') {
