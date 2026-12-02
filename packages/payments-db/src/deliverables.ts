@@ -3,6 +3,7 @@ import { getPaymentsMongoClient, getPaymentsMongoDb } from './client';
 import { appendPaymentAuditEvent } from './audit';
 import { enqueueOutboxEvent } from './outbox';
 import { MongoQueueAdapter } from './queue-port';
+import { scheduleBookingPaymentTimers } from './payments';
 import {
   assertValidBookingTransition,
   type BookingRecord,
@@ -1078,6 +1079,9 @@ export async function reviewDeliverableSubmission(params: {
     });
 
     if (!out) throw new Error('Review transaction produced no result');
+    if ((out as { bookingStatus: BookingStatus }).bookingStatus === 'COMPLETED') {
+      await scheduleBookingPaymentTimers({ bookingId: params.bookingId });
+    }
     return out;
   } finally {
     await session.endSession();
@@ -1294,6 +1298,9 @@ export async function processDeliverableReviewSlaJob(params: {
       result = { outcome: 'AUTO_APPROVED', bookingStatus: targetStatus };
     });
 
+    if ((result as { bookingStatus?: BookingStatus }).bookingStatus === 'COMPLETED') {
+      await scheduleBookingPaymentTimers({ bookingId: params.bookingId });
+    }
     return result;
   } finally {
     await session.endSession();
@@ -1477,6 +1484,9 @@ export async function recordLiveLinkVerificationResult(params: {
     });
 
     if (!out) throw new Error('Live link verification transaction produced no result');
+    if ((out as { bookingStatus: BookingStatus }).bookingStatus === 'COMPLETED') {
+      await scheduleBookingPaymentTimers({ bookingId: params.bookingId });
+    }
     return out;
   } finally {
     await session.endSession();
