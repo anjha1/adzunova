@@ -34,7 +34,17 @@ export async function GET(
       paymentBlockerReason = 'Razorpay credentials are not configured on the server.';
     } else if (!env.razorpayWebhookConfigured) {
       paymentBlockerReason = 'Razorpay webhook secret is not configured on the server — checkout disabled.';
+    } else if (!env.publicKeyMatchesServerKey) {
+      paymentBlockerReason = 'NEXT_PUBLIC_RAZORPAY_KEY_ID does not match the server Razorpay key ID.';
+    } else if (!summary.agreementReadiness.eligible) {
+      paymentBlockerReason =
+        summary.agreementReadiness.reason ||
+        'Both brand and creator must have verified signatures on the active agreement before payment.';
     }
+
+    const checkoutEligible =
+      !paymentBlockerReason &&
+      (summary.bookingStatus === 'SIGNED' || summary.bookingStatus === 'PAYMENT_PENDING');
 
     return NextResponse.json({
       ...summary,
@@ -42,6 +52,7 @@ export async function GET(
       razorpayMode: env.razorpayMode,
       razorpayConfigured: env.razorpayConfigured,
       razorpayWebhookConfigured: env.razorpayWebhookConfigured,
+      checkoutEligible,
       paymentBlockerReason,
     });
   } catch (err) {

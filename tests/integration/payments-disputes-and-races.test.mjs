@@ -9,6 +9,7 @@ import {
   claimOrderCreationLock,
   closePaymentsDb,
   createBookingRequest,
+  evaluateAgreementCheckoutReadiness,
   finalizeAgreementPdf,
   getPaymentsMongoDb,
   openBookingDispute,
@@ -307,5 +308,32 @@ test('Payments Hardening: Key mismatch, Concurrent Lock, Disputes, Maker-Checker
     });
     assert.equal(typeof res.blockedCount, 'number');
     assert.equal(res.refundedCount, 0);
+  });
+
+  await t.test('5. Agreement checkout readiness: ADZUNOVA_FIRST_PARTY signed passes; one-sided, missing PDF, and superseded stay blocked', () => {
+    const validFirstParty = {
+      agreementId: 'agr_fp_ok',
+      version: 2,
+      isActive: true,
+      status: 'SIGNED',
+      provider: 'ADZUNOVA_FIRST_PARTY',
+      brandSignedAt: new Date(),
+      creatorSignedAt: new Date(),
+      brandSignerId: 'brand_1',
+      creatorSignerId: 'creator_1',
+      pdfSha256: 'a'.repeat(64),
+      signedPdfObjectKey: 'private/eec4/agreements/bkg/agr-signed-v2.pdf',
+      signedPdfSha256: 'b'.repeat(64),
+    };
+    assert.equal(evaluateAgreementCheckoutReadiness(validFirstParty).eligible, true);
+
+    const oneSided = { ...validFirstParty, creatorSignedAt: null, creatorSignerId: null, status: 'PENDING_SIGNATURES' };
+    assert.equal(evaluateAgreementCheckoutReadiness(oneSided).eligible, false);
+
+    const missingSignedPdf = { ...validFirstParty, signedPdfObjectKey: null };
+    assert.equal(evaluateAgreementCheckoutReadiness(missingSignedPdf).eligible, false);
+
+    const superseded = { ...validFirstParty, isActive: false, status: 'SUPERSEDED' };
+    assert.equal(evaluateAgreementCheckoutReadiness(superseded).eligible, false);
   });
 });

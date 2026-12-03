@@ -113,6 +113,7 @@ export {
 export {
   PAYMENT_ATTEMPT_STATUSES,
   extractQuotePaise,
+  evaluateAgreementCheckoutReadiness,
   beginOrReusePaymentAttempt,
   getPaymentAttemptById,
   claimOrderCreationLock,
@@ -132,6 +133,7 @@ export {
   runDuePaymentTimers,
   getBookingPaymentSummary,
   runPaymentReconciliation,
+  type AgreementCheckoutReadiness,
   type PaymentAttemptStatus,
   type PaymentAttemptRecord,
 } from './payments';

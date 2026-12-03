@@ -29,6 +29,7 @@ interface PaymentSummary {
   razorpayMode: string;
   razorpayConfigured?: boolean;
   razorpayWebhookConfigured?: boolean;
+  checkoutEligible?: boolean;
   paymentBlockerReason?: string | null;
 }
 
@@ -324,7 +325,7 @@ export function BookingPaymentPanel({
               ? `Agreement signed. Proceed to Razorpay (${summary.razorpayMode} mode) checkout to fund this booking.`
               : 'Agreement signed. Awaiting brand payment verification.'}
           </span>
-          {viewerRole === 'BRAND' && summary.featurePaymentsEnabled && (
+          {viewerRole === 'BRAND' && summary.featurePaymentsEnabled && summary.checkoutEligible !== false && (
             <button
               type="button"
               disabled={busy}

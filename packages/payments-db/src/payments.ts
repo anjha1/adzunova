@@ -121,6 +121,98 @@ export function extractQuotePaise(quoteSnapshot: Record<string, unknown>): {
   };
 }
 
+export interface AgreementCheckoutReadiness {
+  eligible: boolean;
+  reason: string | null;
+  agreementId: string | null;
+  agreementVersion: number | null;
+  provider: string | null;
+}
+
+export function evaluateAgreementCheckoutReadiness(
+  agreement: Record<string, unknown> | null | undefined
+): AgreementCheckoutReadiness {
+  if (!agreement || !agreement.isActive) {
+    return {
+      eligible: false,
+      reason: 'Both brand and creator must have verified signatures on the active agreement before payment.',
+      agreementId: null,
+      agreementVersion: null,
+      provider: null,
+    };
+  }
+
+  const agreementId = String(agreement.agreementId ?? '');
+  const agreementVersion = Number(agreement.version ?? 1);
+  const provider = agreement.provider ? String(agreement.provider) : null;
+
+  if (
+    String(agreement.status) !== 'SIGNED' ||
+    !agreement.brandSignedAt ||
+    !agreement.creatorSignedAt
+  ) {
+    return {
+      eligible: false,
+      reason: 'Both brand and creator must have verified signatures on the active agreement before payment.',
+      agreementId,
+      agreementVersion,
+      provider,
+    };
+  }
+
+  if (!agreement.pdfSha256) {
+    return {
+      eligible: false,
+      reason: `Active agreement v${agreementVersion} is missing its original PDF SHA-256 hash.`,
+      agreementId,
+      agreementVersion,
+      provider,
+    };
+  }
+
+  const termsSnapshot = agreement.termsSnapshotJson
+    ? (() => {
+        try {
+          return JSON.parse(String(agreement.termsSnapshotJson)) as Record<string, unknown>;
+        } catch {
+          return {};
+        }
+      })()
+    : ((agreement.termsSnapshot as Record<string, unknown> | undefined) ?? {});
+
+  const isFirstParty =
+    provider === 'ADZUNOVA_FIRST_PARTY' || termsSnapshot.issuanceMode === 'FIRST_PARTY_TYPED';
+
+  if (isFirstParty) {
+    if (!agreement.brandSignerId || !agreement.creatorSignerId) {
+      return {
+        eligible: false,
+        reason: 'First-party acceptance records are incomplete on the active agreement.',
+        agreementId,
+        agreementVersion,
+        provider,
+      };
+    }
+    if (!agreement.signedPdfObjectKey || !agreement.signedPdfSha256) {
+      return {
+        eligible: false,
+        reason: `First-party signed PDF is not finalized yet for agreement v${agreementVersion}.`,
+        agreementId,
+        agreementVersion,
+        provider,
+      };
+    }
+  }
+
+  return {
+    eligible: true,
+    reason: null,
+    agreementId,
+    agreementVersion,
+    provider,
+  };
+}
+
 export async function beginOrReusePaymentAttempt(input: {
   bookingId: string;
   brandId: string;
@@ -160,17 +252,15 @@ export async function beginOrReusePaymentAttempt(input: {
     .collection('pay_agreements')
     .findOne({ bookingId: input.bookingId, isActive: true });
 
-  if (
-    !agreement ||
-    agreement.status !== 'SIGNED' ||
-    !agreement.brandSignedAt ||
-    !agreement.creatorSignedAt
-  ) {
+  const readiness = evaluateAgreementCheckoutReadiness(agreement as Record<string, unknown> | null);
+  if (!readiness.eligible || !agreement) {
     throw new AppProblemError({
       status: 409,
       code: 'AGREEMENT_NOT_SIGNED',
       title: 'Agreement Signatures Required',
-      detail: 'Both brand and creator must have verified signatures on the active agreement before payment.',
+      detail:
+        readiness.reason ||
+        'Both brand and creator must have verified signatures on the active agreement before payment.',
     });
   }
 
@@ -1025,6 +1115,7 @@ export async function getBookingPaymentSummary(params: {
   pendingTimerDecision?: string | null;
   roleAmountPaise: string;
   currency: string;
+  agreementReadiness: AgreementCheckoutReadiness;
 }> {
   const db = await getPaymentsMongoDb();
   const booking = await db.collection('pay_bookings').findOne({ bookingId: params.bookingId });
@@ -1075,6 +1166,12 @@ export async function getBookingPaymentSummary(params: {
     .collection('pay_refunds')
     .find({ bookingId: params.bookingId, status: 'CONFIRMED' })
     .toArray();
+  const activeAgreement = await db
+    .collection('pay_agreements')
+    .findOne({ bookingId: params.bookingId, isActive: true });
+  const agreementReadiness = evaluateAgreementCheckoutReadiness(
+    activeAgreement as Record<string, unknown> | null
+  );
   const refundedPaise = confirmedRefunds.reduce(
     (sum, r) => sum + fromBsonInt64(r.amountPaise),
     BigInt(0)
@@ -1093,6 +1190,7 @@ export async function getBookingPaymentSummary(params: {
     pendingTimerDecision: booking.pendingTimerDecision ? String(booking.pendingTimerDecision) : null,
     roleAmountPaise,
     currency: attempt?.currency ?? 'INR',
+    agreementReadiness,
     holdNote:
       String(booking.status) === 'FUNDS_SECURED'
         ? 'Payment received; work can start.'
