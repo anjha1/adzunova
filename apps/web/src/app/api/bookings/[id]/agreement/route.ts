@@ -178,6 +178,8 @@ export async function GET(
       })),
       consentVersion: FIRST_PARTY_CONSENT_VERSION,
       consentText: FIRST_PARTY_CONSENT_TEXT,
+      canGenerateInitial: booking.status === 'ACCEPTED' && !agreement,
+      agreementMissing: !agreement && booking.status !== 'ACCEPTED',
       ...signerDefaults,
       ...readinessAndCaps,
     });

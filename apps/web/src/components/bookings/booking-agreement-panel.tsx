@@ -85,6 +85,8 @@ export function BookingAgreementPanel({
   const [suggestedPlace, setSuggestedPlace] = useState('');
   const [signModalOpen, setSignModalOpen] = useState(false);
   const [esignMessage, setEsignMessage] = useState<string | null>(null);
+  const [canGenerateInitial, setCanGenerateInitial] = useState(false);
+  const [agreementMissing, setAgreementMissing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -122,6 +124,8 @@ export function BookingAgreementPanel({
         setSuggestedSignerName(data.suggestedSignerName ?? '');
         setSuggestedPlace(data.suggestedPlace ?? '');
         setEsignMessage(data.esignMessage ?? null);
+        setCanGenerateInitial(Boolean(data.canGenerateInitial));
+        setAgreementMissing(Boolean(data.agreementMissing));
       }
     } catch {
       setErrorMsg('Network error loading agreement');
@@ -320,7 +324,9 @@ export function BookingAgreementPanel({
   const needsReissue = Boolean(signingReadiness?.needsReissue && agreement?.status === 'PENDING_SIGNATURES');
 
   let statusLabel = 'Agreement Ready';
-  if (isSigned) {
+  if (!agreement && (agreementMissing || bookingStatus !== 'ACCEPTED')) {
+    statusLabel = 'Record Unavailable';
+  } else if (isSigned) {
     statusLabel = 'Signed';
   } else if (isExpired) {
     statusLabel = 'Expired';
@@ -381,6 +387,15 @@ export function BookingAgreementPanel({
 
       {loading ? (
         <p className="text-xs text-muted-foreground">Loading agreement status...</p>
+      ) : !agreement && (agreementMissing || bookingStatus !== 'ACCEPTED') ? (
+        <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs space-y-1">
+          <div className="font-semibold">Agreement record unavailable</div>
+          <p>
+            No active agreement metadata record was found for this booking in the database. Existing
+            audit events and payment receipts remain preserved; contact workspace support if recovery
+            from audit logs is required.
+          </p>
+        </div>
       ) : !agreement || agreement.status === 'GENERATING' ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground">
@@ -388,7 +403,7 @@ export function BookingAgreementPanel({
               ? 'Agreement PDF storage did not complete. Retry generation safely.'
               : 'Terms accepted. Generate the immutable agreement PDF to proceed with signatures.'}
           </p>
-          {bookingStatus === 'ACCEPTED' && (
+          {(canGenerateInitial || bookingStatus === 'ACCEPTED') && (
             <button
               type="button"
               disabled={busy}
@@ -527,7 +542,7 @@ export function BookingAgreementPanel({
                   onClick={() => handleViewPdf(false, true)}
                   className="px-3 py-1.5 rounded-lg border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted"
                 >
-                  {isViewingHistorical ? `Download PDF (v${selectedVersion})` : 'Download PDF'}
+                  {isViewingHistorical ? `Download Agreement PDF (v${selectedVersion})` : 'Download Agreement PDF'}
                 </button>
               </>
             )}

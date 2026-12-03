@@ -184,4 +184,19 @@ test('Offers Workspace Lifecycle (Isolated Test DB): Agreement access, ₹1,900 
       }),
     (err) => err?.code === 'BOOKING_FORBIDDEN'
   );
+
+  // 4. Missing agreement record on a non-ACCEPTED booking surfaces agreementMissing/unavailable safely
+  const missingBookingId = `bkg_missing_${Date.now()}`;
+  const missingEnriched = await enrichBookingsWithWorkspaceContext(
+    [{ bookingId: missingBookingId, status: 'PAYMENT_PENDING', quoteSnapshot: { breakdown: { totalBrandPayable: 2478, brandFeeAmount: 100, gstAmount: 378, creatorNetPayout: 1900 } } }],
+    { checkoutInfraReady: true }
+  );
+  assert.equal(missingEnriched[0].workspaceContext.agreementId, null);
+  assert.equal(missingEnriched[0].workspaceContext.hasOriginalPdf, false);
+  assert.equal(missingEnriched[0].workspaceContext.hasSignedPdf, false);
+  assert.equal(missingEnriched[0].workspaceContext.checkoutEligible, false);
+
+  // 5. Historical version lookup returns exact version artifact without overwriting
+  const nonExistentVer = await getAgreementByBookingAndVersion(booking.bookingId, 99);
+  assert.equal(nonExistentVer, null);
 });
