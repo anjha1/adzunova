@@ -1,6 +1,7 @@
 import { assertDevBucketPrefix } from './env';
 import { R2S3Adapter, enforceRolePermission, type ObjectStoragePort } from './port';
 import type { StorageRole } from './resilience';
+import { ensureStoragePreflightLogged } from './preflight';
 
 export interface ResolvedBuckets {
   public: string;
@@ -18,7 +19,7 @@ export interface StorageRuntimeResolution {
   isDevTarget?: boolean;
 }
 
-function getRoleCredentials(role: StorageRole, env: Record<string, string | undefined>, isDevTarget: boolean) {
+export function getRoleCredentials(role: StorageRole, env: Record<string, string | undefined>, isDevTarget: boolean) {
   const rolePairs: Record<StorageRole, [string, string]> = {
     'upload-signer': ['R2_UPLOAD_SIGNER_ACCESS_KEY_ID', 'R2_UPLOAD_SIGNER_SECRET_ACCESS_KEY'],
     processor: ['R2_PROCESSOR_ACCESS_KEY_ID', 'R2_PROCESSOR_SECRET_ACCESS_KEY'],
@@ -116,6 +117,7 @@ export function getStorageAdapterForRole(
   if (!port) {
     port = enforceRolePermission(new R2S3Adapter(role, runtime.endpoint, creds));
     adapterCache.set(cacheKey, port);
+    ensureStoragePreflightLogged(env);
   }
 
   return {

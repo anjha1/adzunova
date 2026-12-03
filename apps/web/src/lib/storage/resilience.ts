@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { mapS3ErrorToProblem, StoragePortError } from './errors';
+import { classifyStorageError, StoragePortError, type StorageErrorContext } from './errors';
 
 export type StorageRole = 'upload-signer' | 'processor' | 'reader' | 'admin-lifecycle';
 
@@ -42,7 +42,7 @@ export async function withStorageRetry<T>(
   bucket: string,
   breaker: BucketCircuitBreaker,
   fn: () => Promise<T>,
-  options: { maxAttempts?: number; baseDelayMs?: number } = {}
+  options: { maxAttempts?: number; baseDelayMs?: number; context?: StorageErrorContext } = {}
 ): Promise<T> {
   if (!breaker.canExecute()) {
     throw new StoragePortError({
@@ -66,9 +66,9 @@ export async function withStorageRetry<T>(
       return result;
     } catch (err) {
       lastErr = err;
-      const problem = mapS3ErrorToProblem(err);
+      const problem = classifyStorageError(err, options.context);
       if (!problem.retryable || attempt === maxAttempts) {
-        if (problem.status >= 500 || problem.status === 429) {
+        if (problem.retryable || problem.status >= 500 || problem.status === 429) {
           breaker.recordFailure();
         }
         throw new StoragePortError(problem, err);
@@ -79,5 +79,5 @@ export async function withStorageRetry<T>(
     }
   }
 
-  throw new StoragePortError(mapS3ErrorToProblem(lastErr), lastErr);
+  throw new StoragePortError(classifyStorageError(lastErr, options.context), lastErr);
 }

@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+
 export interface ProblemDetails {
   type: string;
   title: string;
@@ -5,6 +7,12 @@ export interface ProblemDetails {
   detail: string;
   code: string;
   retryable: boolean;
+  correlationId?: string;
+}
+
+export interface StorageErrorContext {
+  bucketRole?: string;
+  operation?: string;
 }
 
 /**
@@ -31,24 +39,59 @@ export class StoragePortError extends Error {
   }
 }
 
-export function mapS3ErrorToProblem(err: unknown): ProblemDetails {
+const NON_RETRYABLE_CONFIG_S3_ERRORS = new Set([
+  'NoSuchBucket',
+  'AccessDenied',
+  'InvalidAccessKeyId',
+  'SignatureDoesNotMatch',
+]);
+
+const TRANSIENT_NETWORK_CODES = new Set([
+  'ECONNRESET',
+  'ETIMEDOUT',
+  'ECONNREFUSED',
+  'EPIPE',
+  'ENOTFOUND',
+  'EAI_AGAIN',
+  'TimeoutError',
+  'AbortError',
+]);
+
+export function classifyStorageError(
+  err: unknown,
+  context?: StorageErrorContext
+): ProblemDetails {
   const record = (err && typeof err === 'object' ? err : {}) as {
     name?: string;
     Code?: string;
+    code?: string;
     $metadata?: { httpStatusCode?: number };
   };
-  const rawName = record.name || record.Code || '';
-  const httpStatus = Number(record.$metadata?.httpStatusCode || 500);
+  const rawName = record.name || record.Code || record.code || 'UnknownError';
+  const httpStatus = Number(record.$metadata?.httpStatusCode || 0);
   const msg = scrubStorageSecrets(err instanceof Error ? err.message : String(err || 'Storage error'));
 
-  if (rawName === 'SignatureDoesNotMatch' || msg.includes('SignatureDoesNotMatch')) {
+  const matchedConfigCode = Array.from(NON_RETRYABLE_CONFIG_S3_ERRORS).find(
+    (code) => rawName === code || msg.includes(code)
+  );
+
+  if (matchedConfigCode || (httpStatus === 403 && rawName !== 'NoSuchKey' && rawName !== 'NotFound')) {
+    const correlationId = `st_${crypto.randomUUID()}`;
+    console.error('[STORAGE_UNAVAILABLE]', {
+      correlationId,
+      s3ErrorName: matchedConfigCode || rawName,
+      httpStatusCode: httpStatus || 503,
+      bucketRole: context?.bucketRole || 'unknown',
+      operation: context?.operation || 'unknown',
+    });
     return {
-      type: 'urn:adzunova:problems:storage-signature-mismatch',
-      title: 'Storage Signature / Clock Skew Error',
-      status: 502,
-      detail: 'R2 request signature rejected (check server system clock skew or rotated key pairing).',
-      code: 'SIGNATURE_MISMATCH_CLOCK_SKEW',
+      type: 'urn:adzunova:problems:storage-unavailable',
+      title: 'Storage Unavailable',
+      status: 503,
+      detail: `Object storage is unavailable (${correlationId}).`,
+      code: 'STORAGE_UNAVAILABLE',
       retryable: false,
+      correlationId,
     };
   }
 
@@ -74,18 +117,17 @@ export function mapS3ErrorToProblem(err: unknown): ProblemDetails {
     };
   }
 
-  if (httpStatus === 403 || rawName === 'AccessDenied') {
-    return {
-      type: 'urn:adzunova:problems:storage-forbidden',
-      title: 'Storage Access Denied',
-      status: 403,
-      detail: 'Storage role lacks permission for this bucket or operation.',
-      code: 'ACCESS_DENIED',
-      retryable: false,
-    };
-  }
+  const isTransientNetwork =
+    TRANSIENT_NETWORK_CODES.has(rawName) ||
+    TRANSIENT_NETWORK_CODES.has(record.code || '') ||
+    /ECONNRESET|ETIMEDOUT|socket hang up|network timeout|timed out/i.test(msg);
 
-  if (httpStatus >= 500 || rawName === 'ServiceUnavailable' || rawName === 'InternalError') {
+  if (
+    httpStatus >= 500 ||
+    rawName === 'ServiceUnavailable' ||
+    rawName === 'InternalError' ||
+    isTransientNetwork
+  ) {
     return {
       type: 'urn:adzunova:problems:storage-upstream-unavailable',
       title: 'Storage Temporarily Unavailable',
@@ -104,4 +146,11 @@ export function mapS3ErrorToProblem(err: unknown): ProblemDetails {
     code: 'STORAGE_ERROR',
     retryable: false,
   };
+}
+
+export function mapS3ErrorToProblem(
+  err: unknown,
+  context?: StorageErrorContext
+): ProblemDetails {
+  return classifyStorageError(err, context);
 }

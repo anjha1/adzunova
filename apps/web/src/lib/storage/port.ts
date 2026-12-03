@@ -1,5 +1,6 @@
 import {
   S3Client,
+  HeadBucketCommand,
   HeadObjectCommand,
   GetObjectCommand,
   PutObjectCommand,
@@ -133,8 +134,28 @@ export class R2S3Adapter implements ObjectStoragePort {
       forcePathStyle: true,
       systemClockOffset,
       credentials,
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
       requestHandler: { requestTimeout: 15_000 } as unknown as NonNullable<ConstructorParameters<typeof S3Client>[0]>['requestHandler'],
     });
+  }
+
+  async headBucket(bucket: string): Promise<{ exists: boolean; reachable: boolean; errorCode?: string }> {
+    try {
+      await this.client.send(new HeadBucketCommand({ Bucket: bucket }));
+      return { exists: true, reachable: true };
+    } catch (err) {
+      const record = (err && typeof err === 'object' ? err : {}) as {
+        name?: string;
+        Code?: string;
+        code?: string;
+        $metadata?: { httpStatusCode?: number };
+      };
+      const errorCode = record.name || record.Code || record.code || 'UnknownError';
+      const status = Number(record.$metadata?.httpStatusCode || 0);
+      const exists = errorCode !== 'NoSuchBucket' && errorCode !== 'NotFound' && status !== 404;
+      return { exists, reachable: false, errorCode };
+    }
   }
 
   private async ensureClockSync(): Promise<void> {
@@ -177,8 +198,11 @@ export class R2S3Adapter implements ObjectStoragePort {
 
   async head(bucket: string, key: string): Promise<ObjectHeadResult> {
     try {
-      const out = await withStorageRetry(bucket, this.getBreaker(bucket), () =>
-        this.client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }))
+      const out = await withStorageRetry(
+        bucket,
+        this.getBreaker(bucket),
+        () => this.client.send(new HeadObjectCommand({ Bucket: bucket, Key: key })),
+        { context: { bucketRole: this.role, operation: 'head' } }
       );
       return {
         exists: true,
@@ -196,8 +220,11 @@ export class R2S3Adapter implements ObjectStoragePort {
   }
 
   async get(bucket: string, key: string) {
-    const out = await withStorageRetry(bucket, this.getBreaker(bucket), () =>
-      this.client.send(new GetObjectCommand({ Bucket: bucket, Key: key }))
+    const out = await withStorageRetry(
+      bucket,
+      this.getBreaker(bucket),
+      () => this.client.send(new GetObjectCommand({ Bucket: bucket, Key: key })),
+      { context: { bucketRole: this.role, operation: 'get' } }
     );
     return {
       body: out.Body as Readable,
@@ -208,37 +235,48 @@ export class R2S3Adapter implements ObjectStoragePort {
   }
 
   async put(bucket: string, key: string, body: Buffer | Uint8Array | Readable, options?: { contentType?: string; contentLength?: number; cacheControl?: string }) {
-    const out = await withStorageRetry(bucket, this.getBreaker(bucket), () =>
-      this.client.send(
-        new PutObjectCommand({
-          Bucket: bucket,
-          Key: key,
-          Body: body,
-          ContentType: options?.contentType,
-          ContentLength: options?.contentLength,
-          CacheControl: options?.cacheControl,
-        })
-      )
+    const out = await withStorageRetry(
+      bucket,
+      this.getBreaker(bucket),
+      () =>
+        this.client.send(
+          new PutObjectCommand({
+            Bucket: bucket,
+            Key: key,
+            Body: body,
+            ContentType: options?.contentType,
+            ContentLength: options?.contentLength,
+            CacheControl: options?.cacheControl,
+          })
+        ),
+      { context: { bucketRole: this.role, operation: 'put' } }
     );
     return { etag: out.ETag };
   }
 
   async copy(sourceBucket: string, sourceKey: string, destBucket: string, destKey: string) {
-    const out = await withStorageRetry(destBucket, this.getBreaker(destBucket), () =>
-      this.client.send(
-        new CopyObjectCommand({
-          Bucket: destBucket,
-          Key: destKey,
-          CopySource: `${sourceBucket}/${encodeURIComponent(sourceKey).replace(/%2F/g, '/')}`,
-        })
-      )
+    const out = await withStorageRetry(
+      destBucket,
+      this.getBreaker(destBucket),
+      () =>
+        this.client.send(
+          new CopyObjectCommand({
+            Bucket: destBucket,
+            Key: destKey,
+            CopySource: `${sourceBucket}/${encodeURIComponent(sourceKey).replace(/%2F/g, '/')}`,
+          })
+        ),
+      { context: { bucketRole: this.role, operation: 'copy' } }
     );
     return { etag: out.CopyObjectResult?.ETag };
   }
 
   async delete(bucket: string, key: string) {
-    await withStorageRetry(bucket, this.getBreaker(bucket), () =>
-      this.client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }))
+    await withStorageRetry(
+      bucket,
+      this.getBreaker(bucket),
+      () => this.client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key })),
+      { context: { bucketRole: this.role, operation: 'delete' } }
     );
   }
 
