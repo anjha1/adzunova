@@ -1,8 +1,14 @@
+import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { toProblemDetails } from '@adzunova/problem-details';
-import { getBookingPaymentSummary, isPaymentFeatureEnabled } from '@adzunova/payments-db';
+import {
+  getBookingPaymentSummary,
+  isPaymentFeatureEnabled,
+  processVerifiedPaymentWebhook,
+} from '@adzunova/payments-db';
 import { loadPaymentsEnv } from '@/lib/payments/env';
+import { RazorpayGatewayAdapter } from '@/lib/payments/razorpay-adapter';
 
 export async function GET(
   _req: NextRequest,
@@ -15,7 +21,8 @@ export async function GET(
 
   try {
     const { id } = await context.params;
-    const [summary, featureEnabled] = await Promise.all([
+    const env = loadPaymentsEnv();
+    let [summary, featureEnabled] = await Promise.all([
       getBookingPaymentSummary({
         bookingId: id,
         actorId: session.user.id,
@@ -23,7 +30,51 @@ export async function GET(
       }),
       isPaymentFeatureEnabled('FEATURE_PAYMENTS'),
     ]);
-    const env = loadPaymentsEnv();
+
+    // Authenticated provider reconciliation fallback when webhook is delayed or missing
+    if (
+      summary.latestAttempt?.status === 'VERIFICATION_PENDING' &&
+      summary.latestAttempt.providerPaymentId &&
+      summary.latestAttempt.providerOrderId &&
+      env.razorpayMode === 'test' &&
+      env.razorpayConfigured
+    ) {
+      try {
+        const gateway = new RazorpayGatewayAdapter();
+        const rzpPayment = await gateway.fetchPayment(summary.latestAttempt.providerPaymentId);
+        if (
+          (rzpPayment.captured || rzpPayment.status === 'captured') &&
+          rzpPayment.orderId === summary.latestAttempt.providerOrderId &&
+          rzpPayment.amount === Number(summary.latestAttempt.amountPaise) &&
+          rzpPayment.currency === summary.latestAttempt.currency
+        ) {
+          const reconPayload = JSON.stringify({
+            source: 'authenticated_fetchPayment_reconciliation',
+            paymentId: rzpPayment.id,
+            orderId: rzpPayment.orderId,
+            amount: rzpPayment.amount,
+            currency: rzpPayment.currency,
+          });
+          await processVerifiedPaymentWebhook({
+            eventId: `recon_pay_${rzpPayment.id}`,
+            eventType: 'payment.captured',
+            orderId: rzpPayment.orderId,
+            paymentId: rzpPayment.id,
+            amountPaise: BigInt(rzpPayment.amount),
+            currency: rzpPayment.currency,
+            providerStatus: rzpPayment.status || 'captured',
+            payloadHash: crypto.createHash('sha256').update(reconPayload).digest('hex'),
+          });
+          summary = await getBookingPaymentSummary({
+            bookingId: id,
+            actorId: session.user.id,
+            actorRole: session.user.role,
+          });
+        }
+      } catch {
+        // Keep VERIFICATION_PENDING if provider check is temporarily unreachable
+      }
+    }
     const effectiveFeaturePayments = env.featurePayments && featureEnabled;
     let paymentBlockerReason: string | null = null;
     if (!effectiveFeaturePayments) {

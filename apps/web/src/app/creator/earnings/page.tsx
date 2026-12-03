@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { PageHeader, StatCard, EmptyState } from '@/components/creator/ui';
 import { ShellIcon } from '@/components/creator/shell/shell-icons';
+import { CreatorFinanceDashboard } from '@/components/finance/creator-finance-dashboard';
 
 interface WalletSummary {
   availablePaise: string;
@@ -217,6 +218,10 @@ export default function EarningsPage() {
           {noticeMsg}
         </div>
       )}
+
+      <Suspense fallback={<div className="text-xs text-muted-foreground">Loading creator finance...</div>}>
+        <CreatorFinanceDashboard />
+      </Suspense>
 
       <div className="grid grid-cols-1 desk:grid-cols-4 gap-4">
         <StatCard

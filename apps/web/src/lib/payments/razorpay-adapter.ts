@@ -3,6 +3,16 @@ import { AppProblemError, scrubSecrets } from '@adzunova/problem-details';
 import { loadPaymentsEnv, type ValidatedPaymentsEnv } from './env';
 import { assertGatewayOperationAllowed } from './razorpay-guard';
 
+export interface RazorpayPaymentResult {
+  id: string;
+  orderId: string;
+  amount: number;
+  currency: string;
+  status: string;
+  captured: boolean;
+  method: string | null;
+}
+
 export interface RazorpayOrderResult {
   id: string;
   amount: number;
@@ -40,6 +50,7 @@ export interface PaymentGatewayPort {
     notes: Record<string, string>;
   }): Promise<RazorpayOrderResult>;
   fetchOrder(orderId: string): Promise<RazorpayOrderResult>;
+  fetchPayment(paymentId: string): Promise<RazorpayPaymentResult>;
   fetchOrdersByReceipt(receipt: string): Promise<RazorpayOrderResult[]>;
   createTransfer(input: {
     paymentId: string;
@@ -184,6 +195,34 @@ export class RazorpayGatewayAdapter implements PaymentGatewayPort {
       currency: String(data.currency),
       receipt: String(data.receipt || ''),
       status: String(data.status || ''),
+    };
+  }
+
+  async fetchPayment(paymentId: string): Promise<RazorpayPaymentResult> {
+    const creds = this.getTestCredentials();
+    const auth = `Basic ${Buffer.from(`${creds.keyId}:${creds.keySecret}`).toString('base64')}`;
+    const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, {
+      method: 'GET',
+      headers: { Authorization: auth },
+      signal: AbortSignal.timeout(10_000),
+    });
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      throw new AppProblemError({
+        status: 502,
+        code: 'RAZORPAY_FETCH_PAYMENT_FAILED',
+        title: 'Razorpay Payment Fetch Failed',
+        detail: 'Unable to fetch payment status from Razorpay.',
+      });
+    }
+    return {
+      id: String(data.id),
+      orderId: String(data.order_id || ''),
+      amount: Number(data.amount),
+      currency: String(data.currency || 'INR'),
+      status: String(data.status || ''),
+      captured: Boolean(data.captured),
+      method: data.method ? String(data.method) : null,
     };
   }
 

@@ -146,6 +146,15 @@ export {
   type DisputeRecord,
 } from './disputes';
 export {
+  getBrandFinanceData,
+  getCreatorFinanceData,
+  type FinanceMode,
+  type FinanceEventItem,
+  type BrandFinanceTransaction,
+  type CreatorFinanceTransaction,
+  type FinanceQueryFilters,
+} from './finance';
+export {
   DELIVERABLE_SUBMISSION_KINDS,
   DELIVERABLE_SUBMISSION_STATUSES,
   LIVE_LINK_VERIFICATION_STATUSES,

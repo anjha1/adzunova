@@ -284,6 +284,26 @@ export function BookingPaymentPanel({
           <div className="text-[11px] text-muted-foreground">
             {`Payment Receipt: ${summary.receiptNumber ?? 'Issued'} · Hold/Settlement: ${summary.holdOrSettlementStatus ?? 'NONE'}${summary.routeTransferStatus ? ` (${summary.routeTransferStatus})` : ''}${summary.refundStatus ? ` · Refund: ${summary.refundStatus} (${formatInrFromPaise(summary.refundedPaise)})` : ''} · Tax Invoice: ${summary.taxInvoiceStatus} (pending approved tax config)`}
           </div>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {summary.receiptNumber && (
+              <a
+                href={`/api/bookings/${encodeURIComponent(bookingId)}/receipt/pdf`}
+                className="underline font-semibold text-primary"
+              >
+                Download Receipt PDF
+              </a>
+            )}
+            <a
+              href={
+                viewerRole === 'BRAND'
+                  ? `/brand/finance?bookingId=${encodeURIComponent(bookingId)}`
+                  : `/creator/earnings?bookingId=${encodeURIComponent(bookingId)}`
+              }
+              className="underline font-semibold text-foreground"
+            >
+              View in Finance →
+            </a>
+          </div>
           {summary.pendingTimerDecision && (
             <div className="text-[11px] text-amber-700 dark:text-amber-300">
               {`Pending Timer Policy: ${summary.pendingTimerDecision}`}
@@ -293,10 +313,30 @@ export function BookingPaymentPanel({
       ) : isCapturedHoldPending ? (
         <div className="space-y-1.5">
           <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 font-medium">
-            Payment received. Funds protection is pending (Route unavailable; transfer and payout blocked).
+            Payment captured · Funds hold pending. Creator work remains locked until funds protection is verified.
           </div>
           <div className="text-[11px] text-muted-foreground">
-            {`Payment Receipt: ${summary.receiptNumber ?? 'Issued'} · Tax Invoice: ${summary.taxInvoiceStatus} (pending approved tax config) · Creator work blocked until funds protection is verified.`}
+            {`Payment Receipt: ${summary.receiptNumber ?? 'Issued'} · Tax Invoice: ${summary.taxInvoiceStatus} (pending approved tax config)`}
+          </div>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {summary.receiptNumber && (
+              <a
+                href={`/api/bookings/${encodeURIComponent(bookingId)}/receipt/pdf`}
+                className="underline font-semibold text-primary"
+              >
+                Download Receipt PDF
+              </a>
+            )}
+            <a
+              href={
+                viewerRole === 'BRAND'
+                  ? `/brand/finance?bookingId=${encodeURIComponent(bookingId)}`
+                  : `/creator/earnings?bookingId=${encodeURIComponent(bookingId)}`
+              }
+              className="underline font-semibold text-foreground"
+            >
+              View in Finance →
+            </a>
           </div>
         </div>
       ) : attemptStatus === 'VERIFICATION_PENDING' ? (

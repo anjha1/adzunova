@@ -1,21 +1,18 @@
-import React from 'react';
-import { BrandPageContainer, BrandEmptyState } from '@/components/brand/shell/brand-page-container';
+import React, { Suspense } from 'react';
+import { BrandPageContainer } from '@/components/brand/shell/brand-page-container';
+import { BrandFinanceDashboard } from '@/components/finance/brand-finance-dashboard';
 
 export default function BrandInvoicesPage() {
   return (
     <BrandPageContainer
-      title="Invoices & Tax"
+      title="Invoices & Tax Documents"
       category="FINANCE"
-      description="GST compliance tax invoices, TDS certificates and monthly billing receipts"
+      description="Payment receipts and GST tax invoice availability"
       iconName="Receipt"
     >
-      <BrandEmptyState
-        title="Zero Invoices Generated"
-        description="Formal tax invoices conforming to Indian GST regulations and TDS withholding guidelines will be generated upon milestone completions."
-        iconName="Receipt"
-        actionLabel="Configure Billing Settings"
-        actionHref="/brand/settings"
-      />
+      <Suspense fallback={<div className="text-xs text-muted-foreground">Loading documents...</div>}>
+        <BrandFinanceDashboard defaultTab="documents" />
+      </Suspense>
     </BrandPageContainer>
   );
 }
