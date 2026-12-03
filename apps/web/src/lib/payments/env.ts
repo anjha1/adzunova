@@ -58,6 +58,7 @@ export interface ValidatedPaymentsEnv {
   razorpayConfigured: boolean;
   razorpayWebhookConfigured: boolean;
   razorpayPublicKeyId: string | null;
+  publicKeyMatchesServerKey: boolean;
   isLiveKey: boolean;
   esignProvider: ESignProvider;
   esignConfigured: boolean;
@@ -191,8 +192,11 @@ export function loadPaymentsEnv(
 
   const razorpayConfigured = Boolean(keyId && keySecret);
   const razorpayWebhookConfigured = Boolean(data.RAZORPAY_WEBHOOK_SECRET);
+  const publicKeyMatchesServerKey =
+    !data.NEXT_PUBLIC_RAZORPAY_KEY_ID || !keyId || data.NEXT_PUBLIC_RAZORPAY_KEY_ID === keyId;
   const razorpayPublicKeyId =
-    data.NEXT_PUBLIC_RAZORPAY_KEY_ID || (keyId && keyId.startsWith('rzp_test_') ? keyId : null);
+    data.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
+    (keyId && (keyId.startsWith('rzp_test_') || data.RAZORPAY_MODE === 'live') ? keyId : null);
   const DEFAULT_ESIGN_SANDBOX_URLS: Record<Exclude<ESignProvider, 'off' | 'first_party'>, string> = {
     leegality: 'https://sandbox.leegality.com/api/v3.0',
     digio: 'https://ext.digio.in:444/v2/client',
@@ -236,6 +240,7 @@ export function loadPaymentsEnv(
     razorpayConfigured,
     razorpayWebhookConfigured,
     razorpayPublicKeyId,
+    publicKeyMatchesServerKey,
     isLiveKey,
     esignProvider: data.ESIGN_PROVIDER,
     esignConfigured,

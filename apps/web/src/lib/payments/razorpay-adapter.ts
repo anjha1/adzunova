@@ -40,6 +40,7 @@ export interface PaymentGatewayPort {
     notes: Record<string, string>;
   }): Promise<RazorpayOrderResult>;
   fetchOrder(orderId: string): Promise<RazorpayOrderResult>;
+  fetchOrdersByReceipt(receipt: string): Promise<RazorpayOrderResult[]>;
   createTransfer(input: {
     paymentId: string;
     linkedAccountId: string;
@@ -184,6 +185,31 @@ export class RazorpayGatewayAdapter implements PaymentGatewayPort {
       receipt: String(data.receipt || ''),
       status: String(data.status || ''),
     };
+  }
+
+  async fetchOrdersByReceipt(receipt: string): Promise<RazorpayOrderResult[]> {
+    const creds = this.getTestCredentials();
+    const auth = `Basic ${Buffer.from(`${creds.keyId}:${creds.keySecret}`).toString('base64')}`;
+    const res = await fetch(
+      `https://api.razorpay.com/v1/orders?receipt=${encodeURIComponent(receipt.slice(0, 40))}`,
+      {
+        method: 'GET',
+        headers: { Authorization: auth },
+        signal: AbortSignal.timeout(10_000),
+      }
+    );
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      return [];
+    }
+    const items = Array.isArray(data.items) ? (data.items as Record<string, unknown>[]) : [];
+    return items.map((item) => ({
+      id: String(item.id),
+      amount: Number(item.amount),
+      currency: String(item.currency),
+      receipt: String(item.receipt || ''),
+      status: String(item.status || ''),
+    }));
   }
 
   async createTransfer(input: {

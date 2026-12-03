@@ -22,6 +22,7 @@ export async function GET() {
             featurePayments: false,
             razorpayModeReady: env.razorpayMode !== 'off',
             razorpayKeysConfigured: env.razorpayConfigured,
+            publicKeyMatchesServerKey: env.publicKeyMatchesServerKey,
             razorpayWebhookConfigured: env.razorpayWebhookConfigured,
             feeConfigActive: false,
             routeReady: false,
@@ -42,7 +43,11 @@ export async function GET() {
     const feeConfigActive = Boolean(activeConfig?.version);
     const routeReady =
       razorpayModeReady && env.razorpayConfigured && env.razorpayWebhookConfigured;
-    const checkoutReady = effectiveFeaturePayments && routeReady && feeConfigActive;
+    const checkoutReady =
+      effectiveFeaturePayments &&
+      routeReady &&
+      feeConfigActive &&
+      env.publicKeyMatchesServerKey;
 
     return NextResponse.json({
       ok: true,
@@ -58,6 +63,7 @@ export async function GET() {
         featurePayments: effectiveFeaturePayments,
         razorpayModeReady,
         razorpayKeysConfigured: env.razorpayConfigured,
+        publicKeyMatchesServerKey: env.publicKeyMatchesServerKey,
         razorpayWebhookConfigured: env.razorpayWebhookConfigured,
         feeConfigActive,
         routeReady,

@@ -312,6 +312,17 @@ export const PAY_RAW_INDEX_SPECS = [
     key: { eventId: 1 },
     unique: true,
   },
+  {
+    collection: 'pay_disputes',
+    name: 'uniq_pay_dispute_id',
+    key: { disputeId: 1 },
+    unique: true,
+  },
+  {
+    collection: 'pay_disputes',
+    name: 'idx_pay_disputes_booking',
+    key: { bookingId: 1, status: 1 },
+  },
 ];
 
 export async function runPaymentsIndexBootstrap(

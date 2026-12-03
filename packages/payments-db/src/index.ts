@@ -114,6 +114,8 @@ export {
   PAYMENT_ATTEMPT_STATUSES,
   extractQuotePaise,
   beginOrReusePaymentAttempt,
+  getPaymentAttemptById,
+  claimOrderCreationLock,
   attachProviderOrderToAttempt,
   markAttemptVerificationPending,
   cancelOrFailPaymentAttempt,
@@ -133,6 +135,14 @@ export {
   type PaymentAttemptStatus,
   type PaymentAttemptRecord,
 } from './payments';
+export {
+  DISPUTE_STATUSES,
+  openBookingDispute,
+  listDisputesForUser,
+  resolveBookingDispute,
+  type DisputeStatus,
+  type DisputeRecord,
+} from './disputes';
 export {
   DELIVERABLE_SUBMISSION_KINDS,
   DELIVERABLE_SUBMISSION_STATUSES,

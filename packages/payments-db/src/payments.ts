@@ -235,6 +235,43 @@ export async function beginOrReusePaymentAttempt(input: {
   }
 }
 
+export async function getPaymentAttemptById(attemptId: string): Promise<PaymentAttemptRecord | null> {
+  const db = await getPaymentsMongoDb();
+  const doc = await db.collection('pay_payment_attempts').findOne({ attemptId });
+  return doc ? docToAttempt(doc as Record<string, unknown>) : null;
+}
+
+export async function claimOrderCreationLock(input: {
+  attemptId: string;
+  leaseOwner: string;
+  ttlMs?: number;
+}): Promise<boolean> {
+  const db = await getPaymentsMongoDb();
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + (input.ttlMs ?? 15_000));
+  const res = await db.collection('pay_payment_attempts').findOneAndUpdate(
+    {
+      attemptId: input.attemptId,
+      status: 'CREATING_ORDER',
+      providerOrderId: null,
+      $or: [
+        { orderCreationLockExpiresAt: { $exists: false } },
+        { orderCreationLockExpiresAt: null },
+        { orderCreationLockExpiresAt: { $lte: now } },
+      ],
+    },
+    {
+      $set: {
+        orderCreationLockOwner: input.leaseOwner,
+        orderCreationLockExpiresAt: expiresAt,
+        updatedAt: now,
+      },
+    },
+    { returnDocument: 'after' }
+  );
+  return Boolean(res && res.orderCreationLockOwner === input.leaseOwner);
+}
+
 export async function attachProviderOrderToAttempt(input: {
   attemptId: string;
   bookingId: string;

@@ -138,6 +138,7 @@ export function BookingPaymentPanel({
   if (!shouldRender) return null;
 
   const handlePayNow = async () => {
+    if (busy) return;
     setBusy(true);
     setErrorMsg(null);
     try {
@@ -164,11 +165,17 @@ export function BookingPaymentPanel({
         return;
       }
 
+      const amountPaise = Number(data.order.amountPaise);
+      if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0) {
+        setErrorMsg('Invalid payment amount returned by server.');
+        return;
+      }
+
       const rzp = new window.Razorpay({
         key: data.publicKeyId,
-        amount: data.order.amountPaise,
+        amount: amountPaise,
         currency: data.order.currency,
-        name: 'Adzunova (Test Mode)',
+        name: 'Adzunova',
         description: `Booking ${bookingId}`,
         order_id: data.order.id,
         handler: async (response: Record<string, unknown>) => {
@@ -195,16 +202,22 @@ export function BookingPaymentPanel({
           },
         },
       });
-      rzp.on('payment.failed', async () => {
+      rzp.on('payment.failed', async (failedEvent: Record<string, unknown>) => {
+        const errObj = failedEvent?.error as Record<string, unknown> | undefined;
+        const reason =
+          typeof errObj?.description === 'string' && errObj.description.trim()
+            ? errObj.description.trim().slice(0, 200)
+            : 'Razorpay checkout reported failure';
         await fetch(`/api/bookings/${encodeURIComponent(bookingId)}/checkout/cancel`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             attemptId: data.attempt?.attemptId,
             status: 'FAILED',
-            reason: 'Razorpay checkout reported failure',
+            reason,
           }),
         });
+        setErrorMsg(reason);
         await loadSummary();
       });
       rzp.open();

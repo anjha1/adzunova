@@ -1,5 +1,6 @@
 import React from 'react';
-import { BrandPageContainer, BrandEmptyState } from '@/components/brand/shell/brand-page-container';
+import { BrandPageContainer } from '@/components/brand/shell/brand-page-container';
+import { DisputesPanel } from '@/components/bookings/disputes-panel';
 
 export default function BrandDisputesPage() {
   return (
@@ -9,11 +10,7 @@ export default function BrandDisputesPage() {
       description="Formal arbitration tickets, deliverable non-compliance reviews and milestone freezes"
       iconName="Scale"
     >
-      <BrandEmptyState
-        title="Zero Active Disputes"
-        description="Your workspace has a clean record with no active arbitration cases or disputed milestone claims."
-        iconName="Scale"
-      />
+      <DisputesPanel viewerRole="BRAND" />
     </BrandPageContainer>
   );
 }
