@@ -51,6 +51,21 @@ export function BookingAgreementPanel({
   onStatusUpdated,
 }: BookingAgreementPanelProps) {
   const [agreement, setAgreement] = useState<AgreementSummary | null>(null);
+  const [versions, setVersions] = useState<
+    Array<{
+      agreementId?: string;
+      version: number;
+      isActive?: boolean;
+      templateVersion: string;
+      status: string;
+      createdAt: string;
+      pdfSha256: string | null;
+      signedPdfSha256?: string | null;
+      brandSignedAt?: string | null;
+      creatorSignedAt?: string | null;
+    }>
+  >([]);
+  const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
   const [templateLegalStatus, setTemplateLegalStatus] = useState<'DRAFT' | 'LEGAL_REVIEW' | 'APPROVED'>('DRAFT');
   const [templateApprovalReasons, setTemplateApprovalReasons] = useState<string[]>([]);
   const [esignConfigured, setEsignConfigured] = useState(false);
@@ -75,10 +90,9 @@ export function BookingAgreementPanel({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const shouldRender =
-    bookingStatus === 'ACCEPTED' ||
-    bookingStatus === 'AGREEMENT_PENDING' ||
-    bookingStatus === 'SIGNED' ||
-    bookingStatus === 'EXPIRED';
+    bookingStatus !== 'REQUESTED' &&
+    bookingStatus !== 'COUNTERED' &&
+    bookingStatus !== 'REJECTED';
 
   const loadAgreement = useCallback(async () => {
     if (!shouldRender) return;
@@ -93,6 +107,9 @@ export function BookingAgreementPanel({
         setErrorMsg(data.detail || data.error || 'Failed to load agreement status');
       } else {
         setAgreement(data.agreement ?? null);
+        const list = Array.isArray(data.versions) ? data.versions : [];
+        setVersions(list);
+        setSelectedVersion((prev) => prev ?? data.agreement?.version ?? list[0]?.version ?? null);
         setTemplateLegalStatus(data.templateLegalStatus ?? 'DRAFT');
         setTemplateApprovalReasons(Array.isArray(data.templateApprovalReasons) ? data.templateApprovalReasons : []);
         setEsignConfigured(Boolean(data.esignConfigured));
@@ -173,6 +190,8 @@ export function BookingAgreementPanel({
       const params = new URLSearchParams();
       if (signed) params.set('signed', '1');
       if (download) params.set('download', '1');
+      const targetVer = selectedVersion ?? agreement?.version;
+      if (targetVer) params.set('version', String(targetVer));
       const url = `/api/bookings/${encodeURIComponent(bookingId)}/agreement/pdf?${params.toString()}`;
       // HEAD-check first to catch errors before opening a tab
       const probe = await fetch(url, { method: 'HEAD', cache: 'no-store' });
@@ -276,6 +295,18 @@ export function BookingAgreementPanel({
       setBusy(false);
     }
   };
+
+  const activeSelectedVersion =
+    versions.find((v) => v.version === selectedVersion) ?? null;
+  const effectivePdfSha256 =
+    activeSelectedVersion?.pdfSha256 ?? agreement?.pdfSha256 ?? null;
+  const effectiveSignedPdfSha256 =
+    activeSelectedVersion && activeSelectedVersion.version !== agreement?.version
+      ? (activeSelectedVersion.signedPdfSha256 ?? null)
+      : (agreement?.signedPdfSha256 ?? null);
+  const isViewingHistorical = Boolean(
+    activeSelectedVersion && agreement && activeSelectedVersion.version !== agreement.version
+  );
 
   const viewerSigned =
     viewerRole === 'BRAND' ? Boolean(agreement?.brandSignedAt) : Boolean(agreement?.creatorSignedAt);
@@ -459,39 +490,62 @@ export function BookingAgreementPanel({
             </div>
           )}
 
+          {versions.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1.5 pb-1">
+              <span className="text-[11px] text-muted-foreground mr-1">Revisions:</span>
+              {versions.map((v) => {
+                const isSelected = (selectedVersion ?? agreement.version) === v.version;
+                return (
+                  <button
+                    key={v.version}
+                    type="button"
+                    onClick={() => setSelectedVersion(v.version)}
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-colors ${
+                      isSelected
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-card text-muted-foreground border-border hover:text-foreground'
+                    }`}
+                  >
+                    {`v${v.version} (${v.isActive ? 'Active' : v.status === 'SUPERSEDED' ? 'Superseded' : v.status})${v.signedPdfSha256 ? ' · Signed' : ''}`}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            {agreement.pdfSha256 && (
+            {effectivePdfSha256 && (
               <>
                 <Link
-                  href={`/${viewerRole === 'BRAND' ? 'brand' : 'creator'}/offers/${encodeURIComponent(bookingId)}/agreement`}
+                  href={`/${viewerRole === 'BRAND' ? 'brand' : 'creator'}/offers/${encodeURIComponent(bookingId)}/agreement${selectedVersion ? `?version=${selectedVersion}` : ''}`}
                   className="px-3 py-1.5 rounded-lg border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted"
                 >
-                  View Agreement PDF
+                  {isViewingHistorical ? `View Agreement PDF (v${selectedVersion})` : 'View Agreement PDF'}
                 </Link>
                 <button
                   type="button"
                   onClick={() => handleViewPdf(false, true)}
                   className="px-3 py-1.5 rounded-lg border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted"
                 >
-                  Download PDF
+                  {isViewingHistorical ? `Download PDF (v${selectedVersion})` : 'Download PDF'}
                 </button>
               </>
             )}
-            {agreement.signedPdfSha256 && (
+            {effectiveSignedPdfSha256 && (
               <>
                 <button
                   type="button"
                   onClick={() => handleViewPdf(true, false)}
                   className="px-3 py-1.5 rounded-lg border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted"
                 >
-                  View Signed PDF
+                  {isViewingHistorical ? `View Signed PDF (v${selectedVersion})` : 'View Signed PDF'}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleViewPdf(true, true)}
                   className="px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20"
                 >
-                  Download Signed PDF
+                  {isViewingHistorical ? `Download Signed PDF (v${selectedVersion})` : 'Download Signed PDF'}
                 </button>
               </>
             )}

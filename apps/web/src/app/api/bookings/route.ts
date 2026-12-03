@@ -3,8 +3,11 @@ import { getSession } from '@/lib/auth';
 import { AppProblemError, toProblemDetails } from '@adzunova/problem-details';
 import {
   createBookingRequest,
+  enrichBookingsWithWorkspaceContext,
+  isPaymentFeatureEnabled,
   listBookingsForUser,
 } from '@adzunova/payments-db';
+import { loadPaymentsEnv } from '@/lib/payments/env';
 import { resolveServerBookingQuote } from '@/lib/bookings/quote-service';
 import { isCreatorDateBlackout } from '@/lib/creator/availability-repository';
 import { validateAndLinkBookingAttachments } from '@/lib/storage/upload-service';
@@ -22,14 +25,28 @@ export async function GET(req: NextRequest) {
   try {
     const url = new URL(req.url);
     const cursor = url.searchParams.get('cursor');
-    const limit = Number(url.searchParams.get('limit') ?? 20);
-    const result = await listBookingsForUser({
-      userId: session.user.id,
-      role: session.user.role,
-      cursor,
-      limit,
+    const limit = Number(url.searchParams.get('limit') ?? 50);
+    const [result, dbFeaturePayments] = await Promise.all([
+      listBookingsForUser({
+        userId: session.user.id,
+        role: session.user.role,
+        cursor,
+        limit,
+      }),
+      isPaymentFeatureEnabled('FEATURE_PAYMENTS'),
+    ]);
+    const env = loadPaymentsEnv();
+    const checkoutInfraReady =
+      env.featurePayments &&
+      dbFeaturePayments &&
+      env.razorpayMode !== 'off' &&
+      env.razorpayConfigured &&
+      env.razorpayWebhookConfigured &&
+      env.publicKeyMatchesServerKey;
+    const enrichedItems = await enrichBookingsWithWorkspaceContext(result.items, {
+      checkoutInfraReady,
     });
-    return NextResponse.json(result);
+    return NextResponse.json({ ...result, items: enrichedItems });
   } catch (err) {
     const problem = toProblemDetails(err);
     return NextResponse.json(problem, { status: problem.status });

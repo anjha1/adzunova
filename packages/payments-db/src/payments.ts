@@ -87,6 +87,8 @@ export function extractQuotePaise(quoteSnapshot: Record<string, unknown>): {
   brandFeePaise: bigint;
   gstPaise: bigint;
   escrowHeldPaise: bigint;
+  creatorFeePaise: bigint;
+  creatorNetPayoutPaise: bigint;
 } {
   const paiseObj = quoteSnapshot.paise as Record<string, unknown> | undefined;
   const breakdown = (quoteSnapshot.breakdown as Record<string, unknown> | undefined) ?? quoteSnapshot;
@@ -103,6 +105,20 @@ export function extractQuotePaise(quoteSnapshot: Record<string, unknown>): {
   const brandFeePaise = toPaise(paiseObj?.brandFeePaise, breakdown.brandFeeAmount);
   const gstPaise = toPaise(paiseObj?.gstPaise, breakdown.gstAmount);
   const escrowHeldPaise = totalBrandPayablePaise - brandFeePaise - gstPaise;
+  const explicitCreatorFee = toPaise(paiseObj?.creatorFeePaise, breakdown.creatorFeeAmount);
+  const explicitCreatorNet = toPaise(paiseObj?.creatorNetPayoutPaise, breakdown.creatorNetPayout);
+  const creatorFeePaise =
+    explicitCreatorFee > BigInt(0)
+      ? explicitCreatorFee
+      : explicitCreatorNet > BigInt(0) && escrowHeldPaise >= explicitCreatorNet
+        ? escrowHeldPaise - explicitCreatorNet
+        : BigInt(0);
+  const creatorNetPayoutPaise =
+    explicitCreatorNet > BigInt(0)
+      ? explicitCreatorNet
+      : escrowHeldPaise >= creatorFeePaise
+        ? escrowHeldPaise - creatorFeePaise
+        : BigInt(0);
 
   if (totalBrandPayablePaise <= BigInt(0) || escrowHeldPaise < BigInt(0)) {
     throw new AppProblemError({
@@ -118,6 +134,8 @@ export function extractQuotePaise(quoteSnapshot: Record<string, unknown>): {
     brandFeePaise,
     gstPaise,
     escrowHeldPaise,
+    creatorFeePaise,
+    creatorNetPayoutPaise,
   };
 }
 
@@ -1114,6 +1132,9 @@ export async function getBookingPaymentSummary(params: {
   refundedPaise?: string;
   pendingTimerDecision?: string | null;
   roleAmountPaise: string;
+  escrowHeldPaise: string;
+  creatorFeePaise: string;
+  brandTotalPaise: string;
   currency: string;
   agreementReadiness: AgreementCheckoutReadiness;
 }> {
@@ -1150,11 +1171,16 @@ export async function getBookingPaymentSummary(params: {
   const quoteSnapshot = booking.quoteSnapshotJson
     ? (JSON.parse(String(booking.quoteSnapshotJson)) as Record<string, unknown>)
     : {};
-  const { totalBrandPayablePaise, escrowHeldPaise } = extractQuotePaise(quoteSnapshot);
+  const {
+    totalBrandPayablePaise,
+    escrowHeldPaise,
+    creatorFeePaise,
+    creatorNetPayoutPaise,
+  } = extractQuotePaise(quoteSnapshot);
   const roleAmountPaise =
     params.actorRole === 'BRAND'
       ? totalBrandPayablePaise.toString()
-      : escrowHeldPaise.toString();
+      : creatorNetPayoutPaise.toString();
 
   const routeTransfer = await db
     .collection('pay_route_transfers')
@@ -1189,6 +1215,9 @@ export async function getBookingPaymentSummary(params: {
     refundedPaise: refundedPaise.toString(),
     pendingTimerDecision: booking.pendingTimerDecision ? String(booking.pendingTimerDecision) : null,
     roleAmountPaise,
+    escrowHeldPaise: escrowHeldPaise.toString(),
+    creatorFeePaise: creatorFeePaise.toString(),
+    brandTotalPaise: totalBrandPayablePaise.toString(),
     currency: attempt?.currency ?? 'INR',
     agreementReadiness,
     holdNote:

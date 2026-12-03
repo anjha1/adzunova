@@ -1,5 +1,5 @@
 import { getPaymentsMongoDb } from './client';
-import { extractQuotePaise } from './payments';
+import { evaluateAgreementCheckoutReadiness, extractQuotePaise } from './payments';
 
 function fromBsonInt64(val: unknown): bigint {
   if (typeof val === 'bigint') return val;
@@ -555,4 +555,134 @@ export async function getCreatorFinanceData(
     page,
     pageSize,
   };
+}
+
+export interface BookingWorkspaceContext {
+  paymentStatus: string | null;
+  holdOrSettlementStatus: string;
+  receiptNumber: string | null;
+  receiptPdfReady: boolean;
+  refundStatus: string | null;
+  refundedPaise: string;
+  earningStatus: string | null;
+  capturedAmountPaise: string;
+  totalBrandPayablePaise: string;
+  creatorGrossPaise: string;
+  creatorFeePaise: string;
+  creatorNetPaise: string;
+  isFrozen: boolean;
+  activeDisputeId: string | null;
+  agreementId: string | null;
+  agreementVersion: number | null;
+  agreementStatus: string | null;
+  hasOriginalPdf: boolean;
+  hasSignedPdf: boolean;
+  checkoutEligible: boolean;
+  checkoutBlockerReason: string | null;
+}
+
+export async function enrichBookingsWithWorkspaceContext<
+  T extends { bookingId: string; status: string; quoteSnapshot: Record<string, unknown> },
+>(
+  items: T[],
+  opts: { checkoutInfraReady: boolean; checkoutInfraBlocker?: string | null }
+): Promise<Array<T & { workspaceContext: BookingWorkspaceContext }>> {
+  if (items.length === 0) return [];
+  const db = await getPaymentsMongoDb();
+  const bookingIds = items.map((i) => i.bookingId);
+
+  const [bookingDocs, attempts, agreements, refunds, earnings] = await Promise.all([
+    db.collection('pay_bookings').find({ bookingId: { $in: bookingIds } }).toArray(),
+    db.collection('pay_payment_attempts').find({ bookingId: { $in: bookingIds } }).sort({ createdAt: -1 }).toArray(),
+    db.collection('pay_agreements').find({ bookingId: { $in: bookingIds }, isActive: true }).toArray(),
+    db.collection('pay_refunds').find({ bookingId: { $in: bookingIds } }).sort({ createdAt: -1 }).toArray(),
+    db.collection('pay_creator_earnings').find({ bookingId: { $in: bookingIds } }).toArray(),
+  ]);
+
+  const bookingMap = new Map(bookingDocs.map((b) => [String(b.bookingId), b as Record<string, unknown>]));
+  const agreementMap = new Map(agreements.map((a) => [String(a.bookingId), a as Record<string, unknown>]));
+  const earningMap = new Map(earnings.map((e) => [String(e.bookingId), e as Record<string, unknown>]));
+
+  const attemptMap = new Map<string, Record<string, unknown>>();
+  for (const a of attempts) {
+    const bId = String(a.bookingId);
+    const prev = attemptMap.get(bId);
+    if (!prev || (a.status === 'CAPTURED' && prev.status !== 'CAPTURED')) {
+      attemptMap.set(bId, a as Record<string, unknown>);
+    }
+  }
+
+  const refundMap = new Map<string, Array<Record<string, unknown>>>();
+  for (const r of refunds) {
+    const bId = String(r.bookingId);
+    const arr = refundMap.get(bId) ?? [];
+    arr.push(r as Record<string, unknown>);
+    refundMap.set(bId, arr);
+  }
+
+  return items.map((item) => {
+    const bDoc = bookingMap.get(item.bookingId);
+    const att = attemptMap.get(item.bookingId);
+    const agr = agreementMap.get(item.bookingId);
+    const earn = earningMap.get(item.bookingId);
+    const bRefunds = refundMap.get(item.bookingId) ?? [];
+
+    let quotePaise = {
+      totalBrandPayablePaise: BigInt(0),
+      escrowHeldPaise: BigInt(0),
+      creatorFeePaise: BigInt(0),
+      creatorNetPayoutPaise: BigInt(0),
+    };
+    try {
+      quotePaise = extractQuotePaise(item.quoteSnapshot);
+    } catch {
+      // Fallback to 0 if legacy snapshot is incomplete
+    }
+
+    const readiness = evaluateAgreementCheckoutReadiness(agr);
+    const confirmedRefundPaise = bRefunds
+      .filter((r) => r.status === 'CONFIRMED')
+      .reduce((sum, r) => sum + fromBsonInt64(r.amountPaise), BigInt(0));
+
+    const canCheckoutStatus = item.status === 'SIGNED' || item.status === 'PAYMENT_PENDING';
+    const captured = att?.status === 'CAPTURED';
+    let checkoutBlockerReason: string | null = null;
+    if (canCheckoutStatus && !captured) {
+      if (!opts.checkoutInfraReady) {
+        checkoutBlockerReason = opts.checkoutInfraBlocker || 'Checkout is currently disabled.';
+      } else if (!readiness.eligible) {
+        checkoutBlockerReason = readiness.reason;
+      }
+    }
+
+    const checkoutEligible =
+      canCheckoutStatus && !captured && opts.checkoutInfraReady && readiness.eligible;
+
+    return {
+      ...item,
+      workspaceContext: {
+        paymentStatus: att ? String(att.status) : null,
+        holdOrSettlementStatus: att ? String(att.holdOrSettlementStatus || 'NONE') : 'NONE',
+        receiptNumber: att?.receiptNumber ? String(att.receiptNumber) : null,
+        receiptPdfReady: Boolean(captured && att?.receiptNumber),
+        refundStatus: bRefunds[0] ? String(bRefunds[0].status) : null,
+        refundedPaise: confirmedRefundPaise.toString(),
+        earningStatus: earn ? String(earn.status) : null,
+        capturedAmountPaise: captured ? fromBsonInt64(att!.amountPaise).toString() : '0',
+        totalBrandPayablePaise: quotePaise.totalBrandPayablePaise.toString(),
+        creatorGrossPaise: quotePaise.escrowHeldPaise.toString(),
+        creatorFeePaise: quotePaise.creatorFeePaise.toString(),
+        creatorNetPaise: quotePaise.creatorNetPayoutPaise.toString(),
+        isFrozen: Boolean(bDoc?.isFrozen),
+        activeDisputeId: bDoc?.activeDisputeId ? String(bDoc.activeDisputeId) : null,
+        agreementId: agr?.agreementId ? String(agr.agreementId) : null,
+        agreementVersion: agr?.version ? Number(agr.version) : null,
+        agreementStatus: agr?.status ? String(agr.status) : null,
+        hasOriginalPdf: Boolean(agr?.pdfSha256),
+        hasSignedPdf: Boolean(agr?.signedPdfSha256),
+        checkoutEligible,
+        checkoutBlockerReason,
+      },
+    };
+  });
 }

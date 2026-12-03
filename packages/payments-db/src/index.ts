@@ -148,11 +148,13 @@ export {
 export {
   getBrandFinanceData,
   getCreatorFinanceData,
+  enrichBookingsWithWorkspaceContext,
   type FinanceMode,
   type FinanceEventItem,
   type BrandFinanceTransaction,
   type CreatorFinanceTransaction,
   type FinanceQueryFilters,
+  type BookingWorkspaceContext,
 } from './finance';
 export {
   DELIVERABLE_SUBMISSION_KINDS,

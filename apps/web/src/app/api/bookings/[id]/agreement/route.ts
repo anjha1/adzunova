@@ -165,11 +165,16 @@ export async function GET(
     return NextResponse.json({
       agreement,
       versions: allVersions.map((v) => ({
+        agreementId: v.agreementId,
         version: v.version,
+        isActive: v.isActive,
         templateVersion: v.templateVersion,
         status: v.status,
         createdAt: v.createdAt,
         pdfSha256: v.pdfSha256,
+        signedPdfSha256: v.signedPdfSha256,
+        brandSignedAt: v.brandSignedAt,
+        creatorSignedAt: v.creatorSignedAt,
       })),
       consentVersion: FIRST_PARTY_CONSENT_VERSION,
       consentText: FIRST_PARTY_CONSENT_TEXT,

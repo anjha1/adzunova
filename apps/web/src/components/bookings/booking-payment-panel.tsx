@@ -24,6 +24,9 @@ interface PaymentSummary {
   refundedPaise?: string;
   pendingTimerDecision?: string | null;
   roleAmountPaise?: string;
+  escrowHeldPaise?: string;
+  creatorFeePaise?: string;
+  brandTotalPaise?: string;
   currency?: string;
   featurePaymentsEnabled: boolean;
   razorpayMode: string;
@@ -269,10 +272,21 @@ export function BookingPaymentPanel({
       )}
 
       {summary.roleAmountPaise && (
-        <div className="text-[11px] text-muted-foreground">
-          {viewerRole === 'BRAND'
-            ? `Authorized Brand Total: ${formatInrFromPaise(summary.roleAmountPaise)}`
-            : `Creator Net Payout (before applicable TDS): ${formatInrFromPaise(summary.roleAmountPaise)}`}
+        <div className="text-[11px] text-muted-foreground space-y-0.5">
+          <div>
+            {viewerRole === 'BRAND'
+              ? `Authorized Brand Total: ${formatInrFromPaise(summary.roleAmountPaise)}`
+              : `Creator Net Payout (before applicable TDS): ${formatInrFromPaise(summary.roleAmountPaise)}`}
+          </div>
+          {viewerRole === 'CREATOR' && summary.escrowHeldPaise && (
+            <div>
+              {`Deliverable Gross: ${formatInrFromPaise(summary.escrowHeldPaise)}${
+                summary.creatorFeePaise && summary.creatorFeePaise !== '0'
+                  ? ` − Platform Fee: ${formatInrFromPaise(summary.creatorFeePaise)}`
+                  : ''
+              }`}
+            </div>
+          )}
         </div>
       )}
 
