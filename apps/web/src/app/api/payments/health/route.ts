@@ -14,8 +14,19 @@ export async function GET() {
           ok: false,
           status: dbHealth.configured ? 'DEGRADED' : 'NOT_CONFIGURED',
           reason: dbHealth.reason ?? 'Payments database unavailable',
-          featurePayments: env.featurePayments,
+          featurePayments: false,
           razorpayMode: env.razorpayMode,
+          gates: {
+            envFeaturePayments: env.featurePayments,
+            dbFeaturePayments: false,
+            featurePayments: false,
+            razorpayModeReady: env.razorpayMode !== 'off',
+            razorpayKeysConfigured: env.razorpayConfigured,
+            razorpayWebhookConfigured: env.razorpayWebhookConfigured,
+            feeConfigActive: false,
+            routeReady: false,
+            checkoutReady: false,
+          },
         },
         { status: dbHealth.configured ? 503 : 200 }
       );
@@ -26,14 +37,32 @@ export async function GET() {
       isPaymentFeatureEnabled('FEATURE_PAYMENTS'),
     ]);
 
+    const effectiveFeaturePayments = env.featurePayments && dbFeatureFlag;
+    const razorpayModeReady = env.razorpayMode !== 'off';
+    const feeConfigActive = Boolean(activeConfig?.version);
+    const routeReady =
+      razorpayModeReady && env.razorpayConfigured && env.razorpayWebhookConfigured;
+    const checkoutReady = effectiveFeaturePayments && routeReady && feeConfigActive;
+
     return NextResponse.json({
       ok: true,
       status: 'READY',
       dbName: dbHealth.dbName,
       queueBackend: env.redisConfigured ? 'redis' : 'mongodb',
-      featurePayments: env.featurePayments && dbFeatureFlag,
+      featurePayments: effectiveFeaturePayments,
       razorpayMode: env.razorpayMode,
       activeFeeConfigVersion: activeConfig?.version ?? null,
+      gates: {
+        envFeaturePayments: env.featurePayments,
+        dbFeaturePayments: dbFeatureFlag,
+        featurePayments: effectiveFeaturePayments,
+        razorpayModeReady,
+        razorpayKeysConfigured: env.razorpayConfigured,
+        razorpayWebhookConfigured: env.razorpayWebhookConfigured,
+        feeConfigActive,
+        routeReady,
+        checkoutReady,
+      },
     });
   } catch (err) {
     const problem = toProblemDetails(err);

@@ -94,37 +94,46 @@ export function loadPaymentsEnv(
   rawEnv: Record<string, string | undefined> = process.env,
   opts: { hasLiveMoneyApprovalRecord?: boolean } = {}
 ): ValidatedPaymentsEnv {
+  const normBoolOrEnum = (v: string | undefined) => {
+    const t = v?.trim().toLowerCase();
+    return t || undefined;
+  };
+  const normTrim = (v: string | undefined) => {
+    const t = v?.trim();
+    return t || undefined;
+  };
+
   const parsed = PaymentsEnvSchema.safeParse({
-    MONGODB_URI: rawEnv.MONGODB_URI || undefined,
-    PAYMENTS_MONGODB_DB_NAME: rawEnv.PAYMENTS_MONGODB_DB_NAME || undefined,
-    REDIS_URL: rawEnv.REDIS_URL || undefined,
-    FEATURE_BOOKINGS: rawEnv.FEATURE_BOOKINGS || undefined,
-    FEATURE_PAYMENTS: rawEnv.FEATURE_PAYMENTS || undefined,
-    RAZORPAY_MODE: rawEnv.RAZORPAY_MODE || undefined,
-    RAZORPAY_LIVE_PROBE_APPROVED: rawEnv.RAZORPAY_LIVE_PROBE_APPROVED || undefined,
-    RAZORPAY_LIVE_PROBE_DAILY_CAP: rawEnv.RAZORPAY_LIVE_PROBE_DAILY_CAP || undefined,
-    RAZORPAY_KEY_ID: rawEnv.RAZORPAY_KEY_ID || undefined,
-    RAZORPAY_KEY_SECRET: rawEnv.RAZORPAY_KEY_SECRET || undefined,
-    RAZORPAY_API_KEY: rawEnv.RAZORPAY_API_KEY || undefined,
-    RAZORPAY_API_SECRET: rawEnv.RAZORPAY_API_SECRET || undefined,
-    NEXT_PUBLIC_RAZORPAY_KEY_ID: rawEnv.NEXT_PUBLIC_RAZORPAY_KEY_ID || undefined,
-    RAZORPAY_WEBHOOK_SECRET: rawEnv.RAZORPAY_WEBHOOK_SECRET || undefined,
-    PAYOUT_PROVIDER: rawEnv.PAYOUT_PROVIDER || undefined,
-    RAZORPAYX_KEY_ID: rawEnv.RAZORPAYX_KEY_ID || undefined,
-    RAZORPAYX_KEY_SECRET: rawEnv.RAZORPAYX_KEY_SECRET || undefined,
-    RAZORPAYX_ACCOUNT_NUMBER: rawEnv.RAZORPAYX_ACCOUNT_NUMBER || undefined,
-    RAZORPAYX_WEBHOOK_SECRET: rawEnv.RAZORPAYX_WEBHOOK_SECRET || undefined,
-    KYC_PROVIDER: rawEnv.KYC_PROVIDER || undefined,
-    KYC_PROVIDER_API_KEY: rawEnv.KYC_PROVIDER_API_KEY || undefined,
-    BANK_COOLING_OFF_HOURS: rawEnv.BANK_COOLING_OFF_HOURS || undefined,
-    FIRST_PAYOUT_HOLD_HOURS: rawEnv.FIRST_PAYOUT_HOLD_HOURS || undefined,
-    ESIGN_PROVIDER: rawEnv.ESIGN_PROVIDER || undefined,
-    ESIGN_API_KEY: rawEnv.ESIGN_API_KEY || undefined,
-    ESIGN_WEBHOOK_SECRET: rawEnv.ESIGN_WEBHOOK_SECRET || undefined,
-    ESIGN_BASE_URL: rawEnv.ESIGN_BASE_URL || undefined,
-    ESIGN_WORKFLOW_ID: rawEnv.ESIGN_WORKFLOW_ID || undefined,
-    APP_BASE_URL: rawEnv.APP_BASE_URL || undefined,
-    AGREEMENT_SIGN_WINDOW_HOURS: rawEnv.AGREEMENT_SIGN_WINDOW_HOURS || undefined,
+    MONGODB_URI: normTrim(rawEnv.MONGODB_URI),
+    PAYMENTS_MONGODB_DB_NAME: normTrim(rawEnv.PAYMENTS_MONGODB_DB_NAME),
+    REDIS_URL: normTrim(rawEnv.REDIS_URL),
+    FEATURE_BOOKINGS: normBoolOrEnum(rawEnv.FEATURE_BOOKINGS),
+    FEATURE_PAYMENTS: normBoolOrEnum(rawEnv.FEATURE_PAYMENTS),
+    RAZORPAY_MODE: normBoolOrEnum(rawEnv.RAZORPAY_MODE),
+    RAZORPAY_LIVE_PROBE_APPROVED: normBoolOrEnum(rawEnv.RAZORPAY_LIVE_PROBE_APPROVED),
+    RAZORPAY_LIVE_PROBE_DAILY_CAP: normTrim(rawEnv.RAZORPAY_LIVE_PROBE_DAILY_CAP),
+    RAZORPAY_KEY_ID: normTrim(rawEnv.RAZORPAY_KEY_ID),
+    RAZORPAY_KEY_SECRET: normTrim(rawEnv.RAZORPAY_KEY_SECRET),
+    RAZORPAY_API_KEY: normTrim(rawEnv.RAZORPAY_API_KEY),
+    RAZORPAY_API_SECRET: normTrim(rawEnv.RAZORPAY_API_SECRET),
+    NEXT_PUBLIC_RAZORPAY_KEY_ID: normTrim(rawEnv.NEXT_PUBLIC_RAZORPAY_KEY_ID),
+    RAZORPAY_WEBHOOK_SECRET: normTrim(rawEnv.RAZORPAY_WEBHOOK_SECRET),
+    PAYOUT_PROVIDER: normBoolOrEnum(rawEnv.PAYOUT_PROVIDER),
+    RAZORPAYX_KEY_ID: normTrim(rawEnv.RAZORPAYX_KEY_ID),
+    RAZORPAYX_KEY_SECRET: normTrim(rawEnv.RAZORPAYX_KEY_SECRET),
+    RAZORPAYX_ACCOUNT_NUMBER: normTrim(rawEnv.RAZORPAYX_ACCOUNT_NUMBER),
+    RAZORPAYX_WEBHOOK_SECRET: normTrim(rawEnv.RAZORPAYX_WEBHOOK_SECRET),
+    KYC_PROVIDER: normBoolOrEnum(rawEnv.KYC_PROVIDER),
+    KYC_PROVIDER_API_KEY: normTrim(rawEnv.KYC_PROVIDER_API_KEY),
+    BANK_COOLING_OFF_HOURS: normTrim(rawEnv.BANK_COOLING_OFF_HOURS),
+    FIRST_PAYOUT_HOLD_HOURS: normTrim(rawEnv.FIRST_PAYOUT_HOLD_HOURS),
+    ESIGN_PROVIDER: normBoolOrEnum(rawEnv.ESIGN_PROVIDER),
+    ESIGN_API_KEY: normTrim(rawEnv.ESIGN_API_KEY),
+    ESIGN_WEBHOOK_SECRET: normTrim(rawEnv.ESIGN_WEBHOOK_SECRET),
+    ESIGN_BASE_URL: normTrim(rawEnv.ESIGN_BASE_URL),
+    ESIGN_WORKFLOW_ID: normTrim(rawEnv.ESIGN_WORKFLOW_ID),
+    APP_BASE_URL: normTrim(rawEnv.APP_BASE_URL),
+    AGREEMENT_SIGN_WINDOW_HOURS: normTrim(rawEnv.AGREEMENT_SIGN_WINDOW_HOURS),
   });
 
   if (!parsed.success) {

@@ -24,8 +24,9 @@ export async function GET(
       isPaymentFeatureEnabled('FEATURE_PAYMENTS'),
     ]);
     const env = loadPaymentsEnv();
+    const effectiveFeaturePayments = env.featurePayments && featureEnabled;
     let paymentBlockerReason: string | null = null;
-    if (!featureEnabled) {
+    if (!effectiveFeaturePayments) {
       paymentBlockerReason = 'Payments are currently disabled (FEATURE_PAYMENTS=false).';
     } else if (env.razorpayMode === 'off') {
       paymentBlockerReason = 'Razorpay checkout is disabled (RAZORPAY_MODE=off).';
@@ -37,7 +38,7 @@ export async function GET(
 
     return NextResponse.json({
       ...summary,
-      featurePaymentsEnabled: featureEnabled,
+      featurePaymentsEnabled: effectiveFeaturePayments,
       razorpayMode: env.razorpayMode,
       razorpayConfigured: env.razorpayConfigured,
       razorpayWebhookConfigured: env.razorpayWebhookConfigured,
