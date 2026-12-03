@@ -1,37 +1,9 @@
 
 import type { NextConfig } from "next";
 import path from "node:path";
+import { buildCspHeader } from "./src/lib/security/csp";
 
-function extractOrigin(rawUrl: string | undefined): string | null {
-  if (!rawUrl) return null;
-  try {
-    return new URL(rawUrl.trim()).origin;
-  } catch {
-    return null;
-  }
-}
-
-const r2Origins = Array.from(
-  new Set(
-    [extractOrigin(process.env.R2_ENDPOINT), extractOrigin(process.env.R2_DEV_ENDPOINT)].filter(Boolean)
-  )
-).join(' ');
-
-const cdnOrigin =
-  extractOrigin(process.env.NEXT_PUBLIC_CDN_BASE) ||
-  extractOrigin(process.env.NEXT_PUBLIC_DEV_CDN_BASE) ||
-  '';
-
-const cspHeader = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-  "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.cdninstagram.com https://*.fbcdn.net ${cdnOrigin}`.trim(),
-  `media-src 'self' blob: ${cdnOrigin}`.trim(),
-  `connect-src 'self' ${r2Origins}`.trim(),
-  "worker-src 'self' blob:",
-  "frame-ancestors 'none'",
-].join('; ');
+const cspHeader = buildCspHeader(process.env);
 
 const nextConfig: NextConfig = {
   cacheComponents: true,

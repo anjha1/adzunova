@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node ../../node_modules/.pnpm/node_modules/tsx/dist/cli.mjs --test ../../tests/unit/storage-core.test.mjs ../../tests/unit/storage-runtime-prod.test.mjs ../../tests/unit/storage-error-classification.test.mjs"
+    "test": "node ../../node_modules/.pnpm/node_modules/tsx/dist/cli.mjs --test ../../tests/unit/storage-core.test.mjs ../../tests/unit/storage-runtime-prod.test.mjs ../../tests/unit/storage-error-classification.test.mjs ../../tests/unit/csp-razorpay.test.mjs"
   },
   "dependencies": {
     "@adzunova/money": "workspace:*",

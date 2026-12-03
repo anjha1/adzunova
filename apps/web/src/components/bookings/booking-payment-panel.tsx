@@ -63,11 +63,17 @@ declare global {
 function loadRazorpayCheckoutScript(): Promise<boolean> {
   if (typeof window === 'undefined') return Promise.resolve(false);
   if (window.Razorpay) return Promise.resolve(true);
+  const existing = document.querySelector<HTMLScriptElement>(
+    'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+  );
+  if (existing) {
+    existing.remove();
+  }
   return new Promise((resolve) => {
     const script = document.createElement('script');
     script.src = 'https://checkout.razorpay.com/v1/checkout.js';
     script.async = true;
-    script.onload = () => resolve(true);
+    script.onload = () => resolve(Boolean(window.Razorpay));
     script.onerror = () => resolve(false);
     document.body.appendChild(script);
   });
@@ -147,9 +153,14 @@ export function BookingPaymentPanel({
       }
 
       const loaded = await loadRazorpayCheckoutScript();
-      if (!loaded || !window.Razorpay || !data.publicKeyId) {
-        setErrorMsg('Razorpay Checkout script or public key unavailable.');
+      if (!loaded || !window.Razorpay) {
         await loadSummary();
+        setErrorMsg('Payment window could not load. Please disable blockers or retry');
+        return;
+      }
+      if (!data.publicKeyId) {
+        await loadSummary();
+        setErrorMsg('Razorpay public key is unavailable.');
         return;
       }
 
