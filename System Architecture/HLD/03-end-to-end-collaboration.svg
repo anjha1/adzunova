@@ -1,0 +1,208 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="733pt" height="1605.88pt" viewBox="0.0 0.0 732.88 1605.88">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(19.44 1556.44)">
+<polygon fill="white" stroke="transparent" points="-19.44,19.44 -19.44,-1556.44 713.44,-1556.44 713.44,19.44 -19.44,19.44" />
+<text text-anchor="middle" x="347" y="-1516.2" font-family="DejaVu Sans" font-size="21.00">Adzunova HLD 03 — End-to-End Collaboration Lifecycle</text>
+
+<g id="node1" class="node">
+<title>discovery</title>
+<path fill="#eff6ff" stroke="#2563eb" stroke-width="1.25" d="M520.5,-1506C520.5,-1506 393.5,-1506 393.5,-1506 387.5,-1506 381.5,-1500 381.5,-1494 381.5,-1494 381.5,-1476 381.5,-1476 381.5,-1470 387.5,-1464 393.5,-1464 393.5,-1464 520.5,-1464 520.5,-1464 526.5,-1464 532.5,-1470 532.5,-1476 532.5,-1476 532.5,-1494 532.5,-1494 532.5,-1500 526.5,-1506 520.5,-1506" />
+<text text-anchor="middle" x="457" y="-1488.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">1. Discovery</text>
+<text text-anchor="middle" x="457" y="-1476.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">/api/discovery/creators</text>
+</g>
+
+<g id="node2" class="node">
+<title>offer</title>
+<path fill="#eff6ff" stroke="#2563eb" stroke-width="1.25" d="M554,-1368C554,-1368 360,-1368 360,-1368 354,-1368 348,-1362 348,-1356 348,-1356 348,-1326 348,-1326 348,-1320 354,-1314 360,-1314 360,-1314 554,-1314 554,-1314 560,-1314 566,-1320 566,-1326 566,-1326 566,-1356 566,-1356 566,-1362 560,-1368 554,-1368" />
+<text text-anchor="middle" x="457" y="-1350.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">2. Offer &amp; Negotiation</text>
+<text text-anchor="middle" x="457" y="-1338.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">REQUESTED -&gt; COUNTERED (&lt;=3)</text>
+<text text-anchor="middle" x="457" y="-1326.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">-&gt; ACCEPTED</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>discovery-&gt;offer</title>
+<path fill="none" stroke="#536382" d="M457,-1463.96C457,-1440.94 457,-1402.82 457,-1375.32" />
+<polygon fill="#536382" stroke="#536382" points="459.45,-1375.22 457,-1368.22 454.55,-1375.22 459.45,-1375.22" />
+<text text-anchor="middle" x="518" y="-1418.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Immutable quoteSnapshot</text>
+<text text-anchor="middle" x="518" y="-1408.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">(@adzunova/money)</text>
+</g>
+
+<g id="node3" class="node">
+<title>agreement</title>
+<path fill="#ecfdf5" stroke="#059669" stroke-width="1.25" d="M372.5,-1228C372.5,-1228 193.5,-1228 193.5,-1228 187.5,-1228 181.5,-1222 181.5,-1216 181.5,-1216 181.5,-1174 181.5,-1174 181.5,-1168 187.5,-1162 193.5,-1162 193.5,-1162 372.5,-1162 372.5,-1162 378.5,-1162 384.5,-1168 384.5,-1174 384.5,-1174 384.5,-1216 384.5,-1216 384.5,-1222 378.5,-1228 372.5,-1228" />
+<text text-anchor="middle" x="283" y="-1210.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">3. Agreement &amp; E-Sign</text>
+<text text-anchor="middle" x="283" y="-1198.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">AGREEMENT_PENDING</text>
+<text text-anchor="middle" x="283" y="-1186.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">pdf-lib A4 PDF -&gt; R2</text>
+<text text-anchor="middle" x="283" y="-1174.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Brand + Creator Sign -&gt; SIGNED</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>offer-&gt;agreement</title>
+<path fill="none" stroke="#536382" d="M425.49,-1313.92C398.11,-1291.26 358.14,-1258.18 327.5,-1232.83" />
+<polygon fill="#536382" stroke="#536382" points="328.84,-1230.76 321.89,-1228.18 325.72,-1234.53 328.84,-1230.76" />
+<text text-anchor="middle" x="440" y="-1268.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Generate immutable v1 PDF</text>
+</g>
+
+<g id="node12" class="node">
+<title>terminal</title>
+<path fill="#f8fafc" stroke="#64748b" stroke-width="1.25" d="M352.5,-54C352.5,-54 165.5,-54 165.5,-54 159.5,-54 153.5,-48 153.5,-42 153.5,-42 153.5,-12 153.5,-12 153.5,-6 159.5,0 165.5,0 165.5,0 352.5,0 352.5,0 358.5,0 364.5,-6 364.5,-12 364.5,-12 364.5,-42 364.5,-42 364.5,-48 358.5,-54 352.5,-54" />
+<text text-anchor="middle" x="259" y="-36.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Terminal History</text>
+<text text-anchor="middle" x="259" y="-24.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">SETTLED / PAID_OUT / REFUNDED</text>
+<text text-anchor="middle" x="259" y="-12.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">CANCELLED / REJECTED / EXPIRED</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>offer-&gt;terminal</title>
+<path fill="none" stroke="#536382" d="M494.58,-1313.79C526.78,-1287.94 568,-1245.24 568,-1196 568,-1196 568,-1196 568,-166 568,-77.19 460.27,-45.15 372.03,-33.79" />
+<polygon fill="#536382" stroke="#536382" points="372.16,-31.34 364.91,-32.92 371.56,-36.2 372.16,-31.34" />
+<text text-anchor="middle" x="631" y="-666.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Reject / Cancel / 72h Expire</text>
+</g>
+
+<g id="node4" class="node">
+<title>checkout</title>
+<path fill="#eff6ff" stroke="#2563eb" stroke-width="1.25" d="M351.5,-1076C351.5,-1076 214.5,-1076 214.5,-1076 208.5,-1076 202.5,-1070 202.5,-1064 202.5,-1064 202.5,-1034 202.5,-1034 202.5,-1028 208.5,-1022 214.5,-1022 214.5,-1022 351.5,-1022 351.5,-1022 357.5,-1022 363.5,-1028 363.5,-1034 363.5,-1034 363.5,-1064 363.5,-1064 363.5,-1070 357.5,-1076 351.5,-1076" />
+<text text-anchor="middle" x="283" y="-1058.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">4. Checkout</text>
+<text text-anchor="middle" x="283" y="-1046.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">PAYMENT_PENDING</text>
+<text text-anchor="middle" x="283" y="-1034.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Razorpay Order + Modal</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>agreement-&gt;checkout</title>
+<path fill="none" stroke="#536382" d="M283,-1161.68C283,-1138.39 283,-1107.03 283,-1083.47" />
+<polygon fill="#536382" stroke="#536382" points="285.45,-1083.43 283,-1076.43 280.55,-1083.43 285.45,-1083.43" />
+<text text-anchor="middle" x="384.5" y="-1116.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">evaluateAgreementCheckoutReadiness=true</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>agreement-&gt;terminal</title>
+<path fill="none" stroke="#536382" d="M181.23,-1183.57C100.1,-1168.96 0,-1133.93 0,-1050 0,-1050 0,-1050 0,-166 0,-95.19 76.33,-60.59 146.12,-43.76" />
+<polygon fill="#536382" stroke="#536382" points="147.02,-46.06 153.28,-42.09 145.91,-41.29 147.02,-46.06" />
+<text text-anchor="middle" x="59" y="-596.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">120h Sign Window Expire</text>
+</g>
+
+<g id="node5" class="node">
+<title>capture</title>
+<path fill="#ecfdf5" stroke="#059669" stroke-width="1.25" d="M370.5,-936C370.5,-936 195.5,-936 195.5,-936 189.5,-936 183.5,-930 183.5,-924 183.5,-924 183.5,-894 183.5,-894 183.5,-888 189.5,-882 195.5,-882 195.5,-882 370.5,-882 370.5,-882 376.5,-882 382.5,-888 382.5,-894 382.5,-894 382.5,-924 382.5,-924 382.5,-930 376.5,-936 370.5,-936" />
+<text text-anchor="middle" x="283" y="-918.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">5. Verified Capture</text>
+<text text-anchor="middle" x="283" y="-906.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Webhook / fetchPayment Recon</text>
+<text text-anchor="middle" x="283" y="-894.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Balanced Ledger + RCPT-*</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>checkout-&gt;capture</title>
+<path fill="none" stroke="#536382" d="M283,-1021.72C283,-999.47 283,-967.44 283,-943.38" />
+<polygon fill="#536382" stroke="#536382" points="285.45,-943.18 283,-936.18 280.55,-943.18 285.45,-943.18" />
+<text text-anchor="middle" x="360" y="-976.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Signed webhook or fetchPayment</text>
+</g>
+
+<g id="node6" class="node">
+<title>protection</title>
+<path fill="#fffbeb" stroke="#d97706" stroke-width="1.25" d="M271.34,-793.15C271.34,-793.15 122.66,-756.85 122.66,-756.85 116.83,-755.42 116.83,-752.58 122.66,-751.15 122.66,-751.15 271.34,-714.85 271.34,-714.85 277.17,-713.42 288.83,-713.42 294.66,-714.85 294.66,-714.85 443.34,-751.15 443.34,-751.15 449.17,-752.58 449.17,-755.42 443.34,-756.85 443.34,-756.85 294.66,-793.15 294.66,-793.15 288.83,-794.58 277.17,-794.58 271.34,-793.15" />
+<text text-anchor="middle" x="283" y="-757.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">6. Funds-Protection Gate</text>
+<text text-anchor="middle" x="283" y="-745.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Razorpay Route Available?</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>capture-&gt;protection</title>
+<path fill="none" stroke="#536382" d="M283,-881.7C283,-860.22 283,-829.29 283,-803.37" />
+<polygon fill="#536382" stroke="#536382" points="285.45,-803.21 283,-796.21 280.55,-803.21 285.45,-803.21" />
+<text text-anchor="middle" x="323" y="-836.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Check Route hold</text>
+</g>
+
+<g id="node7" class="node">
+<title>hold_pending</title>
+<path fill="#fffbeb" stroke="#d97706" stroke-width="1.25" d="M283,-626C283,-626 157,-626 157,-626 151,-626 145,-620 145,-614 145,-614 145,-584 145,-584 145,-578 151,-572 157,-572 157,-572 283,-572 283,-572 289,-572 295,-578 295,-584 295,-584 295,-614 295,-614 295,-620 289,-626 283,-626" />
+<text text-anchor="middle" x="220" y="-608.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">6a. Hold Pending</text>
+<text text-anchor="middle" x="220" y="-596.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">CAPTURED_NO_ROUTE</text>
+<text text-anchor="middle" x="220" y="-584.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Creator Work Locked</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>protection-&gt;hold_pending</title>
+<path fill="none" stroke="#536382" d="M248.78,-720.35C237.33,-707.17 225.97,-691.05 220,-674 215.49,-661.11 214.72,-646.16 215.37,-633.09" />
+<polygon fill="#536382" stroke="#536382" points="217.82,-633.2 215.86,-626.05 212.93,-632.86 217.82,-633.2" />
+<text text-anchor="middle" x="299" y="-666.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">No (Route unverified / unavailable)</text>
+</g>
+
+<g id="node8" class="node">
+<title>funds_secured</title>
+<path fill="#ecfdf5" stroke="#059669" stroke-width="1.25" d="M514.5,-620C514.5,-620 333.5,-620 333.5,-620 327.5,-620 321.5,-614 321.5,-608 321.5,-608 321.5,-590 321.5,-590 321.5,-584 327.5,-578 333.5,-578 333.5,-578 514.5,-578 514.5,-578 520.5,-578 526.5,-584 526.5,-590 526.5,-590 526.5,-608 526.5,-608 526.5,-614 520.5,-620 514.5,-620" />
+<text text-anchor="middle" x="424" y="-602.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">6b. Funds Secured</text>
+<text text-anchor="middle" x="424" y="-590.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">FUNDS_SECURED (ROUTE_HELD)</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>protection-&gt;funds_secured</title>
+<path fill="none" stroke="#536382" d="M326.92,-722.5C344.65,-708.91 364.54,-691.92 380,-674 392.36,-659.67 403.26,-641.42 411.12,-626.62" />
+<polygon fill="#536382" stroke="#536382" points="413.45,-627.44 414.51,-620.1 409.11,-625.18 413.45,-627.44" />
+<text text-anchor="middle" x="450" y="-666.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Yes (on_hold=1 confirmed)</text>
+</g>
+
+<g id="node9" class="node">
+<title>delivery</title>
+<path fill="#eff6ff" stroke="#2563eb" stroke-width="1.25" d="M515,-486C515,-486 269,-486 269,-486 263,-486 257,-480 257,-474 257,-474 257,-432 257,-432 257,-426 263,-420 269,-420 269,-420 515,-420 515,-420 521,-420 527,-426 527,-432 527,-432 527,-474 527,-474 527,-480 521,-486 515,-486" />
+<text text-anchor="middle" x="392" y="-468.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">7. Delivery &amp; Review</text>
+<text text-anchor="middle" x="392" y="-456.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">IN_PRODUCTION -&gt; DRAFT_SUBMITTED</text>
+<text text-anchor="middle" x="392" y="-444.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">-&gt; DRAFT_APPROVED -&gt; LIVE_LINK_PENDING</text>
+<text text-anchor="middle" x="392" y="-432.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">-&gt; COMPLETED (5-day SLA)</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>funds_secured-&gt;delivery</title>
+<path fill="none" stroke="#536382" d="M419.55,-577.98C414.7,-556.13 406.8,-520.6 400.7,-493.17" />
+<polygon fill="#536382" stroke="#536382" points="403.03,-492.33 399.12,-486.03 398.24,-493.39 403.03,-492.33" />
+<text text-anchor="middle" x="454.5" y="-526.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Unlock creator work</text>
+</g>
+
+<g id="node10" class="node">
+<title>dispute_branch</title>
+<path fill="#fef2f2" stroke="#dc2626" stroke-width="1.25" d="M314,-334C314,-334 112,-334 112,-334 106,-334 100,-328 100,-322 100,-322 100,-292 100,-292 100,-286 106,-280 112,-280 112,-280 314,-280 314,-280 320,-280 326,-286 326,-292 326,-292 326,-322 326,-322 326,-328 320,-334 314,-334" />
+<text text-anchor="middle" x="213" y="-316.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Dispute Branch</text>
+<text text-anchor="middle" x="213" y="-304.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">openBookingDispute (isFrozen=true)</text>
+<text text-anchor="middle" x="213" y="-292.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Maker-Checker Admin Resolve</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>delivery-&gt;dispute_branch</title>
+<path fill="none" stroke="#536382" d="M299.82,-419.94C280.31,-410.03 261.09,-397.51 246,-382 234.96,-370.65 227.25,-354.97 222.07,-340.97" />
+<polygon fill="#536382" stroke="#536382" points="224.35,-340.06 219.73,-334.25 219.72,-341.67 224.35,-340.06" />
+<text text-anchor="middle" x="311" y="-374.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Brand/Creator opens dispute</text>
+</g>
+
+<g id="node11" class="node">
+<title>settlement</title>
+<path fill="#fffbeb" stroke="#d97706" stroke-width="1.25" stroke-dasharray="5,2" d="M511,-194C511,-194 281,-194 281,-194 275,-194 269,-188 269,-182 269,-182 269,-152 269,-152 269,-146 275,-140 281,-140 281,-140 511,-140 511,-140 517,-140 523,-146 523,-152 523,-152 523,-182 523,-182 523,-188 517,-194 511,-194" />
+<text text-anchor="middle" x="396" y="-176.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">8. Release &amp; Settlement</text>
+<text text-anchor="middle" x="396" y="-164.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">7-day Hold Expiry -&gt; Release Route</text>
+<text text-anchor="middle" x="396" y="-152.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">or RazorpayX Payout (KYC + 24h Cooling)</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>delivery-&gt;settlement</title>
+<path fill="none" stroke="#536382" d="M392.45,-419.97C393.22,-365.69 394.76,-256.16 395.53,-201.14" />
+<polygon fill="#536382" stroke="#536382" points="397.98,-201.1 395.63,-194.06 393.08,-201.03 397.98,-201.1" />
+<text text-anchor="middle" x="458.5" y="-304.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Approved &amp; live-link verified</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>dispute_branch-&gt;settlement</title>
+<path fill="none" stroke="#536382" d="M205.48,-279.76C202.73,-264.48 202.32,-245.61 212,-232 224.64,-214.22 242.6,-201.33 262.39,-192" />
+<polygon fill="#536382" stroke="#536382" points="263.49,-194.2 268.88,-189.1 261.49,-189.73 263.49,-194.2" />
+<text text-anchor="middle" x="294" y="-234.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Maker!=Checker: RELEASE/DISMISS</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>dispute_branch-&gt;terminal</title>
+<path fill="none" stroke="#536382" d="M186.17,-279.97C156.02,-247.4 113.98,-189.84 136,-140 151.09,-105.84 182.32,-77.62 209.53,-58.05" />
+<polygon fill="#536382" stroke="#536382" points="210.96,-60.04 215.27,-54 208.13,-56.03 210.96,-60.04" />
+<text text-anchor="middle" x="195.5" y="-164.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Maker!=Checker: REFUND</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>settlement-&gt;terminal</title>
+<path fill="none" stroke="#536382" d="M369.91,-139.72C347.15,-116.79 314.09,-83.5 289.99,-59.22" />
+<polygon fill="#536382" stroke="#536382" points="291.66,-57.43 284.99,-54.18 288.19,-60.88 291.66,-57.43" />
+<text text-anchor="middle" x="371.5" y="-94.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Settled / Paid out</text>
+</g>
+</g>
+<text x="366.44" y="1595.88" text-anchor="middle" font-family="DejaVu Sans" font-size="10" fill="#334155">Legend: Blue = Implemented/Test-Mode | Green = Prod Verified | Amber Dashed = Gated/Unverified in Prod | Red = Freeze/Dispute</text></svg>

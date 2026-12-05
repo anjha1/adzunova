@@ -1,0 +1,144 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1094pt" height="639.88pt" viewBox="0.0 0.0 1093.88 639.88">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(19.44 590.44)">
+<polygon fill="white" stroke="transparent" points="-19.44,19.44 -19.44,-590.44 1074.44,-590.44 1074.44,19.44 -19.44,19.44" />
+<text text-anchor="middle" x="527.5" y="-550.2" font-family="DejaVu Sans" font-size="21.00">Adzunova LLD 02 — Social Accounts and Discovery</text>
+<g id="clust1" class="cluster">
+<title>cluster_creator_oauth</title>
+<path fill="#eff6ff" stroke="#2563eb" d="M20,-305C20,-305 680,-305 680,-305 686,-305 692,-311 692,-317 692,-317 692,-520 692,-520 692,-526 686,-532 680,-532 680,-532 20,-532 20,-532 14,-532 8,-526 8,-520 8,-520 8,-317 8,-317 8,-311 14,-305 20,-305" />
+<text text-anchor="middle" x="350" y="-518.4" font-family="DejaVu Sans" font-size="12.00">Creator OAuth &amp; Token Vault</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_storage</title>
+<path fill="#ecfdf5" stroke="#059669" d="M406,-8C406,-8 664,-8 664,-8 670,-8 676,-14 676,-20 676,-20 676,-245 676,-245 676,-251 670,-257 664,-257 664,-257 406,-257 406,-257 400,-257 394,-251 394,-245 394,-245 394,-20 394,-20 394,-14 400,-8 406,-8" />
+<text text-anchor="middle" x="535" y="-243.4" font-family="DejaVu Sans" font-size="12.00">Social Persistence</text>
+</g>
+<g id="clust3" class="cluster">
+<title>cluster_discovery</title>
+<path fill="#f8fafc" stroke="#0f172a" d="M743,-146C743,-146 1035,-146 1035,-146 1041,-146 1047,-152 1047,-158 1047,-158 1047,-517 1047,-517 1047,-523 1041,-529 1035,-529 1035,-529 743,-529 743,-529 737,-529 731,-523 731,-517 731,-517 731,-158 731,-158 731,-152 737,-146 743,-146" />
+<text text-anchor="middle" x="889" y="-515.4" font-family="DejaVu Sans" font-size="12.00">Brand Discovery (/api/discovery/creators)</text>
+</g>
+
+<g id="node1" class="node">
+<title>creator_oauth.yt_oauth</title>
+<path fill="white" stroke="#94a3b8" d="M414.5,-493C414.5,-493 259.5,-493 259.5,-493 253.5,-493 247.5,-487 247.5,-481 247.5,-481 247.5,-463 247.5,-463 247.5,-457 253.5,-451 259.5,-451 259.5,-451 414.5,-451 414.5,-451 420.5,-451 426.5,-457 426.5,-463 426.5,-463 426.5,-481 426.5,-481 426.5,-487 420.5,-493 414.5,-493" />
+<text text-anchor="middle" x="337" y="-475.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">YouTube OAuth2 + PKCE</text>
+<text text-anchor="middle" x="337" y="-463.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(/api/auth/youtube/callback)</text>
+</g>
+
+<g id="node3" class="node">
+<title>creator_oauth.vault</title>
+<path fill="white" stroke="#94a3b8" d="M420,-365C420,-365 254,-365 254,-365 248,-365 242,-359 242,-353 242,-353 242,-335 242,-335 242,-329 248,-323 254,-323 254,-323 420,-323 420,-323 426,-323 432,-329 432,-335 432,-335 432,-353 432,-353 432,-359 426,-365 420,-365" />
+<text text-anchor="middle" x="337" y="-347.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">AES-256-GCM Encryption</text>
+<text text-anchor="middle" x="337" y="-335.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(social/security/encryption.ts)</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>creator_oauth.yt_oauth-&gt;creator_oauth.vault</title>
+<path fill="none" stroke="#536382" d="M337,-450.76C337,-429.54 337,-396.07 337,-372.48" />
+<polygon fill="#536382" stroke="#536382" points="339.45,-372.19 337,-365.19 334.55,-372.19 339.45,-372.19" />
+<text text-anchor="middle" x="410.5" y="-405.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Encrypt access &amp; refresh tokens</text>
+</g>
+
+<g id="node2" class="node">
+<title>creator_oauth.ig_oauth</title>
+<path fill="white" stroke="#94a3b8" d="M208.5,-493C208.5,-493 37.5,-493 37.5,-493 31.5,-493 25.5,-487 25.5,-481 25.5,-481 25.5,-463 25.5,-463 25.5,-457 31.5,-451 37.5,-451 37.5,-451 208.5,-451 208.5,-451 214.5,-451 220.5,-457 220.5,-463 220.5,-463 220.5,-481 220.5,-481 220.5,-487 214.5,-493 208.5,-493" />
+<text text-anchor="middle" x="123" y="-475.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Meta OAuth + appsecret_proof</text>
+<text text-anchor="middle" x="123" y="-463.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(/api/auth/instagram/callback)</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>creator_oauth.ig_oauth-&gt;creator_oauth.vault</title>
+<path fill="none" stroke="#536382" d="M149.13,-450.77C168.02,-436.58 194.42,-417.62 219,-403 240.16,-390.42 264.43,-378.14 285.44,-368.15" />
+<polygon fill="#536382" stroke="#536382" points="286.56,-370.33 291.85,-365.12 284.47,-365.9 286.56,-370.33" />
+<text text-anchor="middle" x="275" y="-405.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Encrypt long-lived token</text>
+</g>
+
+<g id="node5" class="node">
+<title>storage.mongo_soc</title>
+<path fill="white" stroke="#94a3b8" d="M642,-218C642,-218 424,-218 424,-218 418,-218 412,-212 412,-206 412,-206 412,-176 412,-176 412,-170 418,-164 424,-164 424,-164 642,-164 642,-164 648,-164 654,-170 654,-176 654,-176 654,-206 654,-206 654,-212 648,-218 642,-218" />
+<text text-anchor="middle" x="533" y="-200.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">MongoDB (adzunova)</text>
+<text text-anchor="middle" x="533" y="-188.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">social_accounts, social_credentials,</text>
+<text text-anchor="middle" x="533" y="-176.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">social_outbox_events, social_audit_logs</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>creator_oauth.vault-&gt;storage.mongo_soc</title>
+<path fill="none" stroke="#536382" d="M350.21,-322.94C362.06,-306.02 380.68,-281.93 401,-265 421.23,-248.15 445.94,-233.27 468.47,-221.42" />
+<polygon fill="#536382" stroke="#536382" points="469.68,-223.56 474.77,-218.16 467.43,-219.21 469.68,-223.56" />
+<text text-anchor="middle" x="457" y="-272.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Persist social_credentials</text>
+</g>
+
+<g id="node4" class="node">
+<title>creator_oauth.sync</title>
+<path fill="white" stroke="#94a3b8" d="M662,-493C662,-493 466,-493 466,-493 460,-493 454,-487 454,-481 454,-481 454,-463 454,-463 454,-457 460,-451 466,-451 466,-451 662,-451 662,-451 668,-451 674,-457 674,-463 674,-463 674,-481 674,-481 674,-487 668,-493 662,-493" />
+<text text-anchor="middle" x="564" y="-475.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">sync-worker &amp; youtube-sync</text>
+<text text-anchor="middle" x="564" y="-463.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(Quota + Tiered HOT/WARM/COLD)</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>creator_oauth.sync-&gt;storage.mongo_soc</title>
+<path fill="none" stroke="#536382" d="M559.7,-450.78C555.34,-429.52 548.73,-395.06 545,-365 539,-316.6 535.79,-260.19 534.24,-225.28" />
+<polygon fill="#536382" stroke="#536382" points="536.68,-225.06 533.93,-218.17 531.79,-225.27 536.68,-225.06" />
+<text text-anchor="middle" x="635" y="-341.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Update followers, media, demographics</text>
+</g>
+
+<g id="node6" class="node">
+<title>storage.pg_fallback</title>
+<path fill="white" stroke="#94a3b8" stroke-dasharray="5,2" d="M645.5,-68C645.5,-68 424.5,-68 424.5,-68 418.5,-68 412.5,-62 412.5,-56 412.5,-56 412.5,-38 412.5,-38 412.5,-32 418.5,-26 424.5,-26 424.5,-26 645.5,-26 645.5,-26 651.5,-26 657.5,-32 657.5,-38 657.5,-38 657.5,-56 657.5,-56 657.5,-62 651.5,-68 645.5,-68" />
+<text text-anchor="middle" x="535" y="-50.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">PostgreSQL Pool (pg)</text>
+<text text-anchor="middle" x="535" y="-38.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">[Optional fallback if DATABASE_URL set]</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>storage.mongo_soc-&gt;storage.pg_fallback</title>
+<path fill="none" stroke="#536382" stroke-dasharray="5,2" d="M533.37,-163.96C533.72,-138.89 534.25,-101.12 534.61,-75.55" />
+<polygon fill="#536382" stroke="#536382" points="537.06,-75.4 534.71,-68.36 532.16,-75.33 537.06,-75.4" />
+<text text-anchor="middle" x="625.5" y="-118.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Fallback only when Mongo unavailable &amp;</text>
+<text text-anchor="middle" x="625.5" y="-108.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">DATABASE_URL set</text>
+</g>
+
+<g id="node7" class="node">
+<title>discovery.search_api</title>
+<path fill="white" stroke="#94a3b8" d="M956.5,-490C956.5,-490 803.5,-490 803.5,-490 797.5,-490 791.5,-484 791.5,-478 791.5,-478 791.5,-466 791.5,-466 791.5,-460 797.5,-454 803.5,-454 803.5,-454 956.5,-454 956.5,-454 962.5,-454 968.5,-460 968.5,-466 968.5,-466 968.5,-478 968.5,-478 968.5,-484 962.5,-490 956.5,-490" />
+<text text-anchor="middle" x="880" y="-469.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">GET /api/discovery/creators</text>
+</g>
+
+<g id="node8" class="node">
+<title>discovery.engine</title>
+<path fill="white" stroke="#94a3b8" d="M1016.5,-365C1016.5,-365 761.5,-365 761.5,-365 755.5,-365 749.5,-359 749.5,-353 749.5,-353 749.5,-335 749.5,-335 749.5,-329 755.5,-323 761.5,-323 761.5,-323 1016.5,-323 1016.5,-323 1022.5,-323 1028.5,-329 1028.5,-335 1028.5,-335 1028.5,-353 1028.5,-353 1028.5,-359 1022.5,-365 1016.5,-365" />
+<text text-anchor="middle" x="889" y="-347.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">creatorSearchEngine</text>
+<text text-anchor="middle" x="889" y="-335.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(Self-dealing guard: exclude requestingUserId)</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>discovery.search_api-&gt;discovery.engine</title>
+<path fill="none" stroke="#536382" d="M881.23,-453.74C882.72,-432.85 885.26,-397.41 887.02,-372.68" />
+<polygon fill="#536382" stroke="#536382" points="889.49,-372.54 887.54,-365.38 884.6,-372.19 889.49,-372.54" />
+<text text-anchor="middle" x="958.5" y="-405.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Query filters + cursor pagination</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>discovery.engine-&gt;storage.mongo_soc</title>
+<path fill="none" stroke="#536382" d="M820.37,-322.96C787.71,-312.74 748.38,-299.43 714,-285 669.53,-266.34 621.02,-241.14 585.43,-221.67" />
+<polygon fill="#536382" stroke="#536382" points="586.25,-219.33 578.94,-218.11 583.89,-223.63 586.25,-219.33" />
+<text text-anchor="middle" x="798.5" y="-277.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Read verified creator profiles &amp; social</text>
+<text text-anchor="middle" x="798.5" y="-267.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">stats</text>
+</g>
+
+<g id="node9" class="node">
+<title>discovery.missing_data</title>
+<path fill="white" stroke="#94a3b8" d="M1006.5,-218C1006.5,-218 771.5,-218 771.5,-218 765.5,-218 759.5,-212 759.5,-206 759.5,-206 759.5,-176 759.5,-176 759.5,-170 765.5,-164 771.5,-164 771.5,-164 1006.5,-164 1006.5,-164 1012.5,-164 1018.5,-170 1018.5,-176 1018.5,-176 1018.5,-206 1018.5,-206 1018.5,-212 1012.5,-218 1006.5,-218" />
+<text text-anchor="middle" x="889" y="-200.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Missing Metrics Handling</text>
+<text text-anchor="middle" x="889" y="-188.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(No fabricated stats; unverified/missing -&gt;</text>
+<text text-anchor="middle" x="889" y="-176.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">null/omitted)</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>discovery.engine-&gt;discovery.missing_data</title>
+<path fill="none" stroke="#536382" d="M889,-322.95C889,-298.1 889,-255.39 889,-225.52" />
+<polygon fill="#536382" stroke="#536382" points="891.45,-225.23 889,-218.23 886.55,-225.23 891.45,-225.23" />
+<text text-anchor="middle" x="952" y="-272.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Enforce truth-in-advertising</text>
+</g>
+</g>
+<text x="546.94" y="629.88" text-anchor="middle" font-family="DejaVu Sans" font-size="10" fill="#334155" /></svg>

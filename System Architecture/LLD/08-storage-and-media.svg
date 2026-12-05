@@ -1,0 +1,131 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1069pt" height="634.88pt" viewBox="0.0 0.0 1068.88 634.88">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(19.44 585.44)">
+<polygon fill="white" stroke="transparent" points="-19.44,19.44 -19.44,-585.44 1049.44,-585.44 1049.44,19.44 -19.44,19.44" />
+<text text-anchor="middle" x="515" y="-545.2" font-family="DejaVu Sans" font-size="21.00">Adzunova LLD 08 — Storage, Quarantine, and Media Delivery</text>
+<g id="clust1" class="cluster">
+<title>cluster_seq</title>
+<path fill="#f8fafc" stroke="#64748b" d="M20,-8C20,-8 1010,-8 1010,-8 1016,-8 1022,-14 1022,-20 1022,-20 1022,-515 1022,-515 1022,-521 1016,-527 1010,-527 1010,-527 20,-527 20,-527 14,-527 8,-521 8,-515 8,-515 8,-20 8,-20 8,-14 14,-8 20,-8" />
+<text text-anchor="middle" x="515" y="-513.4" font-family="DejaVu Sans" font-size="12.00">Seq</text>
+</g>
+
+<g id="node1" class="node">
+<title>seq.client</title>
+<path fill="white" stroke="#94a3b8" d="M496.5,-488C496.5,-488 415.5,-488 415.5,-488 409.5,-488 403.5,-482 403.5,-476 403.5,-476 403.5,-464 403.5,-464 403.5,-458 409.5,-452 415.5,-452 415.5,-452 496.5,-452 496.5,-452 502.5,-452 508.5,-458 508.5,-464 508.5,-464 508.5,-476 508.5,-476 508.5,-482 502.5,-488 496.5,-488" />
+<text text-anchor="middle" x="456" y="-467.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Browser Client</text>
+</g>
+
+<g id="node2" class="node">
+<title>seq.upload_api</title>
+<path fill="white" stroke="#94a3b8" d="M418.5,-346C418.5,-346 305.5,-346 305.5,-346 299.5,-346 293.5,-340 293.5,-334 293.5,-334 293.5,-322 293.5,-322 293.5,-316 299.5,-310 305.5,-310 305.5,-310 418.5,-310 418.5,-310 424.5,-310 430.5,-316 430.5,-322 430.5,-322 430.5,-334 430.5,-334 430.5,-340 424.5,-346 418.5,-346" />
+<text text-anchor="middle" x="362" y="-325.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">/api/storage/uploads</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>seq.client-&gt;seq.upload_api</title>
+<path fill="none" stroke="#536382" d="M403.19,-465.63C298.94,-458.44 74.78,-440.09 52,-414 43.23,-403.96 43.43,-394.22 52,-384 81.27,-349.08 203.89,-336.32 285.86,-331.66" />
+<polygon fill="#536382" stroke="#536382" points="286.31,-334.09 293.17,-331.26 286.05,-329.2 286.31,-334.09" />
+<text text-anchor="middle" x="143.5" y="-401.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">01. POST /api/storage/uploads (purpose,</text>
+<text text-anchor="middle" x="143.5" y="-391.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">contentType, sizeBytes)</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>seq.client-&gt;seq.upload_api</title>
+<path fill="none" stroke="#536382" d="M403.12,-460.82C353.14,-451.88 283.41,-435.87 267,-414 247.95,-388.61 280.07,-364.99 312,-349.12" />
+<polygon fill="#536382" stroke="#536382" points="313.13,-351.3 318.37,-346.05 311,-346.89 313.13,-351.3" />
+<text text-anchor="middle" x="345" y="-406.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">05. POST</text>
+<text text-anchor="middle" x="345" y="-396.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">/api/storage/uploads/[id]/complete</text>
+<text text-anchor="middle" x="345" y="-386.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">(idempotent)</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>seq.client-&gt;seq.upload_api</title>
+<path fill="none" stroke="#536382" d="M452.43,-451.86C448.09,-433.8 439.49,-405.11 425,-384 416.32,-371.35 404.06,-359.76 392.67,-350.53" />
+<polygon fill="#536382" stroke="#536382" points="394.18,-348.6 387.16,-346.19 391.14,-352.44 394.18,-348.6" />
+<text text-anchor="middle" x="521.5" y="-406.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">09. GET</text>
+<text text-anchor="middle" x="521.5" y="-396.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">/api/storage/assets/[id]/download-url</text>
+<text text-anchor="middle" x="521.5" y="-386.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">or /api/bookings/.../pdf</text>
+</g>
+
+<g id="node4" class="node">
+<title>seq.r2_q</title>
+<path fill="white" stroke="#94a3b8" d="M918.5,-346C918.5,-346 799.5,-346 799.5,-346 793.5,-346 787.5,-340 787.5,-334 787.5,-334 787.5,-322 787.5,-322 787.5,-316 793.5,-310 799.5,-310 799.5,-310 918.5,-310 918.5,-310 924.5,-310 930.5,-316 930.5,-322 930.5,-322 930.5,-334 930.5,-334 930.5,-340 924.5,-346 918.5,-346" />
+<text text-anchor="middle" x="859" y="-325.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">R2: ingest-quarantine</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>seq.client-&gt;seq.r2_q</title>
+<path fill="none" stroke="#536382" d="M508.83,-466.33C595.26,-461.07 762.04,-446.88 810,-414 831.24,-399.44 844.48,-372.43 851.76,-352.76" />
+<polygon fill="#536382" stroke="#536382" points="854.08,-353.55 854.1,-346.14 849.46,-351.93 854.08,-353.55" />
+<text text-anchor="middle" x="908.5" y="-396.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">04. Direct PUT file bytes (CORS)</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>seq.upload_api-&gt;seq.client</title>
+<path fill="none" stroke="#536382" d="M430.63,-333.94C499.39,-340.48 598.32,-354.79 622,-384 655.8,-425.69 576.23,-449.03 515.93,-460.3" />
+<polygon fill="#536382" stroke="#536382" points="515.14,-457.96 508.69,-461.62 516.01,-462.78 515.14,-457.96" />
+<text text-anchor="middle" x="717" y="-401.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">03. Presigned PUT URL (upload_signer</text>
+<text text-anchor="middle" x="717" y="-391.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">role, no raw keys)</text>
+</g>
+
+<g id="node3" class="node">
+<title>seq.store_db</title>
+<path fill="white" stroke="#94a3b8" d="M363,-194C363,-194 197,-194 197,-194 191,-194 185,-188 185,-182 185,-182 185,-170 185,-170 185,-164 191,-158 197,-158 197,-158 363,-158 363,-158 369,-158 375,-164 375,-170 375,-170 375,-182 375,-182 375,-188 369,-194 363,-194" />
+<text text-anchor="middle" x="280" y="-173.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">MongoDB (adzunova_storage)</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>seq.upload_api-&gt;seq.store_db</title>
+<path fill="none" stroke="#536382" d="M293.46,-317.76C240.28,-309.02 172.85,-293.94 156,-272 145.17,-257.9 146.31,-246.9 156,-232 166.15,-216.4 181.84,-205.19 198.69,-197.15" />
+<polygon fill="#536382" stroke="#536382" points="200.07,-199.21 205.45,-194.11 198.07,-194.75 200.07,-199.21" />
+<text text-anchor="middle" x="238" y="-254.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">02. Validate classification &amp; create</text>
+<text text-anchor="middle" x="238" y="-244.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">UploadSession (QUOTA/MIME check)</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>seq.upload_api-&gt;seq.store_db</title>
+<path fill="none" stroke="#536382" d="M356.29,-309.91C349.44,-290.41 336.99,-257.86 322,-232 315.51,-220.81 307.05,-209.3 299.43,-199.73" />
+<polygon fill="#536382" stroke="#536382" points="301.13,-197.93 294.82,-194.04 297.32,-201.02 301.13,-197.93" />
+<text text-anchor="middle" x="433.5" y="-254.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">08. Commit MediaAsset + AssetVersion +</text>
+<text text-anchor="middle" x="433.5" y="-244.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">AssetBlob (ACID tx)</text>
+</g>
+
+<g id="node5" class="node">
+<title>seq.scan</title>
+<path fill="white" stroke="#94a3b8" d="M615.5,-194C615.5,-194 530.5,-194 530.5,-194 524.5,-194 518.5,-188 518.5,-182 518.5,-182 518.5,-170 518.5,-170 518.5,-164 524.5,-158 530.5,-158 530.5,-158 615.5,-158 615.5,-158 621.5,-158 627.5,-164 627.5,-170 627.5,-170 627.5,-182 627.5,-182 627.5,-188 621.5,-194 615.5,-194" />
+<text text-anchor="middle" x="573" y="-173.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">ClamAV / sharp</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>seq.upload_api-&gt;seq.scan</title>
+<path fill="none" stroke="#536382" d="M430.87,-318.6C465.13,-311.29 505.06,-297.6 533,-272 553.39,-253.32 563.74,-222.57 568.74,-201.14" />
+<polygon fill="#536382" stroke="#536382" points="571.14,-201.62 570.24,-194.26 566.35,-200.58 571.14,-201.62" />
+<text text-anchor="middle" x="649.5" y="-264.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">06. Public image: sharp WebP/PNG</text>
+<text text-anchor="middle" x="649.5" y="-254.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">re-encode</text>
+<text text-anchor="middle" x="649.5" y="-244.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Private file: ClamAV zINSTREAM (if</text>
+<text text-anchor="middle" x="649.5" y="-234.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">FEATURE_STORAGE_S4_SCANNER=true)</text>
+</g>
+
+<g id="node6" class="node">
+<title>seq.r2_dest</title>
+<path fill="white" stroke="#94a3b8" d="M757,-62C757,-62 581,-62 581,-62 575,-62 569,-56 569,-50 569,-50 569,-38 569,-38 569,-32 575,-26 581,-26 581,-26 757,-26 757,-26 763,-26 769,-32 769,-38 769,-38 769,-50 769,-50 769,-56 763,-62 757,-62" />
+<text text-anchor="middle" x="669" y="-41.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">R2: public-assets / private-vault</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>seq.upload_api-&gt;seq.r2_dest</title>
+<path fill="none" stroke="#536382" d="M430.71,-327.19C529.81,-325.86 705.56,-317.02 747,-272 798.84,-215.68 792.94,-167.05 756,-100 747.93,-85.35 734.12,-74.05 719.86,-65.63" />
+<polygon fill="#536382" stroke="#536382" points="721.04,-63.48 713.73,-62.19 718.64,-67.75 721.04,-63.48" />
+<text text-anchor="middle" x="858" y="-178.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">10. Reader role presignGet or</text>
+<text text-anchor="middle" x="858" y="-168.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">server-stream (private, no-store)</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>seq.scan-&gt;seq.r2_dest</title>
+<path fill="none" stroke="#536382" d="M569,-157.92C566.2,-141.82 564.59,-117.6 575,-100 583.76,-85.19 598.17,-73.96 613.1,-65.63" />
+<polygon fill="#536382" stroke="#536382" points="614.48,-67.68 619.52,-62.24 612.19,-63.35 614.48,-67.68" />
+<text text-anchor="middle" x="664.5" y="-112.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">07. Clean -&gt; Promote via processor role</text>
+<text text-anchor="middle" x="664.5" y="-102.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">copy/put</text>
+</g>
+</g>
+<text x="534.44" y="624.88" text-anchor="middle" font-family="DejaVu Sans" font-size="10" fill="#334155" /></svg>

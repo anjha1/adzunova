@@ -1,0 +1,166 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="770pt" height="1235.88pt" viewBox="0.0 0.0 769.88 1235.88">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(19.44 1186.44)">
+<polygon fill="white" stroke="transparent" points="-19.44,19.44 -19.44,-1186.44 750.44,-1186.44 750.44,19.44 -19.44,19.44" />
+<text text-anchor="middle" x="365.5" y="-1146.2" font-family="DejaVu Sans" font-size="21.00">Adzunova LLD 06 — Funds Protection, Delivery, and Payout</text>
+<g id="clust1" class="cluster">
+<title>cluster_protection</title>
+<path fill="#fffbeb" stroke="#d97706" d="M20,-895C20,-895 513,-895 513,-895 519,-895 525,-901 525,-907 525,-907 525,-1116 525,-1116 525,-1122 519,-1128 513,-1128 513,-1128 20,-1128 20,-1128 14,-1128 8,-1122 8,-1116 8,-1116 8,-907 8,-907 8,-901 14,-895 20,-895" />
+<text text-anchor="middle" x="266.5" y="-1114.4" font-family="DejaVu Sans" font-size="12.00">1. Capture vs Funds Protection</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_delivery</title>
+<path fill="#eff6ff" stroke="#2563eb" d="M254,-401C254,-401 556,-401 556,-401 562,-401 568,-407 568,-413 568,-413 568,-845 568,-845 568,-851 562,-857 556,-857 556,-857 254,-857 254,-857 248,-857 242,-851 242,-845 242,-845 242,-413 242,-413 242,-407 248,-401 254,-401" />
+<text text-anchor="middle" x="405" y="-843.4" font-family="DejaVu Sans" font-size="12.00">2. Versioned Delivery &amp; Verification (deliverables.ts)</text>
+</g>
+<g id="clust3" class="cluster">
+<title>cluster_release_payout</title>
+<path fill="#fffbeb" stroke="#d97706" stroke-dasharray="5,2" d="M144,-8C144,-8 711,-8 711,-8 717,-8 723,-14 723,-20 723,-20 723,-351 723,-351 723,-357 717,-363 711,-363 711,-363 144,-363 144,-363 138,-363 132,-357 132,-351 132,-351 132,-20 132,-20 132,-14 138,-8 144,-8" />
+<text text-anchor="middle" x="427.5" y="-349.4" font-family="DejaVu Sans" font-size="12.00">3. Release, Settlement &amp; Payout [Route/RazorpayX Gated]</text>
+</g>
+
+<g id="node1" class="node">
+<title>protection.captured</title>
+<path fill="white" stroke="#94a3b8" d="M300.5,-1089C300.5,-1089 179.5,-1089 179.5,-1089 173.5,-1089 167.5,-1083 167.5,-1077 167.5,-1077 167.5,-1065 167.5,-1065 167.5,-1059 173.5,-1053 179.5,-1053 179.5,-1053 300.5,-1053 300.5,-1053 306.5,-1053 312.5,-1059 312.5,-1065 312.5,-1065 312.5,-1077 312.5,-1077 312.5,-1083 306.5,-1089 300.5,-1089" />
+<text text-anchor="middle" x="240" y="-1068.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Attempt = CAPTURED</text>
+</g>
+
+<g id="node2" class="node">
+<title>protection.no_route</title>
+<path fill="white" stroke="#94a3b8" d="M263.5,-967C263.5,-967 38.5,-967 38.5,-967 32.5,-967 26.5,-961 26.5,-955 26.5,-955 26.5,-925 26.5,-925 26.5,-919 32.5,-913 38.5,-913 38.5,-913 263.5,-913 263.5,-913 269.5,-913 275.5,-919 275.5,-925 275.5,-925 275.5,-955 275.5,-955 275.5,-961 269.5,-967 263.5,-967" />
+<text text-anchor="middle" x="151" y="-949.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">CAPTURED_NO_ROUTE</text>
+<text text-anchor="middle" x="151" y="-937.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">'Payment captured · Funds hold pending'</text>
+<text text-anchor="middle" x="151" y="-925.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Delivery LOCKED</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>protection.captured-&gt;protection.no_route</title>
+<path fill="none" stroke="#536382" d="M207.12,-1052.95C192.36,-1043.66 176.04,-1030.81 166,-1015 158.35,-1002.96 154.49,-987.78 152.59,-974.3" />
+<polygon fill="#536382" stroke="#536382" points="154.98,-973.69 151.72,-967.03 150.12,-974.27 154.98,-973.69" />
+<text text-anchor="middle" x="234" y="-1007.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Route unavailable / unverified</text>
+</g>
+
+<g id="node3" class="node">
+<title>protection.secured</title>
+<path fill="white" stroke="#94a3b8" d="M495.5,-961C495.5,-961 314.5,-961 314.5,-961 308.5,-961 302.5,-955 302.5,-949 302.5,-949 302.5,-931 302.5,-931 302.5,-925 308.5,-919 314.5,-919 314.5,-919 495.5,-919 495.5,-919 501.5,-919 507.5,-925 507.5,-931 507.5,-931 507.5,-949 507.5,-949 507.5,-955 501.5,-961 495.5,-961" />
+<text text-anchor="middle" x="405" y="-943.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">FUNDS_SECURED (ROUTE_HELD)</text>
+<text text-anchor="middle" x="405" y="-931.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">on_hold=1 confirmed</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>protection.captured-&gt;protection.secured</title>
+<path fill="none" stroke="#536382" d="M261.91,-1052.87C290.46,-1030.55 340.6,-991.35 373.3,-965.78" />
+<polygon fill="#536382" stroke="#536382" points="375.19,-967.42 379.19,-961.18 372.17,-963.56 375.19,-967.42" />
+<text text-anchor="middle" x="405" y="-1007.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Route transfer on_hold=1 confirmed</text>
+</g>
+
+<g id="node4" class="node">
+<title>delivery.work</title>
+<path fill="white" stroke="#94a3b8" d="M507.5,-818C507.5,-818 302.5,-818 302.5,-818 296.5,-818 290.5,-812 290.5,-806 290.5,-806 290.5,-788 290.5,-788 290.5,-782 296.5,-776 302.5,-776 302.5,-776 507.5,-776 507.5,-776 513.5,-776 519.5,-782 519.5,-788 519.5,-788 519.5,-806 519.5,-806 519.5,-812 513.5,-818 507.5,-818" />
+<text text-anchor="middle" x="405" y="-800.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">IN_PRODUCTION -&gt; SCRIPT_PENDING</text>
+<text text-anchor="middle" x="405" y="-788.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">-&gt; DRAFT_SUBMITTED (v1..vN)</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>protection.secured-&gt;delivery.work</title>
+<path fill="none" stroke="#536382" d="M405,-918.8C405,-894.3 405,-852.89 405,-825.49" />
+<polygon fill="#536382" stroke="#536382" points="407.45,-825.16 405,-818.16 402.55,-825.16 407.45,-825.16" />
+<text text-anchor="middle" x="451" y="-867.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Unlock Creator work</text>
+</g>
+
+<g id="node5" class="node">
+<title>delivery.review</title>
+<path fill="white" stroke="#94a3b8" d="M532,-699C532,-699 278,-699 278,-699 272,-699 266,-693 266,-687 266,-687 266,-669 266,-669 266,-663 272,-657 278,-657 278,-657 532,-657 532,-657 538,-657 544,-663 544,-669 544,-669 544,-687 544,-687 544,-693 538,-699 532,-699" />
+<text text-anchor="middle" x="405" y="-681.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Brand Review (5-day SLA)</text>
+<text text-anchor="middle" x="405" y="-669.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">REVISION_REQUESTED &lt;-&gt; DRAFT_APPROVED</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>delivery.work-&gt;delivery.review</title>
+<path fill="none" stroke="#536382" d="M405,-775.89C405,-756.72 405,-727.7 405,-706.42" />
+<polygon fill="#536382" stroke="#536382" points="407.45,-706.24 405,-699.24 402.55,-706.24 407.45,-706.24" />
+</g>
+
+<g id="node6" class="node">
+<title>delivery.live_link</title>
+<path fill="white" stroke="#94a3b8" d="M518.5,-580C518.5,-580 291.5,-580 291.5,-580 285.5,-580 279.5,-574 279.5,-568 279.5,-568 279.5,-550 279.5,-550 279.5,-544 285.5,-538 291.5,-538 291.5,-538 518.5,-538 518.5,-538 524.5,-538 530.5,-544 530.5,-550 530.5,-550 530.5,-568 530.5,-568 530.5,-574 524.5,-580 518.5,-580" />
+<text text-anchor="middle" x="405" y="-562.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">LIVE_LINK_PENDING -&gt; live-link-verifier.ts</text>
+<text text-anchor="middle" x="405" y="-550.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(YouTube Data API / IG Graph API)</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>delivery.review-&gt;delivery.live_link</title>
+<path fill="none" stroke="#536382" d="M405,-656.89C405,-637.72 405,-608.7 405,-587.42" />
+<polygon fill="#536382" stroke="#536382" points="407.45,-587.24 405,-580.24 402.55,-587.24 407.45,-587.24" />
+</g>
+
+<g id="node7" class="node">
+<title>delivery.completed</title>
+<path fill="white" stroke="#94a3b8" d="M522,-461C522,-461 288,-461 288,-461 282,-461 276,-455 276,-449 276,-449 276,-431 276,-431 276,-425 282,-419 288,-419 288,-419 522,-419 522,-419 528,-419 534,-425 534,-431 534,-431 534,-449 534,-449 534,-455 528,-461 522,-461" />
+<text text-anchor="middle" x="405" y="-443.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">COMPLETED</text>
+<text text-anchor="middle" x="405" y="-431.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(Ad Creative completes on draft approval)</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>delivery.live_link-&gt;delivery.completed</title>
+<path fill="none" stroke="#536382" d="M405,-537.89C405,-518.72 405,-489.7 405,-468.42" />
+<polygon fill="#536382" stroke="#536382" points="407.45,-468.24 405,-461.24 402.55,-468.24 407.45,-468.24" />
+</g>
+
+<g id="node8" class="node">
+<title>release_payout.hold_timer</title>
+<path fill="white" stroke="#94a3b8" d="M489.5,-324C489.5,-324 320.5,-324 320.5,-324 314.5,-324 308.5,-318 308.5,-312 308.5,-312 308.5,-294 308.5,-294 308.5,-288 314.5,-282 320.5,-282 320.5,-282 489.5,-282 489.5,-282 495.5,-282 501.5,-288 501.5,-294 501.5,-294 501.5,-312 501.5,-312 501.5,-318 495.5,-324 489.5,-324" />
+<text text-anchor="middle" x="405" y="-306.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">7-day Hold Expiry (168h)</text>
+<text text-anchor="middle" x="405" y="-294.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Recheck !isFrozen &amp; !refunded</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>delivery.completed-&gt;release_payout.hold_timer</title>
+<path fill="none" stroke="#536382" d="M405,-418.79C405,-395.63 405,-357.53 405,-331.63" />
+<polygon fill="#536382" stroke="#536382" points="407.45,-331.35 405,-324.35 402.55,-331.35 407.45,-331.35" />
+<text text-anchor="middle" x="457" y="-373.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Schedule release timer</text>
+</g>
+
+<g id="node9" class="node">
+<title>release_payout.route_rel</title>
+<path fill="white" stroke="#94a3b8" d="M439.5,-196C439.5,-196 162.5,-196 162.5,-196 156.5,-196 150.5,-190 150.5,-184 150.5,-184 150.5,-166 150.5,-166 150.5,-160 156.5,-154 162.5,-154 162.5,-154 439.5,-154 439.5,-154 445.5,-154 451.5,-160 451.5,-166 451.5,-166 451.5,-184 451.5,-184 451.5,-190 445.5,-196 439.5,-196" />
+<text text-anchor="middle" x="301" y="-178.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">releaseRouteHoldForBooking()</text>
+<text text-anchor="middle" x="301" y="-166.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">-&gt; SETTLED_VIA_ROUTE (No duplicate RazorpayX)</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>release_payout.hold_timer-&gt;release_payout.route_rel</title>
+<path fill="none" stroke="#536382" d="M388.29,-281.76C370.32,-259.99 341.71,-225.33 322.18,-201.66" />
+<polygon fill="#536382" stroke="#536382" points="324.01,-200.03 317.67,-196.19 320.23,-203.15 324.01,-200.03" />
+<text text-anchor="middle" x="404.5" y="-236.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">If Route transfer held</text>
+</g>
+
+<g id="node10" class="node">
+<title>release_payout.wallet</title>
+<path fill="white" stroke="#94a3b8" d="M693,-196C693,-196 491,-196 491,-196 485,-196 479,-190 479,-184 479,-184 479,-166 479,-166 479,-160 485,-154 491,-154 491,-154 693,-154 693,-154 699,-154 705,-160 705,-166 705,-166 705,-184 705,-184 705,-190 699,-196 693,-196" />
+<text text-anchor="middle" x="592" y="-178.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">pay_creator_earnings (AVAILABLE)</text>
+<text text-anchor="middle" x="592" y="-166.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">KYC + Penny-Drop + 24h Cooling-Off</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>release_payout.hold_timer-&gt;release_payout.wallet</title>
+<path fill="none" stroke="#536382" d="M435.04,-281.76C468.03,-259.53 520.97,-223.86 556.12,-200.18" />
+<polygon fill="#536382" stroke="#536382" points="557.59,-202.14 562.03,-196.19 554.86,-198.07 557.59,-202.14" />
+<text text-anchor="middle" x="557.5" y="-236.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">If separate payout path</text>
+</g>
+
+<g id="node11" class="node">
+<title>release_payout.rx_payout</title>
+<path fill="white" stroke="#94a3b8" d="M682,-68C682,-68 456,-68 456,-68 450,-68 444,-62 444,-56 444,-56 444,-38 444,-38 444,-32 450,-26 456,-26 456,-26 682,-26 682,-26 688,-26 694,-32 694,-38 694,-38 694,-56 694,-56 694,-62 688,-68 682,-68" />
+<text text-anchor="middle" x="569" y="-50.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">RazorpayX IMPS Payout</text>
+<text text-anchor="middle" x="569" y="-38.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(X-Payout-Idempotency + timeout recon)</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>release_payout.wallet-&gt;release_payout.rx_payout</title>
+<path fill="none" stroke="#536382" d="M588.3,-153.76C584.41,-132.45 578.27,-98.78 573.96,-75.17" />
+<polygon fill="#536382" stroke="#536382" points="576.35,-74.64 572.69,-68.19 571.53,-75.52 576.35,-74.64" />
+<text text-anchor="middle" x="649" y="-108.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">POST /api/creator/withdrawals</text>
+</g>
+</g>
+<text x="384.94" y="1225.88" text-anchor="middle" font-family="DejaVu Sans" font-size="10" fill="#334155" /></svg>

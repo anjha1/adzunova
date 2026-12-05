@@ -1,0 +1,180 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1244pt" height="660.88pt" viewBox="0.0 0.0 1243.88 660.88">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(19.44 611.44)">
+<polygon fill="white" stroke="transparent" points="-19.44,19.44 -19.44,-611.44 1224.44,-611.44 1224.44,19.44 -19.44,19.44" />
+<text text-anchor="middle" x="602.5" y="-571.2" font-family="DejaVu Sans" font-size="21.00">Adzunova HLD 01 — System Context</text>
+
+<g id="node1" class="node">
+<title>brand</title>
+<path fill="#eff6ff" stroke="#2563eb" stroke-width="1.25" d="M169,-367C169,-367 12,-367 12,-367 6,-367 0,-361 0,-355 0,-355 0,-337 0,-337 0,-331 6,-325 12,-325 12,-325 169,-325 169,-325 175,-325 181,-331 181,-337 181,-337 181,-355 181,-355 181,-361 175,-367 169,-367" />
+<text text-anchor="middle" x="90.5" y="-349.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Brand Workspace</text>
+<text text-anchor="middle" x="90.5" y="-337.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(Owner / Manager / Finance)</text>
+</g>
+
+<g id="node4" class="node">
+<title>adzunova</title>
+<path fill="#f8fafc" stroke="#0f172a" stroke-width="2" d="M672,-298C672,-298 431,-298 431,-298 425,-298 419,-292 419,-286 419,-286 419,-268 419,-268 419,-262 425,-256 431,-256 431,-256 672,-256 672,-256 678,-256 684,-262 684,-268 684,-268 684,-286 684,-286 684,-292 678,-298 672,-298" />
+<text text-anchor="middle" x="551.5" y="-280.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Adzunova Platform</text>
+<text text-anchor="middle" x="551.5" y="-268.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(apps/web + identity-service + packages/*)</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>brand-&gt;adzunova</title>
+<path fill="none" stroke="#536382" d="M181.17,-332.79C238.36,-324.34 314.05,-313.11 381,-303 390.93,-301.5 401.18,-299.95 411.5,-298.38" />
+<polygon fill="#536382" stroke="#536382" points="412.1,-300.76 418.65,-297.29 411.36,-295.92 412.1,-300.76" />
+<text text-anchor="middle" x="300" y="-338.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Discover creators, send offers, sign,</text>
+<text text-anchor="middle" x="300" y="-328.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">pay, review drafts, view finance</text>
+</g>
+
+<g id="node2" class="node">
+<title>creator</title>
+<path fill="#ecfdf5" stroke="#059669" stroke-width="1.25" d="M143.5,-298C143.5,-298 37.5,-298 37.5,-298 31.5,-298 25.5,-292 25.5,-286 25.5,-286 25.5,-268 25.5,-268 25.5,-262 31.5,-256 37.5,-256 37.5,-256 143.5,-256 143.5,-256 149.5,-256 155.5,-262 155.5,-268 155.5,-268 155.5,-286 155.5,-286 155.5,-292 149.5,-298 143.5,-298" />
+<text text-anchor="middle" x="90.5" y="-280.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Creator</text>
+<text text-anchor="middle" x="90.5" y="-268.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(Individual / Talent)</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>creator-&gt;adzunova</title>
+<path fill="none" stroke="#536382" d="M155.81,-277C221.8,-277 326.56,-277 411.57,-277" />
+<polygon fill="#536382" stroke="#536382" points="411.7,-279.45 418.7,-277 411.7,-274.55 411.7,-279.45" />
+<text text-anchor="middle" x="300" y="-289.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Connect socials, set rate card, sign,</text>
+<text text-anchor="middle" x="300" y="-279.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">deliver work, withdraw</text>
+</g>
+
+<g id="node3" class="node">
+<title>admin</title>
+<path fill="#fef3c7" stroke="#d97706" stroke-width="1.25" d="M140,-229C140,-229 41,-229 41,-229 35,-229 29,-223 29,-217 29,-217 29,-199 29,-199 29,-193 35,-187 41,-187 41,-187 140,-187 140,-187 146,-187 152,-193 152,-199 152,-199 152,-217 152,-217 152,-223 146,-229 140,-229" />
+<text text-anchor="middle" x="90.5" y="-211.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Authorised Admin</text>
+<text text-anchor="middle" x="90.5" y="-199.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(Maker / Checker)</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>admin-&gt;adzunova</title>
+<path fill="none" stroke="#536382" d="M152.23,-216.93C210.82,-225.57 301.99,-239.07 381,-251 390.93,-252.5 401.18,-254.05 411.5,-255.62" />
+<polygon fill="#536382" stroke="#536382" points="411.36,-258.08 418.65,-256.71 412.1,-253.24 411.36,-258.08" />
+<text text-anchor="middle" x="300" y="-263.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Maker-checker dispute resolution &amp;</text>
+<text text-anchor="middle" x="300" y="-253.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">config approvals</text>
+</g>
+
+<g id="node5" class="node">
+<title>google</title>
+<path fill="#eff6ff" stroke="#2563eb" stroke-width="1.25" d="M1149.5,-561C1149.5,-561 1005.5,-561 1005.5,-561 999.5,-561 993.5,-555 993.5,-549 993.5,-549 993.5,-531 993.5,-531 993.5,-525 999.5,-519 1005.5,-519 1005.5,-519 1149.5,-519 1149.5,-519 1155.5,-519 1161.5,-525 1161.5,-531 1161.5,-531 1161.5,-549 1161.5,-549 1161.5,-555 1155.5,-561 1149.5,-561" />
+<text text-anchor="middle" x="1077.5" y="-543.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Google OAuth &amp; YouTube</text>
+<text text-anchor="middle" x="1077.5" y="-531.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Data API v3 / Analytics v2</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>adzunova-&gt;google</title>
+<path fill="none" stroke="#536382" d="M564.2,-298.26C588.02,-339.35 646.36,-429.46 722,-473 803.38,-519.84 911.02,-534.8 986.25,-539.15" />
+<polygon fill="#536382" stroke="#536382" points="986.3,-541.61 993.43,-539.54 986.57,-536.71 986.3,-541.61" />
+<text text-anchor="middle" x="817" y="-543.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">OAuth2 PKCE + channel metrics &amp;</text>
+<text text-anchor="middle" x="817" y="-533.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">live-link verification</text>
+</g>
+
+<g id="node6" class="node">
+<title>meta</title>
+<path fill="#eff6ff" stroke="#2563eb" stroke-width="1.25" d="M1146,-492C1146,-492 1009,-492 1009,-492 1003,-492 997,-486 997,-480 997,-480 997,-462 997,-462 997,-456 1003,-450 1009,-450 1009,-450 1146,-450 1146,-450 1152,-450 1158,-456 1158,-462 1158,-462 1158,-480 1158,-480 1158,-486 1152,-492 1146,-492" />
+<text text-anchor="middle" x="1077.5" y="-474.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Meta OAuth &amp; Instagram</text>
+<text text-anchor="middle" x="1077.5" y="-462.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Graph API v27.0</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>adzunova-&gt;meta</title>
+<path fill="none" stroke="#536382" d="M577.14,-298.19C608.64,-324.17 665.85,-367.75 722,-392 809.06,-429.6 916.18,-450.29 989.74,-460.96" />
+<polygon fill="#536382" stroke="#536382" points="989.48,-463.39 996.76,-461.96 990.17,-458.54 989.48,-463.39" />
+<text text-anchor="middle" x="817" y="-459.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">OAuth + appsecret_proof metrics &amp; IG</text>
+<text text-anchor="middle" x="817" y="-449.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">live-link check</text>
+</g>
+
+<g id="node7" class="node">
+<title>razorpay</title>
+<path fill="#eff6ff" stroke="#2563eb" stroke-width="1.25" d="M1157.5,-423C1157.5,-423 997.5,-423 997.5,-423 991.5,-423 985.5,-417 985.5,-411 985.5,-411 985.5,-381 985.5,-381 985.5,-375 991.5,-369 997.5,-369 997.5,-369 1157.5,-369 1157.5,-369 1163.5,-369 1169.5,-375 1169.5,-381 1169.5,-381 1169.5,-411 1169.5,-411 1169.5,-417 1163.5,-423 1157.5,-423" />
+<text text-anchor="middle" x="1077.5" y="-405.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Razorpay</text>
+<text text-anchor="middle" x="1077.5" y="-393.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Orders, Checkout, Webhooks</text>
+<text text-anchor="middle" x="1077.5" y="-381.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(Test Mode Evidenced)</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>adzunova-&gt;razorpay</title>
+<path fill="none" stroke="#536382" d="M616.86,-298.07C648.35,-307.94 686.93,-319.39 722,-328 807.75,-349.07 906.51,-367.54 977.97,-379.9" />
+<polygon fill="#536382" stroke="#536382" points="977.92,-382.38 985.24,-381.15 978.75,-377.55 977.92,-382.38" />
+<text text-anchor="middle" x="817" y="-378.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Create/fetch orders (HTTPS), Checkout</text>
+<text text-anchor="middle" x="817" y="-368.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">modal, raw HMAC webhooks</text>
+</g>
+
+<g id="node8" class="node">
+<title>route_x</title>
+<path fill="#fffbeb" stroke="#d97706" stroke-width="1.25" stroke-dasharray="5,2" d="M1177,-342C1177,-342 978,-342 978,-342 972,-342 966,-336 966,-330 966,-330 966,-300 966,-300 966,-294 972,-288 978,-288 978,-288 1177,-288 1177,-288 1183,-288 1189,-294 1189,-300 1189,-300 1189,-330 1189,-330 1189,-336 1183,-342 1177,-342" />
+<text text-anchor="middle" x="1077.5" y="-324.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Razorpay Route &amp; RazorpayX</text>
+<text text-anchor="middle" x="1077.5" y="-312.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(Escrow Hold, Penny Drop, Payouts)</text>
+<text text-anchor="middle" x="1077.5" y="-300.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">[Feature-Gated / Unverified]</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>adzunova-&gt;route_x</title>
+<path fill="none" stroke="#536382" stroke-dasharray="5,2" d="M684.05,-286.54C768.36,-292.65 876.87,-300.52 958.41,-306.44" />
+<polygon fill="#536382" stroke="#536382" points="958.56,-308.9 965.72,-306.97 958.92,-304.02 958.56,-308.9" />
+<text text-anchor="middle" x="817" y="-314.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Route on_hold transfers, penny drop,</text>
+<text text-anchor="middle" x="817" y="-304.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">IMPS payouts (gated)</text>
+</g>
+
+<g id="node9" class="node">
+<title>r2</title>
+<path fill="#ecfdf5" stroke="#059669" stroke-width="1.25" d="M1169.5,-261C1169.5,-261 985.5,-261 985.5,-261 979.5,-261 973.5,-255 973.5,-249 973.5,-249 973.5,-231 973.5,-231 973.5,-225 979.5,-219 985.5,-219 985.5,-219 1169.5,-219 1169.5,-219 1175.5,-219 1181.5,-225 1181.5,-231 1181.5,-231 1181.5,-249 1181.5,-249 1181.5,-255 1175.5,-261 1169.5,-261" />
+<text text-anchor="middle" x="1077.5" y="-243.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Cloudflare R2</text>
+<text text-anchor="middle" x="1077.5" y="-231.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(4-Bucket Object Storage + CDN)</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>adzunova-&gt;r2</title>
+<path fill="none" stroke="#536382" d="M684.33,-264.99C697.06,-263.94 709.77,-262.92 722,-262 803.74,-255.85 896.18,-250.15 966.16,-246.1" />
+<polygon fill="#536382" stroke="#536382" points="966.45,-248.54 973.29,-245.69 966.16,-243.64 966.45,-248.54" />
+<text text-anchor="middle" x="817" y="-274.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Presigned PUT uploads, private</text>
+<text text-anchor="middle" x="817" y="-264.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">PDF/asset streaming, CDN public assets</text>
+</g>
+
+<g id="node10" class="node">
+<title>smtp</title>
+<path fill="#fffbeb" stroke="#d97706" stroke-width="1.25" stroke-dasharray="5,2" d="M1148.5,-192C1148.5,-192 1006.5,-192 1006.5,-192 1000.5,-192 994.5,-186 994.5,-180 994.5,-180 994.5,-162 994.5,-162 994.5,-156 1000.5,-150 1006.5,-150 1006.5,-150 1148.5,-150 1148.5,-150 1154.5,-150 1160.5,-156 1160.5,-162 1160.5,-162 1160.5,-180 1160.5,-180 1160.5,-186 1154.5,-192 1148.5,-192" />
+<text text-anchor="middle" x="1077.5" y="-174.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Brevo SMTP (Nodemailer)</text>
+<text text-anchor="middle" x="1077.5" y="-162.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">[Optional in Dev]</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>adzunova-&gt;smtp</title>
+<path fill="none" stroke="#536382" stroke-dasharray="5,2" d="M628.13,-255.97C657.33,-248.22 691.1,-239.7 722,-233 811.73,-213.54 915.26,-195.99 987.17,-184.57" />
+<polygon fill="#536382" stroke="#536382" points="987.94,-186.93 994.47,-183.42 987.17,-182.09 987.94,-186.93" />
+<text text-anchor="middle" x="817" y="-235.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">OTP &amp; email verification codes</text>
+</g>
+
+<g id="node11" class="node">
+<title>clamav</title>
+<path fill="#fffbeb" stroke="#d97706" stroke-width="1.25" stroke-dasharray="5,2" d="M1166.5,-123C1166.5,-123 988.5,-123 988.5,-123 982.5,-123 976.5,-117 976.5,-111 976.5,-111 976.5,-93 976.5,-93 976.5,-87 982.5,-81 988.5,-81 988.5,-81 1166.5,-81 1166.5,-81 1172.5,-81 1178.5,-87 1178.5,-93 1178.5,-93 1178.5,-111 1178.5,-111 1178.5,-117 1172.5,-123 1166.5,-123" />
+<text text-anchor="middle" x="1077.5" y="-105.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">ClamAV clamd (TCP zINSTREAM)</text>
+<text text-anchor="middle" x="1077.5" y="-93.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">[Feature-Gated: false in Prod]</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>adzunova-&gt;clamav</title>
+<path fill="none" stroke="#536382" stroke-dasharray="5,2" d="M583.99,-255.97C617.07,-234.75 671.25,-202.42 722,-183 802.38,-152.24 897.67,-131.27 969.21,-118.39" />
+<polygon fill="#536382" stroke="#536382" points="970.03,-120.73 976.49,-117.09 969.17,-115.91 970.03,-120.73" />
+<text text-anchor="middle" x="817" y="-185.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Quarantine malware scan (when enabled)</text>
+</g>
+
+<g id="node12" class="node">
+<title>ext_esign_kyc</title>
+<path fill="#f8fafc" stroke="#64748b" stroke-width="1.25" stroke-dasharray="5,2" d="M1193,-54C1193,-54 962,-54 962,-54 956,-54 950,-48 950,-42 950,-42 950,-12 950,-12 950,-6 956,0 962,0 962,0 1193,0 1193,0 1199,0 1205,-6 1205,-12 1205,-12 1205,-42 1205,-42 1205,-48 1199,-54 1193,-54" />
+<text text-anchor="middle" x="1077.5" y="-36.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">External E-Sign &amp; India KYC Ports</text>
+<text text-anchor="middle" x="1077.5" y="-24.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(Leegality/Digio/DocuSign, Setu/Cashfree)</text>
+<text text-anchor="middle" x="1077.5" y="-12.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">[Adapter Seams / Unconfigured]</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>adzunova-&gt;ext_esign_kyc</title>
+<path fill="none" stroke="#536382" stroke-dasharray="5,2" d="M566.75,-255.84C592.89,-218.81 652.26,-142.53 722,-104 789.42,-66.75 873.33,-47.52 942.59,-37.59" />
+<polygon fill="#536382" stroke="#536382" points="943.08,-40 949.67,-36.6 942.4,-35.14 943.08,-40" />
+<text text-anchor="middle" x="817" y="-116.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Port interfaces (First-party e-sign</text>
+<text text-anchor="middle" x="817" y="-106.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">active instead)</text>
+</g>
+</g>
+<text x="621.94" y="650.88" text-anchor="middle" font-family="DejaVu Sans" font-size="10" fill="#334155">Legend: Solid Blue = Test-Mode / OAuth Evidenced | Solid Green = Prod Verified | Dashed Amber = Feature-Gated | Dashed Gray = Port/Scaffold</text></svg>

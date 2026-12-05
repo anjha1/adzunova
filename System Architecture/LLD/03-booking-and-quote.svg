@@ -1,0 +1,171 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="897pt" height="899.88pt" viewBox="0.0 0.0 896.88 899.88">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(19.44 850.44)">
+<polygon fill="white" stroke="transparent" points="-19.44,19.44 -19.44,-850.44 877.44,-850.44 877.44,19.44 -19.44,19.44" />
+<text text-anchor="middle" x="429" y="-810.2" font-family="DejaVu Sans" font-size="21.00">Adzunova LLD 03 — Booking Negotiation and Quote Engine</text>
+<g id="clust1" class="cluster">
+<title>cluster_states</title>
+<path fill="#f8fafc" stroke="#0f172a" d="M20,-8C20,-8 838,-8 838,-8 844,-8 850,-14 850,-20 850,-20 850,-351 850,-351 850,-357 844,-363 838,-363 838,-363 20,-363 20,-363 14,-363 8,-357 8,-351 8,-351 8,-20 8,-20 8,-14 14,-8 20,-8" />
+<text text-anchor="middle" x="429" y="-349.4" font-family="DejaVu Sans" font-size="12.00">Booking State Transitions (bookings.ts)</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_quote_engine</title>
+<path fill="#ecfdf5" stroke="#059669" d="M200,-401C200,-401 587,-401 587,-401 593,-401 599,-407 599,-413 599,-413 599,-780 599,-780 599,-786 593,-792 587,-792 587,-792 200,-792 200,-792 194,-792 188,-786 188,-780 188,-780 188,-413 188,-413 188,-407 194,-401 200,-401" />
+<text text-anchor="middle" x="393.5" y="-778.4" font-family="DejaVu Sans" font-size="12.00">Server-Side Quote Engine (quote-service.ts + @adzunova/money)</text>
+</g>
+
+<g id="node1" class="node">
+<title>states.req</title>
+<path fill="white" stroke="#94a3b8" d="M443,-324C443,-324 343,-324 343,-324 337,-324 331,-318 331,-312 331,-312 331,-294 331,-294 331,-288 337,-282 343,-282 343,-282 443,-282 443,-282 449,-282 455,-288 455,-294 455,-294 455,-312 455,-312 455,-318 449,-324 443,-324" />
+<text text-anchor="middle" x="393" y="-306.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">REQUESTED</text>
+<text text-anchor="middle" x="393" y="-294.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(72h Offer Expiry)</text>
+</g>
+
+<g id="node2" class="node">
+<title>states.cnt</title>
+<path fill="white" stroke="#94a3b8" d="M437,-196C437,-196 349,-196 349,-196 343,-196 337,-190 337,-184 337,-184 337,-166 337,-166 337,-160 343,-154 349,-154 349,-154 437,-154 437,-154 443,-154 449,-160 449,-166 449,-166 449,-184 449,-184 449,-190 443,-196 437,-196" />
+<text text-anchor="middle" x="393" y="-178.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">COUNTERED</text>
+<text text-anchor="middle" x="393" y="-166.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(Max 3 Rounds)</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>states.req-&gt;states.cnt</title>
+<path fill="none" stroke="#536382" d="M393,-281.76C393,-260.54 393,-227.07 393,-203.48" />
+<polygon fill="#536382" stroke="#536382" points="395.45,-203.19 393,-196.19 390.55,-203.19 395.45,-203.19" />
+<text text-anchor="middle" x="462.5" y="-236.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">POST /counter (Creator/Brand)</text>
+</g>
+
+<g id="node3" class="node">
+<title>states.acc</title>
+<path fill="white" stroke="#94a3b8" d="M331.5,-68C331.5,-68 246.5,-68 246.5,-68 240.5,-68 234.5,-62 234.5,-56 234.5,-56 234.5,-38 234.5,-38 234.5,-32 240.5,-26 246.5,-26 246.5,-26 331.5,-26 331.5,-26 337.5,-26 343.5,-32 343.5,-38 343.5,-38 343.5,-56 343.5,-56 343.5,-62 337.5,-68 331.5,-68" />
+<text text-anchor="middle" x="289" y="-50.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">ACCEPTED</text>
+<text text-anchor="middle" x="289" y="-38.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(Quote Locked)</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>states.req-&gt;states.acc</title>
+<path fill="none" stroke="#536382" d="M330.89,-281.87C291.47,-265.5 243.58,-238.1 220,-196 200.28,-160.79 212.27,-141.2 232,-106 238.76,-93.95 248.68,-82.63 258.36,-73.25" />
+<polygon fill="#536382" stroke="#536382" points="260.26,-74.83 263.69,-68.25 256.91,-71.25 260.26,-74.83" />
+<text text-anchor="middle" x="272" y="-172.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">POST /accept (Creator)</text>
+</g>
+
+<g id="node4" class="node">
+<title>states.rej</title>
+<path fill="white" stroke="#94a3b8" d="M128,-65C128,-65 74,-65 74,-65 68,-65 62,-59 62,-53 62,-53 62,-41 62,-41 62,-35 68,-29 74,-29 74,-29 128,-29 128,-29 134,-29 140,-35 140,-41 140,-41 140,-53 140,-53 140,-59 134,-65 128,-65" />
+<text text-anchor="middle" x="101" y="-44.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">REJECTED</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>states.req-&gt;states.rej</title>
+<path fill="none" stroke="#536382" d="M330.99,-298.78C262.71,-291.55 155.76,-268.54 104,-196 78.02,-159.59 85.98,-104.28 93.74,-72.6" />
+<polygon fill="#536382" stroke="#536382" points="96.2,-72.85 95.58,-65.45 91.46,-71.62 96.2,-72.85" />
+<text text-anchor="middle" x="153.5" y="-172.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">POST /reject (Creator)</text>
+</g>
+
+<g id="node5" class="node">
+<title>states.can</title>
+<path fill="white" stroke="#94a3b8" d="M684.5,-65C684.5,-65 619.5,-65 619.5,-65 613.5,-65 607.5,-59 607.5,-53 607.5,-53 607.5,-41 607.5,-41 607.5,-35 613.5,-29 619.5,-29 619.5,-29 684.5,-29 684.5,-29 690.5,-29 696.5,-35 696.5,-41 696.5,-41 696.5,-53 696.5,-53 696.5,-59 690.5,-65 684.5,-65" />
+<text text-anchor="middle" x="652" y="-44.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">CANCELLED</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>states.req-&gt;states.can</title>
+<path fill="none" stroke="#536382" d="M455.24,-298.31C522.07,-290.63 625.22,-267.18 674,-196 699.77,-158.39 679.86,-102.78 664.8,-71.54" />
+<polygon fill="#536382" stroke="#536382" points="666.98,-70.43 661.68,-65.25 662.6,-72.61 666.98,-70.43" />
+<text text-anchor="middle" x="734.5" y="-172.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">POST /cancel (Brand)</text>
+</g>
+
+<g id="node6" class="node">
+<title>states.exp</title>
+<path fill="white" stroke="#94a3b8" d="M517.5,-65C517.5,-65 470.5,-65 470.5,-65 464.5,-65 458.5,-59 458.5,-53 458.5,-53 458.5,-41 458.5,-41 458.5,-35 464.5,-29 470.5,-29 470.5,-29 517.5,-29 517.5,-29 523.5,-29 529.5,-35 529.5,-41 529.5,-41 529.5,-53 529.5,-53 529.5,-59 523.5,-65 517.5,-65" />
+<text text-anchor="middle" x="494" y="-44.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">EXPIRED</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>states.req-&gt;states.exp</title>
+<path fill="none" stroke="#536382" d="M455.31,-285.22C482.44,-275.94 513.56,-262.48 538,-244 590.42,-204.37 597.88,-180.18 612,-116 619.98,-79.74 573.77,-62.38 536.85,-54.37" />
+<polygon fill="#536382" stroke="#536382" points="536.96,-51.89 529.61,-52.89 535.98,-56.69 536.96,-51.89" />
+<text text-anchor="middle" x="635" y="-172.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">72h SLA timer</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>states.cnt-&gt;states.cnt</title>
+<path fill="none" stroke="#536382" d="M449.25,-186.91C464.44,-186.28 476,-182.31 476,-175 476,-168.89 467.92,-165.11 456.4,-163.67" />
+<polygon fill="#536382" stroke="#536382" points="456.42,-161.21 449.25,-163.09 456.03,-166.1 456.42,-161.21" />
+<text text-anchor="middle" x="523" y="-172.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Counter round &lt;= 3</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>states.cnt-&gt;states.acc</title>
+<path fill="none" stroke="#536382" d="M374.32,-153.94C364.23,-142.92 351.7,-128.91 341,-116 329.74,-102.4 317.73,-86.78 308.09,-73.94" />
+<polygon fill="#536382" stroke="#536382" points="309.99,-72.4 303.84,-68.26 306.07,-75.33 309.99,-72.4" />
+<text text-anchor="middle" x="371.5" y="-108.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">POST /accept</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>states.cnt-&gt;states.rej</title>
+<path fill="none" stroke="#536382" d="M346.41,-153.9C291.64,-130.26 201.32,-91.29 146.86,-67.79" />
+<polygon fill="#536382" stroke="#536382" points="147.8,-65.53 140.4,-65 145.86,-70.03 147.8,-65.53" />
+<text text-anchor="middle" x="282.5" y="-108.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">POST /reject</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>states.cnt-&gt;states.can</title>
+<path fill="none" stroke="#536382" d="M434.33,-153.9C482.71,-130.36 562.37,-91.6 610.73,-68.08" />
+<polygon fill="#536382" stroke="#536382" points="611.83,-70.27 617.05,-65 609.68,-65.86 611.83,-70.27" />
+<text text-anchor="middle" x="578.5" y="-108.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">POST /cancel (Brand)</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>states.cnt-&gt;states.exp</title>
+<path fill="none" stroke="#536382" d="M396.13,-153.75C399.13,-139.37 404.76,-120.19 415,-106 425.63,-91.27 441.13,-78.74 455.59,-69.14" />
+<polygon fill="#536382" stroke="#536382" points="457.15,-71.05 461.71,-65.2 454.5,-66.93 457.15,-71.05" />
+<text text-anchor="middle" x="448" y="-108.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">72h SLA timer</text>
+</g>
+
+<g id="node7" class="node">
+<title>quote_engine.fee_cfg</title>
+<path fill="white" stroke="#94a3b8" d="M542,-753C542,-753 244,-753 244,-753 238,-753 232,-747 232,-741 232,-741 232,-723 232,-723 232,-717 238,-711 244,-711 244,-711 542,-711 542,-711 548,-711 554,-717 554,-723 554,-723 554,-741 554,-741 554,-747 548,-753 542,-753" />
+<text text-anchor="middle" x="393" y="-735.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">pay_config_versions (cfg_2026_q4)</text>
+<text text-anchor="middle" x="393" y="-723.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">brandFeeBps=500, creatorFeeBps=500, gstBps=1800</text>
+</g>
+
+<g id="node8" class="node">
+<title>quote_engine.calc</title>
+<path fill="white" stroke="#94a3b8" d="M516,-625C516,-625 270,-625 270,-625 264,-625 258,-619 258,-613 258,-613 258,-559 258,-559 258,-553 264,-547 270,-547 270,-547 516,-547 516,-547 522,-547 528,-553 528,-559 528,-559 528,-613 528,-613 528,-619 522,-625 516,-625" />
+<text text-anchor="middle" x="393" y="-607.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">BigInt Paise &amp; Round-Half-Up</text>
+<text text-anchor="middle" x="393" y="-595.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">base + addons -&gt; brandFee -&gt; GST (18% on</text>
+<text text-anchor="middle" x="393" y="-583.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">subtotal+brandFee)</text>
+<text text-anchor="middle" x="393" y="-571.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">-&gt; totalBrandPayablePaise &amp;</text>
+<text text-anchor="middle" x="393" y="-559.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">creatorNetPayoutPaise</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>quote_engine.fee_cfg-&gt;quote_engine.calc</title>
+<path fill="none" stroke="#536382" d="M393,-710.98C393,-690.77 393,-658.88 393,-632.5" />
+<polygon fill="#536382" stroke="#536382" points="395.45,-632.22 393,-625.22 390.55,-632.22 395.45,-632.22" />
+<text text-anchor="middle" x="428" y="-665.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Active fee rates</text>
+</g>
+
+<g id="node9" class="node">
+<title>quote_engine.snapshot</title>
+<path fill="white" stroke="#94a3b8" d="M531.5,-461C531.5,-461 254.5,-461 254.5,-461 248.5,-461 242.5,-455 242.5,-449 242.5,-449 242.5,-431 242.5,-431 242.5,-425 248.5,-419 254.5,-419 254.5,-419 531.5,-419 531.5,-419 537.5,-419 543.5,-425 543.5,-431 543.5,-431 543.5,-449 543.5,-449 543.5,-455 537.5,-461 531.5,-461" />
+<text text-anchor="middle" x="393" y="-443.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Immutable quoteSnapshotJson + feeConfigVersion</text>
+<text text-anchor="middle" x="393" y="-431.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">stored on pay_bookings (client totals ignored)</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>quote_engine.calc-&gt;quote_engine.snapshot</title>
+<path fill="none" stroke="#536382" d="M393,-546.79C393,-522.09 393,-490.52 393,-468.32" />
+<polygon fill="#536382" stroke="#536382" points="395.45,-468.18 393,-461.18 390.55,-468.18 395.45,-468.18" />
+<text text-anchor="middle" x="467" y="-501.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Snapshotted at creation/counter</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>quote_engine.snapshot-&gt;states.req</title>
+<path fill="none" stroke="#536382" d="M393,-418.79C393,-395.63 393,-357.53 393,-331.63" />
+<polygon fill="#536382" stroke="#536382" points="395.45,-331.35 393,-324.35 390.55,-331.35 395.45,-331.35" />
+<text text-anchor="middle" x="439.5" y="-373.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Attached to booking</text>
+</g>
+</g>
+<text x="448.44" y="889.88" text-anchor="middle" font-family="DejaVu Sans" font-size="10" fill="#334155" /></svg>

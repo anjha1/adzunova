@@ -1,0 +1,186 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2579pt" height="486.88pt" viewBox="0.0 0.0 2578.88 486.88">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(19.44 437.44)">
+<polygon fill="white" stroke="transparent" points="-19.44,19.44 -19.44,-437.44 2559.44,-437.44 2559.44,19.44 -19.44,19.44" />
+<text text-anchor="middle" x="1270" y="-397.2" font-family="DejaVu Sans" font-size="21.00">Adzunova LLD 09 — Logical Data Model &amp; Ownership (MongoDB)</text>
+<g id="clust1" class="cluster">
+<title>cluster_identity_db</title>
+<path fill="#ecfdf5" stroke="#059669" d="M20,-226C20,-226 188,-226 188,-226 194,-226 200,-232 200,-238 200,-238 200,-349 200,-349 200,-355 194,-361 188,-361 188,-361 20,-361 20,-361 14,-361 8,-355 8,-349 8,-349 8,-238 8,-238 8,-232 14,-226 20,-226" />
+<text text-anchor="middle" x="104" y="-347.4" font-family="DejaVu Sans" font-size="12.00">DB: adzunova_identity</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_social_db</title>
+<path fill="#eff6ff" stroke="#2563eb" d="M220,-226C220,-226 737,-226 737,-226 743,-226 749,-232 749,-238 749,-238 749,-349 749,-349 749,-355 743,-361 737,-361 737,-361 220,-361 220,-361 214,-361 208,-355 208,-349 208,-349 208,-238 208,-238 208,-232 214,-226 220,-226" />
+<text text-anchor="middle" x="478.5" y="-347.4" font-family="DejaVu Sans" font-size="12.00">DB: adzunova</text>
+</g>
+<g id="clust3" class="cluster">
+<title>cluster_payments_db</title>
+<path fill="#fffbeb" stroke="#d97706" d="M769,-8C769,-8 2272,-8 2272,-8 2278,-8 2284,-14 2284,-20 2284,-20 2284,-367 2284,-367 2284,-373 2278,-379 2272,-379 2272,-379 769,-379 769,-379 763,-379 757,-373 757,-367 757,-367 757,-20 757,-20 757,-14 763,-8 769,-8" />
+<text text-anchor="middle" x="1520.5" y="-365.4" font-family="DejaVu Sans" font-size="12.00">DB: adzunova_payments</text>
+</g>
+<g id="clust4" class="cluster">
+<title>cluster_storage_db</title>
+<path fill="#f8fafc" stroke="#0f172a" d="M2304,-226C2304,-226 2520,-226 2520,-226 2526,-226 2532,-232 2532,-238 2532,-238 2532,-349 2532,-349 2532,-355 2526,-361 2520,-361 2520,-361 2304,-361 2304,-361 2298,-361 2292,-355 2292,-349 2292,-349 2292,-238 2292,-238 2292,-232 2298,-226 2304,-226" />
+<text text-anchor="middle" x="2412" y="-347.4" font-family="DejaVu Sans" font-size="12.00">DB: adzunova_storage</text>
+</g>
+
+<g id="node1" class="node">
+<title>identity_db.users</title>
+<path fill="white" stroke="#94a3b8" d="M169.5,-322C169.5,-322 38.5,-322 38.5,-322 32.5,-322 26.5,-316 26.5,-310 26.5,-310 26.5,-256 26.5,-256 26.5,-250 32.5,-244 38.5,-244 38.5,-244 169.5,-244 169.5,-244 175.5,-244 181.5,-250 181.5,-256 181.5,-256 181.5,-310 181.5,-310 181.5,-316 175.5,-322 169.5,-322" />
+<text text-anchor="middle" x="104" y="-304.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">users</text>
+<text text-anchor="middle" x="104" y="-292.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">_id: ObjectId (PK)</text>
+<text text-anchor="middle" x="104" y="-280.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">email: string [unique]</text>
+<text text-anchor="middle" x="104" y="-268.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">role: BRAND | CREATOR</text>
+<text text-anchor="middle" x="104" y="-256.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">passwordHash: string</text>
+</g>
+
+<g id="node2" class="node">
+<title>social_db.social_accounts</title>
+<path fill="white" stroke="#94a3b8" d="M719,-322C719,-322 485,-322 485,-322 479,-322 473,-316 473,-310 473,-310 473,-256 473,-256 473,-250 479,-244 485,-244 485,-244 719,-244 719,-244 725,-244 731,-250 731,-256 731,-256 731,-310 731,-310 731,-316 725,-322 719,-322" />
+<text text-anchor="middle" x="602" y="-304.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">social_accounts</text>
+<text text-anchor="middle" x="602" y="-292.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">id: string (PK)</text>
+<text text-anchor="middle" x="602" y="-280.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">creator_id: string [idx]</text>
+<text text-anchor="middle" x="602" y="-268.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">provider_user_id: string [uniq(provider,id)]</text>
+<text text-anchor="middle" x="602" y="-256.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">status: ACTIVE | REVOKED</text>
+</g>
+
+<g id="node3" class="node">
+<title>social_db.social_credentials</title>
+<path fill="white" stroke="#94a3b8" d="M434,-310C434,-310 238,-310 238,-310 232,-310 226,-304 226,-298 226,-298 226,-268 226,-268 226,-262 232,-256 238,-256 238,-256 434,-256 434,-256 440,-256 446,-262 446,-268 446,-268 446,-298 446,-298 446,-304 440,-310 434,-310" />
+<text text-anchor="middle" x="336" y="-292.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">social_credentials</text>
+<text text-anchor="middle" x="336" y="-280.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">account_id: string [unique]</text>
+<text text-anchor="middle" x="336" y="-268.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">token_ciphertext: string (AES-GCM)</text>
+</g>
+
+<g id="node4" class="node">
+<title>payments_db.pay_bookings</title>
+<path fill="white" stroke="#94a3b8" d="M1687,-340C1687,-340 1469,-340 1469,-340 1463,-340 1457,-334 1457,-328 1457,-328 1457,-238 1457,-238 1457,-232 1463,-226 1469,-226 1469,-226 1687,-226 1687,-226 1693,-226 1699,-232 1699,-238 1699,-238 1699,-328 1699,-328 1699,-334 1693,-340 1687,-340" />
+<text text-anchor="middle" x="1578" y="-322.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">pay_bookings</text>
+<text text-anchor="middle" x="1578" y="-310.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">bookingId: string [unique]</text>
+<text text-anchor="middle" x="1578" y="-298.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">brandId: string [idx]</text>
+<text text-anchor="middle" x="1578" y="-286.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">creatorId: string [idx]</text>
+<text text-anchor="middle" x="1578" y="-274.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">status: BookingStatus</text>
+<text text-anchor="middle" x="1578" y="-262.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">isFrozen: boolean</text>
+<text text-anchor="middle" x="1578" y="-250.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">quoteSnapshotJson: string (Int64 paise)</text>
+<text text-anchor="middle" x="1578" y="-238.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">feeConfigVersion: string</text>
+</g>
+
+<g id="node5" class="node">
+<title>payments_db.pay_agreements</title>
+<path fill="white" stroke="#94a3b8" d="M1021,-134C1021,-134 787,-134 787,-134 781,-134 775,-128 775,-122 775,-122 775,-44 775,-44 775,-38 781,-32 787,-32 787,-32 1021,-32 1021,-32 1027,-32 1033,-38 1033,-44 1033,-44 1033,-122 1033,-122 1033,-128 1027,-134 1021,-134" />
+<text text-anchor="middle" x="904" y="-116.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">pay_agreements</text>
+<text text-anchor="middle" x="904" y="-104.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">agreementId: string [unique]</text>
+<text text-anchor="middle" x="904" y="-92.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">bookingId: string [uniq(bookingId,version)]</text>
+<text text-anchor="middle" x="904" y="-80.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">isActive: boolean</text>
+<text text-anchor="middle" x="904" y="-68.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">status: SIGNED | SUPERSEDED</text>
+<text text-anchor="middle" x="904" y="-56.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">pdfSha256: string</text>
+<text text-anchor="middle" x="904" y="-44.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">signedPdfSha256: string?</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>payments_db.pay_bookings-&gt;payments_db.pay_agreements</title>
+<path fill="none" stroke="#536382" d="M1456.93,-253.72C1348.56,-227.44 1185.83,-185.59 1047,-140 1043.53,-138.86 1040.02,-137.68 1036.48,-136.47" />
+<polygon fill="#536382" stroke="#536382" points="1037.07,-134.08 1029.66,-134.11 1035.47,-138.71 1037.07,-134.08" />
+<text text-anchor="middle" x="1250" y="-180.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">1:N logical ref (bookingId)</text>
+</g>
+
+<g id="node6" class="node">
+<title>payments_db.pay_payment_attempts</title>
+<path fill="white" stroke="#94a3b8" d="M1315.5,-140C1315.5,-140 1072.5,-140 1072.5,-140 1066.5,-140 1060.5,-134 1060.5,-128 1060.5,-128 1060.5,-38 1060.5,-38 1060.5,-32 1066.5,-26 1072.5,-26 1072.5,-26 1315.5,-26 1315.5,-26 1321.5,-26 1327.5,-32 1327.5,-38 1327.5,-38 1327.5,-128 1327.5,-128 1327.5,-134 1321.5,-140 1315.5,-140" />
+<text text-anchor="middle" x="1194" y="-122.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">pay_payment_attempts</text>
+<text text-anchor="middle" x="1194" y="-110.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">attemptId: string [unique]</text>
+<text text-anchor="middle" x="1194" y="-98.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">bookingId: string [idx]</text>
+<text text-anchor="middle" x="1194" y="-86.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">idempotencyKey: string [unique]</text>
+<text text-anchor="middle" x="1194" y="-74.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">providerOrderId: string?</text>
+<text text-anchor="middle" x="1194" y="-62.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">amountPaise: Int64 (BSON Long)</text>
+<text text-anchor="middle" x="1194" y="-50.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">status: CAPTURED | VERIFICATION_PENDING</text>
+<text text-anchor="middle" x="1194" y="-38.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">receiptNumber: string?</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>payments_db.pay_bookings-&gt;payments_db.pay_payment_attempts</title>
+<path fill="none" stroke="#536382" d="M1466.22,-225.87C1441.73,-213.47 1415.96,-200.35 1392,-188 1364.16,-173.66 1334.21,-158.03 1306.25,-143.35" />
+<polygon fill="#536382" stroke="#536382" points="1307.27,-141.12 1299.94,-140.04 1304.99,-145.46 1307.27,-141.12" />
+<text text-anchor="middle" x="1451" y="-180.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">1:N logical ref (bookingId)</text>
+</g>
+
+<g id="node7" class="node">
+<title>payments_db.pay_ledger_entries</title>
+<path fill="white" stroke="#94a3b8" d="M1563.5,-122C1563.5,-122 1366.5,-122 1366.5,-122 1360.5,-122 1354.5,-116 1354.5,-110 1354.5,-110 1354.5,-56 1354.5,-56 1354.5,-50 1360.5,-44 1366.5,-44 1366.5,-44 1563.5,-44 1563.5,-44 1569.5,-44 1575.5,-50 1575.5,-56 1575.5,-56 1575.5,-110 1575.5,-110 1575.5,-116 1569.5,-122 1563.5,-122" />
+<text text-anchor="middle" x="1465" y="-104.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">pay_ledger_entries</text>
+<text text-anchor="middle" x="1465" y="-92.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">entryId: string [unique]</text>
+<text text-anchor="middle" x="1465" y="-80.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">idempotencyKey: string [unique]</text>
+<text text-anchor="middle" x="1465" y="-68.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">bookingId: string</text>
+<text text-anchor="middle" x="1465" y="-56.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">lines: Array (sum debit === credit)</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>payments_db.pay_bookings-&gt;payments_db.pay_ledger_entries</title>
+<path fill="none" stroke="#536382" d="M1543.17,-225.61C1535.73,-213.29 1528.01,-200.26 1521,-188 1510.03,-168.82 1498.37,-147.35 1488.55,-128.93" />
+<polygon fill="#536382" stroke="#536382" points="1490.47,-127.32 1485.02,-122.29 1486.14,-129.62 1490.47,-127.32" />
+<text text-anchor="middle" x="1580" y="-180.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">1:N logical ref (bookingId)</text>
+</g>
+
+<g id="node8" class="node">
+<title>payments_db.pay_disputes</title>
+<path fill="white" stroke="#94a3b8" d="M1767.5,-128C1767.5,-128 1614.5,-128 1614.5,-128 1608.5,-128 1602.5,-122 1602.5,-116 1602.5,-116 1602.5,-50 1602.5,-50 1602.5,-44 1608.5,-38 1614.5,-38 1614.5,-38 1767.5,-38 1767.5,-38 1773.5,-38 1779.5,-44 1779.5,-50 1779.5,-50 1779.5,-116 1779.5,-116 1779.5,-122 1773.5,-128 1767.5,-128" />
+<text text-anchor="middle" x="1691" y="-110.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">pay_disputes</text>
+<text text-anchor="middle" x="1691" y="-98.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">disputeId: string [unique]</text>
+<text text-anchor="middle" x="1691" y="-86.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">bookingId: string [idx]</text>
+<text text-anchor="middle" x="1691" y="-74.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">status: OPEN | RESOLVED_*</text>
+<text text-anchor="middle" x="1691" y="-62.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">makerAdminId: string?</text>
+<text text-anchor="middle" x="1691" y="-50.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">checkerAdminId: string?</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>payments_db.pay_bookings-&gt;payments_db.pay_disputes</title>
+<path fill="none" stroke="#536382" d="M1617.48,-225.91C1625.59,-213.62 1633.83,-200.54 1641,-188 1650.65,-171.11 1660.18,-152.07 1668.28,-134.94" />
+<polygon fill="#536382" stroke="#536382" points="1670.68,-135.61 1671.43,-128.23 1666.24,-133.52 1670.68,-135.61" />
+<text text-anchor="middle" x="1704" y="-180.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">1:N logical ref (bookingId)</text>
+</g>
+
+<g id="node9" class="node">
+<title>payments_db.pay_deliverables</title>
+<path fill="white" stroke="#94a3b8" d="M1995.5,-122C1995.5,-122 1818.5,-122 1818.5,-122 1812.5,-122 1806.5,-116 1806.5,-110 1806.5,-110 1806.5,-56 1806.5,-56 1806.5,-50 1812.5,-44 1818.5,-44 1818.5,-44 1995.5,-44 1995.5,-44 2001.5,-44 2007.5,-50 2007.5,-56 2007.5,-56 2007.5,-110 2007.5,-110 2007.5,-116 2001.5,-122 1995.5,-122" />
+<text text-anchor="middle" x="1907" y="-104.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">pay_deliverables</text>
+<text text-anchor="middle" x="1907" y="-92.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">submissionId: string [unique]</text>
+<text text-anchor="middle" x="1907" y="-80.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">bookingId: string</text>
+<text text-anchor="middle" x="1907" y="-68.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">version: number</text>
+<text text-anchor="middle" x="1907" y="-56.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">status: SUBMITTED | APPROVED</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>payments_db.pay_bookings-&gt;payments_db.pay_deliverables</title>
+<path fill="none" stroke="#536382" d="M1699.07,-226.71C1722.7,-214.73 1746.97,-201.56 1769,-188 1798.81,-169.66 1830.11,-146.43 1855.36,-126.58" />
+<polygon fill="#536382" stroke="#536382" points="1857,-128.4 1860.98,-122.14 1853.97,-124.56 1857,-128.4" />
+<text text-anchor="middle" x="1839" y="-180.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">1:N logical ref (bookingId)</text>
+</g>
+
+<g id="node10" class="node">
+<title>payments_db.pay_creator_earnings</title>
+<path fill="white" stroke="#94a3b8" d="M2253.5,-122C2253.5,-122 2046.5,-122 2046.5,-122 2040.5,-122 2034.5,-116 2034.5,-110 2034.5,-110 2034.5,-56 2034.5,-56 2034.5,-50 2040.5,-44 2046.5,-44 2046.5,-44 2253.5,-44 2253.5,-44 2259.5,-44 2265.5,-50 2265.5,-56 2265.5,-56 2265.5,-110 2265.5,-110 2265.5,-116 2259.5,-122 2253.5,-122" />
+<text text-anchor="middle" x="2150" y="-104.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">pay_creator_earnings</text>
+<text text-anchor="middle" x="2150" y="-92.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">bookingId: string [unique]</text>
+<text text-anchor="middle" x="2150" y="-80.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">creatorId: string</text>
+<text text-anchor="middle" x="2150" y="-68.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">netPayablePaise: Int64</text>
+<text text-anchor="middle" x="2150" y="-56.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">status: HELD | AVAILABLE | PAID_OUT</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>payments_db.pay_bookings-&gt;payments_db.pay_creator_earnings</title>
+<path fill="none" stroke="#536382" d="M1699.36,-250.38C1761.13,-233.44 1837.11,-211.29 1904,-188 1957.08,-169.52 1969.22,-161.86 2021,-140 2032.48,-135.15 2044.51,-130.01 2056.42,-124.89" />
+<polygon fill="#536382" stroke="#536382" points="2057.56,-127.07 2063.02,-122.04 2055.62,-122.57 2057.56,-127.07" />
+<text text-anchor="middle" x="1990" y="-180.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">1:1 logical ref (bookingId)</text>
+</g>
+
+<g id="node11" class="node">
+<title>storage_db.storage_media_assets</title>
+<path fill="white" stroke="#94a3b8" d="M2502,-322C2502,-322 2322,-322 2322,-322 2316,-322 2310,-316 2310,-310 2310,-310 2310,-256 2310,-256 2310,-250 2316,-244 2322,-244 2322,-244 2502,-244 2502,-244 2508,-244 2514,-250 2514,-256 2514,-256 2514,-310 2514,-310 2514,-316 2508,-322 2502,-322" />
+<text text-anchor="middle" x="2412" y="-304.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">storage_media_assets</text>
+<text text-anchor="middle" x="2412" y="-292.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">assetUuid: string [unique]</text>
+<text text-anchor="middle" x="2412" y="-280.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">idempotencyKey: string [unique]</text>
+<text text-anchor="middle" x="2412" y="-268.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">tenantId: string [idx]</text>
+<text text-anchor="middle" x="2412" y="-256.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">status: ACTIVE | TOMBSTONED</text>
+</g>
+</g>
+<text x="1289.44" y="476.88" text-anchor="middle" font-family="DejaVu Sans" font-size="10" fill="#334155">All references are MongoDB application-level logical references (no SQL-enforced foreign keys).</text></svg>

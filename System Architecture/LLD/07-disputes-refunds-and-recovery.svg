@@ -1,0 +1,152 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="728pt" height="1173.88pt" viewBox="0.0 0.0 727.88 1173.88">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(19.44 1124.44)">
+<polygon fill="white" stroke="transparent" points="-19.44,19.44 -19.44,-1124.44 708.44,-1124.44 708.44,19.44 -19.44,19.44" />
+<text text-anchor="middle" x="344.5" y="-1084.2" font-family="DejaVu Sans" font-size="21.00">Adzunova LLD 07 — Disputes, Refunds, and Recovery</text>
+<g id="clust1" class="cluster">
+<title>cluster_dispute_open</title>
+<path fill="#fef2f2" stroke="#dc2626" d="M190,-681C190,-681 508,-681 508,-681 514,-681 520,-687 520,-693 520,-693 520,-1054 520,-1054 520,-1060 514,-1066 508,-1066 508,-1066 190,-1066 190,-1066 184,-1066 178,-1060 178,-1054 178,-1054 178,-693 178,-693 178,-687 184,-681 190,-681" />
+<text text-anchor="middle" x="349" y="-1052.4" font-family="DejaVu Sans" font-size="12.00">1. Dispute Open &amp; Freeze (disputes.ts)</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_maker_checker</title>
+<path fill="#fffbeb" stroke="#d97706" d="M20,-279C20,-279 669,-279 669,-279 675,-279 681,-285 681,-291 681,-291 681,-631 681,-631 681,-637 675,-643 669,-643 669,-643 20,-643 20,-643 14,-643 8,-637 8,-631 8,-631 8,-291 8,-291 8,-285 14,-279 20,-279" />
+<text text-anchor="middle" x="344.5" y="-629.4" font-family="DejaVu Sans" font-size="12.00">2. Maker-Checker Admin Resolution</text>
+</g>
+<g id="clust3" class="cluster">
+<title>cluster_recovery</title>
+<path fill="#eff6ff" stroke="#2563eb" d="M97,-8C97,-8 634,-8 634,-8 640,-8 646,-14 646,-20 646,-20 646,-238 646,-238 646,-244 640,-250 634,-250 634,-250 97,-250 97,-250 91,-250 85,-244 85,-238 85,-238 85,-20 85,-20 85,-14 91,-8 97,-8" />
+<text text-anchor="middle" x="365.5" y="-236.4" font-family="DejaVu Sans" font-size="12.00">3. Q-04 Gate &amp; Delayed Event Recovery</text>
+</g>
+
+<g id="node1" class="node">
+<title>dispute_open.ep</title>
+<path fill="white" stroke="#94a3b8" d="M452.5,-1027C452.5,-1027 245.5,-1027 245.5,-1027 239.5,-1027 233.5,-1021 233.5,-1015 233.5,-1015 233.5,-997 233.5,-997 233.5,-991 239.5,-985 245.5,-985 245.5,-985 452.5,-985 452.5,-985 458.5,-985 464.5,-991 464.5,-997 464.5,-997 464.5,-1015 464.5,-1015 464.5,-1021 458.5,-1027 452.5,-1027" />
+<text text-anchor="middle" x="349" y="-1009.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">POST /api/disputes</text>
+<text text-anchor="middle" x="349" y="-997.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(Brand or Creator on funded booking)</text>
+</g>
+
+<g id="node2" class="node">
+<title>dispute_open.tx</title>
+<path fill="white" stroke="#94a3b8" d="M490.5,-908C490.5,-908 207.5,-908 207.5,-908 201.5,-908 195.5,-902 195.5,-896 195.5,-896 195.5,-854 195.5,-854 195.5,-848 201.5,-842 207.5,-842 207.5,-842 490.5,-842 490.5,-842 496.5,-842 502.5,-848 502.5,-854 502.5,-854 502.5,-896 502.5,-896 502.5,-902 496.5,-908 490.5,-908" />
+<text text-anchor="middle" x="349" y="-890.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">MongoDB ACID Transaction:</text>
+<text text-anchor="middle" x="349" y="-878.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">1. Insert pay_disputes (OPEN)</text>
+<text text-anchor="middle" x="349" y="-866.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">2. Set pay_bookings.isFrozen=true</text>
+<text text-anchor="middle" x="349" y="-854.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">3. Append pay_booking_events &amp; pay_audit_events</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>dispute_open.ep-&gt;dispute_open.tx</title>
+<path fill="none" stroke="#536382" d="M349,-984.84C349,-966.3 349,-938.28 349,-915.31" />
+<polygon fill="#536382" stroke="#536382" points="351.45,-915.05 349,-908.05 346.55,-915.05 351.45,-915.05" />
+</g>
+
+<g id="node3" class="node">
+<title>dispute_open.blocks</title>
+<path fill="white" stroke="#94a3b8" d="M472,-765C472,-765 226,-765 226,-765 220,-765 214,-759 214,-753 214,-753 214,-711 214,-711 214,-705 220,-699 226,-699 226,-699 472,-699 472,-699 478,-699 484,-705 484,-711 484,-711 484,-753 484,-753 484,-759 478,-765 472,-765" />
+<text text-anchor="middle" x="349" y="-747.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Immediate Blocks:</text>
+<text text-anchor="middle" x="349" y="-735.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">- releaseRouteHoldForBooking() -&gt; 409</text>
+<text text-anchor="middle" x="349" y="-723.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">- processDeliverableReviewSlaJob() skips</text>
+<text text-anchor="middle" x="349" y="-711.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">- requestAndExecuteBookingRefund() -&gt; 409</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>dispute_open.tx-&gt;dispute_open.blocks</title>
+<path fill="none" stroke="#536382" d="M349,-841.65C349,-821.05 349,-794.23 349,-772.4" />
+<polygon fill="#536382" stroke="#536382" points="351.45,-772.2 349,-765.2 346.55,-772.2 351.45,-772.2" />
+</g>
+
+<g id="node4" class="node">
+<title>maker_checker.admin_ep</title>
+<path fill="white" stroke="#94a3b8" d="M453,-604C453,-604 245,-604 245,-604 239,-604 233,-598 233,-592 233,-592 233,-580 233,-580 233,-574 239,-568 245,-568 245,-568 453,-568 453,-568 459,-568 465,-574 465,-580 465,-580 465,-592 465,-592 465,-598 459,-604 453,-604" />
+<text text-anchor="middle" x="349" y="-583.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">POST /api/admin/disputes/[id]/resolve</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>dispute_open.blocks-&gt;maker_checker.admin_ep</title>
+<path fill="none" stroke="#536382" d="M349,-698.68C349,-672.23 349,-635.39 349,-611.37" />
+<polygon fill="#536382" stroke="#536382" points="351.45,-611.35 349,-604.35 346.55,-611.35 351.45,-611.35" />
+<text text-anchor="middle" x="417" y="-653.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Admin reviews frozen booking</text>
+</g>
+
+<g id="node5" class="node">
+<title>maker_checker.guard</title>
+<path fill="white" stroke="#94a3b8" d="M487.5,-491C487.5,-491 210.5,-491 210.5,-491 204.5,-491 198.5,-485 198.5,-479 198.5,-479 198.5,-461 198.5,-461 198.5,-455 204.5,-449 210.5,-449 210.5,-449 487.5,-449 487.5,-449 493.5,-449 499.5,-455 499.5,-461 499.5,-461 499.5,-479 499.5,-479 499.5,-485 493.5,-491 487.5,-491" />
+<text text-anchor="middle" x="349" y="-473.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Server Guard: checkerAdminId !== makerAdminId</text>
+<text text-anchor="middle" x="349" y="-461.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(409 MAKER_CHECKER_REQUIRED if same)</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>maker_checker.admin_ep-&gt;maker_checker.guard</title>
+<path fill="none" stroke="#536382" d="M349,-567.69C349,-549.3 349,-519.97 349,-498.44" />
+<polygon fill="#536382" stroke="#536382" points="351.45,-498.17 349,-491.17 346.55,-498.17 351.45,-498.17" />
+</g>
+
+<g id="node6" class="node">
+<title>maker_checker.refund_path</title>
+<path fill="white" stroke="#94a3b8" d="M432,-363C432,-363 38,-363 38,-363 32,-363 26,-357 26,-351 26,-351 26,-309 26,-309 26,-303 32,-297 38,-297 38,-297 432,-297 432,-297 438,-297 444,-303 444,-309 444,-309 444,-351 444,-351 444,-357 438,-363 432,-363" />
+<text text-anchor="middle" x="235" y="-345.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">REFUND / PARTIAL_REFUND</text>
+<text text-anchor="middle" x="235" y="-333.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">requestAndExecuteBookingRefund(allowDuringDisputeResolution=true)</text>
+<text text-anchor="middle" x="235" y="-321.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">-&gt; Razorpay createRefund() +</text>
+<text text-anchor="middle" x="235" y="-309.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">fetchPaymentRefunds() recon</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>maker_checker.guard-&gt;maker_checker.refund_path</title>
+<path fill="none" stroke="#536382" d="M332.42,-448.93C315.07,-427.93 287.42,-394.45 266,-368.53" />
+<polygon fill="#536382" stroke="#536382" points="267.88,-366.95 261.53,-363.11 264.1,-370.07 267.88,-366.95" />
+<text text-anchor="middle" x="346.5" y="-403.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Valid distinct checker</text>
+</g>
+
+<g id="node7" class="node">
+<title>maker_checker.release_path</title>
+<path fill="white" stroke="#94a3b8" d="M651,-357C651,-357 483,-357 483,-357 477,-357 471,-351 471,-345 471,-345 471,-315 471,-315 471,-309 477,-303 483,-303 483,-303 651,-303 651,-303 657,-303 663,-309 663,-315 663,-315 663,-345 663,-345 663,-351 657,-357 651,-357" />
+<text text-anchor="middle" x="567" y="-339.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">RELEASE / DISMISS</text>
+<text text-anchor="middle" x="567" y="-327.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Unfreeze isFrozen=false -&gt;</text>
+<text text-anchor="middle" x="567" y="-315.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">releaseRouteHoldForBooking()</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>maker_checker.guard-&gt;maker_checker.release_path</title>
+<path fill="none" stroke="#536382" d="M380.7,-448.93C417.17,-425.85 477.42,-387.71 519.5,-361.07" />
+<polygon fill="#536382" stroke="#536382" points="520.96,-363.04 525.57,-357.23 518.34,-358.9 520.96,-363.04" />
+<text text-anchor="middle" x="499.5" y="-403.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Valid distinct checker</text>
+</g>
+
+<g id="node9" class="node">
+<title>recovery.wh_refund</title>
+<path fill="white" stroke="#94a3b8" d="M355,-211C355,-211 115,-211 115,-211 109,-211 103,-205 103,-199 103,-199 103,-169 103,-169 103,-163 109,-157 115,-157 115,-157 355,-157 355,-157 361,-157 367,-163 367,-169 367,-169 367,-199 367,-199 367,-205 361,-211 355,-211" />
+<text text-anchor="middle" x="235" y="-193.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">POST /api/payments/razorpay/webhook</text>
+<text text-anchor="middle" x="235" y="-181.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(refund.processed / refund.failed)</text>
+<text text-anchor="middle" x="235" y="-169.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">-&gt; Post REFUND_CONFIRMED ledger journal</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>maker_checker.refund_path-&gt;recovery.wh_refund</title>
+<path fill="none" stroke="#536382" d="M235,-296.68C235,-273.39 235,-242.03 235,-218.47" />
+<polygon fill="#536382" stroke="#536382" points="237.45,-218.43 235,-211.43 232.55,-218.43 237.45,-218.43" />
+</g>
+
+<g id="node8" class="node">
+<title>recovery.q04</title>
+<path fill="white" stroke="#94a3b8" d="M616,-211C616,-211 406,-211 406,-211 400,-211 394,-205 394,-199 394,-199 394,-169 394,-169 394,-163 400,-157 406,-157 406,-157 616,-157 616,-157 622,-157 628,-163 628,-169 628,-169 628,-199 628,-199 628,-205 622,-211 616,-211" />
+<text text-anchor="middle" x="511" y="-193.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Q-04 Auto-Refund Gate:</text>
+<text text-anchor="middle" x="511" y="-181.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">runDuePaymentTimers() flags without</text>
+<text text-anchor="middle" x="511" y="-169.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">auto-refunding</text>
+</g>
+
+<g id="node10" class="node">
+<title>recovery.timeout_rec</title>
+<path fill="white" stroke="#94a3b8" d="M610.5,-80C610.5,-80 411.5,-80 411.5,-80 405.5,-80 399.5,-74 399.5,-68 399.5,-68 399.5,-38 399.5,-38 399.5,-32 405.5,-26 411.5,-26 411.5,-26 610.5,-26 610.5,-26 616.5,-26 622.5,-32 622.5,-38 622.5,-38 622.5,-68 622.5,-68 622.5,-74 616.5,-80 610.5,-80" />
+<text text-anchor="middle" x="511" y="-62.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Timeout Recovery:</text>
+<text text-anchor="middle" x="511" y="-50.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Reconcile fetchTransfer() /</text>
+<text text-anchor="middle" x="511" y="-38.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">fetchPaymentRefunds() before retry</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>recovery.q04-&gt;recovery.timeout_rec</title>
+<path fill="none" stroke="#536382" d="M511,-156.89C511,-136.79 511,-108.85 511,-87.16" />
+<polygon fill="#536382" stroke="#536382" points="513.45,-87.07 511,-80.07 508.55,-87.07 513.45,-87.07" />
+</g>
+</g>
+<text x="363.94" y="1163.88" text-anchor="middle" font-family="DejaVu Sans" font-size="10" fill="#334155" /></svg>

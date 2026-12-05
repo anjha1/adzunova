@@ -1,0 +1,140 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1688pt" height="409.88pt" viewBox="0.0 0.0 1687.88 409.88">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(19.44 360.44)">
+<polygon fill="white" stroke="transparent" points="-19.44,19.44 -19.44,-360.44 1668.44,-360.44 1668.44,19.44 -19.44,19.44" />
+<text text-anchor="middle" x="824.5" y="-320.2" font-family="DejaVu Sans" font-size="21.00">Adzunova HLD 04 — Deployment and Trust Boundaries</text>
+<g id="clust1" class="cluster">
+<title>cluster_public_zone</title>
+<path fill="#fef2f2" stroke="#dc2626" d="M20,-8C20,-8 252,-8 252,-8 258,-8 264,-14 264,-20 264,-20 264,-215 264,-215 264,-221 258,-227 252,-227 252,-227 20,-227 20,-227 14,-227 8,-221 8,-215 8,-215 8,-20 8,-20 8,-14 14,-8 20,-8" />
+<text text-anchor="middle" x="136" y="-213.4" font-family="DejaVu Sans" font-size="12.00">Untrusted Public Internet</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_render_zone</title>
+<path fill="#f8fafc" stroke="#0f172a" d="M501,-122C501,-122 1189.5,-122 1189.5,-122 1195.5,-122 1201.5,-128 1201.5,-134 1201.5,-134 1201.5,-290 1201.5,-290 1201.5,-296 1195.5,-302 1189.5,-302 1189.5,-302 501,-302 501,-302 495,-302 489,-296 489,-290 489,-290 489,-134 489,-134 489,-128 495,-122 501,-122" />
+<text text-anchor="middle" x="845.25" y="-288.4" font-family="DejaVu Sans" font-size="12.00">Render Hosting Boundary (Production)</text>
+</g>
+<g id="clust3" class="cluster">
+<title>cluster_private_data</title>
+<path fill="#ecfdf5" stroke="#059669" d="M1336,-50C1336,-50 1629,-50 1629,-50 1635,-50 1641,-56 1641,-62 1641,-62 1641,-230 1641,-230 1641,-236 1635,-242 1629,-242 1629,-242 1336,-242 1336,-242 1330,-242 1324,-236 1324,-230 1324,-230 1324,-62 1324,-62 1324,-56 1330,-50 1336,-50" />
+<text text-anchor="middle" x="1482.5" y="-228.4" font-family="DejaVu Sans" font-size="12.00">Private Data &amp; Storage Boundary</text>
+</g>
+
+<g id="node1" class="node">
+<title>public_zone.users</title>
+<path fill="white" stroke="#94a3b8" d="M206,-125C206,-125 66,-125 66,-125 60,-125 54,-119 54,-113 54,-113 54,-101 54,-101 54,-95 60,-89 66,-89 66,-89 206,-89 206,-89 212,-89 218,-95 218,-101 218,-101 218,-113 218,-113 218,-119 212,-125 206,-125" />
+<text text-anchor="middle" x="136" y="-104.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Brand / Creator Browsers</text>
+</g>
+
+<g id="node4" class="node">
+<title>render_zone.web_svc</title>
+<path fill="white" stroke="#94a3b8" d="M770,-263C770,-263 549,-263 549,-263 543,-263 537,-257 537,-251 537,-251 537,-221 537,-221 537,-215 543,-209 549,-209 549,-209 770,-209 770,-209 776,-209 782,-215 782,-221 782,-221 782,-251 782,-251 782,-257 776,-263 770,-263" />
+<text text-anchor="middle" x="659.5" y="-245.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">adzunova (@adzunova/web)</text>
+<text text-anchor="middle" x="659.5" y="-233.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">CSP + Security Headers (next.config.ts)</text>
+<text text-anchor="middle" x="659.5" y="-221.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Role-scoped routes via proxy.ts</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>public_zone.users-&gt;render_zone.web_svc</title>
+<path fill="none" stroke="#536382" d="M218,-102.5C289.85,-102.47 394.65,-112.51 469,-163 483.19,-172.63 475.13,-185.91 489,-196 501.3,-204.95 515.31,-211.92 529.88,-217.35" />
+<polygon fill="#536382" stroke="#536382" points="529.19,-219.71 536.61,-219.74 530.83,-215.09 529.19,-219.71" />
+<text text-anchor="middle" x="376.5" y="-175.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">HTTPS + HttpOnly cookie</text>
+<text text-anchor="middle" x="376.5" y="-165.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">(adzunova_session)</text>
+</g>
+
+<g id="node8" class="node">
+<title>private_data.r2</title>
+<path fill="white" stroke="#94a3b8" d="M1611,-122C1611,-122 1354,-122 1354,-122 1348,-122 1342,-116 1342,-110 1342,-110 1342,-80 1342,-80 1342,-74 1348,-68 1354,-68 1354,-68 1611,-68 1611,-68 1617,-68 1623,-74 1623,-80 1623,-80 1623,-110 1623,-110 1623,-116 1617,-122 1611,-122" />
+<text text-anchor="middle" x="1482.5" y="-104.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Cloudflare R2</text>
+<text text-anchor="middle" x="1482.5" y="-92.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">public-assets (cdn.adzunova.tech)</text>
+<text text-anchor="middle" x="1482.5" y="-80.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">private-vault, ingest-quarantine, exports-temp</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>public_zone.users-&gt;private_data.r2</title>
+<path fill="none" stroke="#536382" d="M218.24,-102.54C239.62,-101.53 262.67,-100.58 284,-100 662.54,-89.65 1108.64,-91.5 1334.53,-93.43" />
+<polygon fill="#536382" stroke="#536382" points="1334.79,-95.88 1341.81,-93.49 1334.83,-90.98 1334.79,-95.88" />
+<text text-anchor="middle" x="918" y="-104.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Direct Presigned PUT to</text>
+<text text-anchor="middle" x="918" y="-94.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">ingest-quarantine (CORS)</text>
+</g>
+
+<g id="node2" class="node">
+<title>public_zone.providers</title>
+<path fill="white" stroke="#94a3b8" d="M234,-188C234,-188 38,-188 38,-188 32,-188 26,-182 26,-176 26,-176 26,-164 26,-164 26,-158 32,-152 38,-152 38,-152 234,-152 234,-152 240,-152 246,-158 246,-164 246,-164 246,-176 246,-176 246,-182 240,-188 234,-188" />
+<text text-anchor="middle" x="136" y="-167.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Razorpay / Google / Meta Callbacks</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>public_zone.providers-&gt;render_zone.web_svc</title>
+<path fill="none" stroke="#536382" d="M246.01,-183.8C328.72,-194.26 442.67,-208.68 529.85,-219.72" />
+<polygon fill="#536382" stroke="#536382" points="529.62,-222.16 536.87,-220.61 530.23,-217.3 529.62,-222.16" />
+<text text-anchor="middle" x="376.5" y="-222.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">POST /api/payments/razorpay/webhook</text>
+<text text-anchor="middle" x="376.5" y="-212.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">(raw HMAC-SHA256)</text>
+</g>
+
+<g id="node3" class="node">
+<title>public_zone.cron_caller</title>
+<path fill="white" stroke="#94a3b8" d="M188,-62C188,-62 84,-62 84,-62 78,-62 72,-56 72,-50 72,-50 72,-38 72,-38 72,-32 78,-26 84,-26 84,-26 188,-26 188,-26 194,-26 200,-32 200,-38 200,-38 200,-50 200,-50 200,-56 194,-62 188,-62" />
+<text text-anchor="middle" x="136" y="-41.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Render Cron Caller</text>
+</g>
+
+<g id="node6" class="node">
+<title>render_zone.cron_ep</title>
+<path fill="white" stroke="#94a3b8" d="M800,-182C800,-182 519,-182 519,-182 513,-182 507,-176 507,-170 507,-170 507,-152 507,-152 507,-146 513,-140 519,-140 519,-140 800,-140 800,-140 806,-140 812,-146 812,-152 812,-152 812,-170 812,-170 812,-176 806,-182 800,-182" />
+<text text-anchor="middle" x="659.5" y="-164.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">POST /api/internal/payments-worker</text>
+<text text-anchor="middle" x="659.5" y="-152.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Bearer INTERNAL_CRON_SECRET (timingSafeEqual)</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>public_zone.cron_caller-&gt;render_zone.cron_ep</title>
+<path fill="none" stroke="#536382" stroke-dasharray="5,2" d="M200.1,-38.62C267.86,-34.73 378.07,-33.89 469,-59 526.88,-74.98 586.76,-111.1 623.33,-135.76" />
+<polygon fill="#536382" stroke="#536382" points="622.27,-138.01 629.44,-139.93 625.03,-133.96 622.27,-138.01" />
+<text text-anchor="middle" x="376.5" y="-71.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Authenticated Cron Trigger (Deployment</text>
+<text text-anchor="middle" x="376.5" y="-61.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">unverified in repo)</text>
+</g>
+
+<g id="node5" class="node">
+<title>render_zone.id_svc</title>
+<path fill="white" stroke="#94a3b8" d="M1171.5,-263C1171.5,-263 1042.5,-263 1042.5,-263 1036.5,-263 1030.5,-257 1030.5,-251 1030.5,-251 1030.5,-221 1030.5,-221 1030.5,-215 1036.5,-209 1042.5,-209 1042.5,-209 1171.5,-209 1171.5,-209 1177.5,-209 1183.5,-215 1183.5,-221 1183.5,-221 1183.5,-251 1183.5,-251 1183.5,-257 1177.5,-263 1171.5,-263" />
+<text text-anchor="middle" x="1107" y="-245.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">identity-service (:4101)</text>
+<text text-anchor="middle" x="1107" y="-233.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">X-Robots-Tag: noindex</text>
+<text text-anchor="middle" x="1107" y="-221.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">JWT + bcrypt</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>render_zone.web_svc-&gt;render_zone.id_svc</title>
+<path fill="none" stroke="#536382" d="M782.23,-236C858.67,-236 955.24,-236 1022.94,-236" />
+<polygon fill="#536382" stroke="#536382" points="1023.22,-238.45 1030.22,-236 1023.22,-233.55 1023.22,-238.45" />
+<text text-anchor="middle" x="918" y="-238.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Internal HTTP /api/v1/auth/me</text>
+</g>
+
+<g id="node7" class="node">
+<title>private_data.atlas</title>
+<path fill="white" stroke="#94a3b8" d="M1595.5,-203C1595.5,-203 1369.5,-203 1369.5,-203 1363.5,-203 1357.5,-197 1357.5,-191 1357.5,-191 1357.5,-161 1357.5,-161 1357.5,-155 1363.5,-149 1369.5,-149 1369.5,-149 1595.5,-149 1595.5,-149 1601.5,-149 1607.5,-155 1607.5,-161 1607.5,-161 1607.5,-191 1607.5,-191 1607.5,-197 1601.5,-203 1595.5,-203" />
+<text text-anchor="middle" x="1482.5" y="-185.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">MongoDB Atlas (rs0 Replica Set)</text>
+<text text-anchor="middle" x="1482.5" y="-173.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">adzunova_payments, adzunova_storage,</text>
+<text text-anchor="middle" x="1482.5" y="-161.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">adzunova_identity</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>render_zone.web_svc-&gt;private_data.atlas</title>
+<path fill="none" stroke="#536382" d="M782.12,-215.72C852.55,-204.86 943.04,-192.43 1024,-186 1133.6,-177.29 1258.41,-175.08 1349.95,-174.88" />
+<polygon fill="#536382" stroke="#536382" points="1350.04,-177.33 1357.03,-174.87 1350.03,-172.43 1350.04,-177.33" />
+<text text-anchor="middle" x="1107" y="-188.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">TLS MongoClient</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>render_zone.web_svc-&gt;private_data.r2</title>
+<path fill="none" stroke="#536382" d="M766.72,-208.98C781.97,-204.81 797.42,-200.41 812,-196 829.08,-190.83 832.73,-187.52 850,-183 1012.92,-140.4 1205.2,-117.36 1334.43,-105.67" />
+<polygon fill="#536382" stroke="#536382" points="1334.93,-108.08 1341.69,-105.02 1334.5,-103.2 1334.93,-108.08" />
+<text text-anchor="middle" x="1107" y="-156.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Scoped S3 IAM roles (upload_signer,</text>
+<text text-anchor="middle" x="1107" y="-146.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">processor, reader, admin)</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>render_zone.id_svc-&gt;private_data.atlas</title>
+<path fill="none" stroke="#536382" d="M1183.58,-223.86C1231.31,-216.19 1294.28,-206.08 1350.02,-197.12" />
+<polygon fill="#536382" stroke="#536382" points="1350.61,-199.51 1357.13,-195.98 1349.83,-194.67 1350.61,-199.51" />
+<text text-anchor="middle" x="1266" y="-218.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">TLS MongoClient</text>
+</g>
+</g>
+<text x="843.94" y="399.88" text-anchor="middle" font-family="DejaVu Sans" font-size="10" fill="#334155">Note: Local dev runs via scripts/dev-all.mjs with local MongoDB rs0 (mongo-start.ps1) and adzunova-dev-* R2 buckets; production disables dev-public fallback.</text></svg>

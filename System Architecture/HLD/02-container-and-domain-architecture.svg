@@ -1,0 +1,279 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2293pt" height="1071.88pt" viewBox="0.0 0.0 2292.88 1071.88">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(19.44 1022.44)">
+<polygon fill="white" stroke="transparent" points="-19.44,19.44 -19.44,-1022.44 2273.44,-1022.44 2273.44,19.44 -19.44,19.44" />
+<text text-anchor="middle" x="1127" y="-982.2" font-family="DejaVu Sans" font-size="21.00">Adzunova HLD 02 — Container and Domain Architecture</text>
+<g id="clust1" class="cluster">
+<title>cluster_web_container</title>
+<path fill="#f8fafc" stroke="#0f172a" d="M782,-294C782,-294 1409,-294 1409,-294 1415,-294 1421,-300 1421,-306 1421,-306 1421,-799 1421,-799 1421,-805 1415,-811 1409,-811 1409,-811 782,-811 782,-811 776,-811 770,-805 770,-799 770,-799 770,-306 770,-306 770,-300 776,-294 782,-294" />
+<text text-anchor="middle" x="1095.5" y="-797.4" font-family="DejaVu Sans" font-size="12.00">Deployable Container: @adzunova/web (Next.js 16 App Router)</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_identity_container</title>
+<path fill="#ecfdf5" stroke="#059669" d="M124,-306C124,-306 547,-306 547,-306 553,-306 559,-312 559,-318 559,-318 559,-393 559,-393 559,-399 553,-405 547,-405 547,-405 124,-405 124,-405 118,-405 112,-399 112,-393 112,-393 112,-318 112,-318 112,-312 118,-306 124,-306" />
+<text text-anchor="middle" x="335.5" y="-391.4" font-family="DejaVu Sans" font-size="12.00">Deployable Container: @adzunova/identity-service (Express 5, :4101)</text>
+</g>
+<g id="clust3" class="cluster">
+<title>cluster_shared_pkgs</title>
+<path fill="#eff6ff" stroke="#2563eb" d="M957,-145C957,-145 2234,-145 2234,-145 2240,-145 2246,-151 2246,-157 2246,-157 2246,-244 2246,-244 2246,-250 2240,-256 2234,-256 2234,-256 957,-256 957,-256 951,-256 945,-250 945,-244 945,-244 945,-157 945,-157 945,-151 951,-145 957,-145" />
+<text text-anchor="middle" x="1595.5" y="-242.4" font-family="DejaVu Sans" font-size="12.00">Workspace Shared Packages (Bundled into @adzunova/web)</text>
+</g>
+<g id="clust4" class="cluster">
+<title>cluster_data_stores</title>
+<path fill="#ecfdf5" stroke="#059669" d="M20,-8C20,-8 1687,-8 1687,-8 1693,-8 1699,-14 1699,-20 1699,-20 1699,-95 1699,-95 1699,-101 1693,-107 1687,-107 1687,-107 20,-107 20,-107 14,-107 8,-101 8,-95 8,-95 8,-20 8,-20 8,-14 14,-8 20,-8" />
+<text text-anchor="middle" x="853.5" y="-93.4" font-family="DejaVu Sans" font-size="12.00">Data &amp; Object Storage</text>
+</g>
+<g id="clust5" class="cluster">
+<title>cluster_scaffolds</title>
+<path fill="#f8fafc" stroke="#64748b" stroke-dasharray="5,2" d="M1217,-865C1217,-865 2018,-865 2018,-865 2024,-865 2030,-871 2030,-877 2030,-877 2030,-952 2030,-952 2030,-958 2024,-964 2018,-964 2018,-964 1217,-964 1217,-964 1211,-964 1205,-958 1205,-952 1205,-952 1205,-877 1205,-877 1205,-871 1211,-865 1217,-865" />
+<text text-anchor="middle" x="1617.5" y="-950.4" font-family="DejaVu Sans" font-size="12.00">Planned / Scaffold Workspaces (Not Active at Runtime)</text>
+</g>
+
+<g id="node1" class="node">
+<title>browser</title>
+<path fill="#eff6ff" stroke="#2563eb" stroke-width="1.25" d="M1060.5,-931C1060.5,-931 803.5,-931 803.5,-931 797.5,-931 791.5,-925 791.5,-919 791.5,-919 791.5,-889 791.5,-889 791.5,-883 797.5,-877 803.5,-877 803.5,-877 1060.5,-877 1060.5,-877 1066.5,-877 1072.5,-883 1072.5,-889 1072.5,-889 1072.5,-919 1072.5,-919 1072.5,-925 1066.5,-931 1060.5,-931" />
+<text text-anchor="middle" x="932" y="-913.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Browser Client</text>
+<text text-anchor="middle" x="932" y="-901.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">(Brand, Creator, Public, Razorpay Checkout JS,</text>
+<text text-anchor="middle" x="932" y="-889.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">pdfjs-dist)</text>
+</g>
+
+<g id="node2" class="node">
+<title>web_container.proxy</title>
+<path fill="white" stroke="#94a3b8" d="M1064,-772C1064,-772 800,-772 800,-772 794,-772 788,-766 788,-760 788,-760 788,-748 788,-748 788,-742 794,-736 800,-736 800,-736 1064,-736 1064,-736 1070,-736 1076,-742 1076,-748 1076,-748 1076,-760 1076,-760 1076,-766 1070,-772 1064,-772" />
+<text text-anchor="middle" x="932" y="-751.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">proxy.ts (Canonical SEO, Session Cookie Guard)</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>browser-&gt;web_container.proxy</title>
+<path fill="none" stroke="#536382" d="M932,-876.88C932,-849.27 932,-806.08 932,-779.21" />
+<polygon fill="#536382" stroke="#536382" points="934.45,-779.09 932,-772.09 929.55,-779.09 934.45,-779.09" />
+<text text-anchor="middle" x="994.5" y="-831.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">HTTPS requests + HttpOnly</text>
+<text text-anchor="middle" x="994.5" y="-821.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">adzunova_session cookie</text>
+</g>
+
+<g id="node3" class="node">
+<title>web_container.ui</title>
+<path fill="white" stroke="#94a3b8" d="M1048.5,-650C1048.5,-650 813.5,-650 813.5,-650 807.5,-650 801.5,-644 801.5,-638 801.5,-638 801.5,-626 801.5,-626 801.5,-620 807.5,-614 813.5,-614 813.5,-614 1048.5,-614 1048.5,-614 1054.5,-614 1060.5,-620 1060.5,-626 1060.5,-626 1060.5,-638 1060.5,-638 1060.5,-644 1054.5,-650 1048.5,-650" />
+<text text-anchor="middle" x="931" y="-629.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Portals: /brand/*, /creator/*, /(marketing)/*</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>web_container.proxy-&gt;web_container.ui</title>
+<path fill="none" stroke="#536382" d="M931.86,-735.81C931.69,-715.22 931.4,-680.61 931.2,-657.3" />
+<polygon fill="#536382" stroke="#536382" points="933.65,-657.14 931.14,-650.16 928.75,-657.18 933.65,-657.14" />
+<text text-anchor="middle" x="972" y="-690.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Role-gated render</text>
+</g>
+
+<g id="node4" class="node">
+<title>web_container.api</title>
+<path fill="white" stroke="#94a3b8" d="M1054.5,-528C1054.5,-528 801.5,-528 801.5,-528 795.5,-528 789.5,-522 789.5,-516 789.5,-516 789.5,-486 789.5,-486 789.5,-480 795.5,-474 801.5,-474 801.5,-474 1054.5,-474 1054.5,-474 1060.5,-474 1066.5,-480 1066.5,-486 1066.5,-486 1066.5,-516 1066.5,-516 1066.5,-522 1060.5,-528 1054.5,-528" />
+<text text-anchor="middle" x="928" y="-510.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Route Handlers (/api/bookings/*,</text>
+<text text-anchor="middle" x="928" y="-498.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">/api/payments/*, /api/disputes, /api/storage/*,</text>
+<text text-anchor="middle" x="928" y="-486.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">/api/brand/finance, /api/creator/finance)</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>web_container.ui-&gt;web_container.api</title>
+<path fill="none" stroke="#536382" d="M930.6,-613.87C930.14,-593.91 929.36,-560.46 928.77,-535.32" />
+<polygon fill="#536382" stroke="#536382" points="931.22,-535.09 928.61,-528.14 926.32,-535.2 931.22,-535.09" />
+<text text-anchor="middle" x="986.5" y="-568.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">fetch JSON / PDF streams</text>
+</g>
+
+<g id="node5" class="node">
+<title>web_container.domain_libs</title>
+<path fill="white" stroke="#94a3b8" d="M1028,-378C1028,-378 828,-378 828,-378 822,-378 816,-372 816,-366 816,-366 816,-324 816,-324 816,-318 822,-312 828,-312 828,-312 1028,-312 1028,-312 1034,-312 1040,-318 1040,-324 1040,-324 1040,-366 1040,-366 1040,-372 1034,-378 1028,-378" />
+<text text-anchor="middle" x="928" y="-360.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Domain Modules: quote-service,</text>
+<text text-anchor="middle" x="928" y="-348.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">agreement-pdf-premium, esign-port,</text>
+<text text-anchor="middle" x="928" y="-336.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">live-link-verifier, upload-service,</text>
+<text text-anchor="middle" x="928" y="-324.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">razorpay-adapter, receipt-pdf</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>web_container.api-&gt;web_container.domain_libs</title>
+<path fill="none" stroke="#536382" d="M928,-473.88C928,-449.61 928,-413.15 928,-385.36" />
+<polygon fill="#536382" stroke="#536382" points="930.45,-385.14 928,-378.14 925.55,-385.14 930.45,-385.14" />
+<text text-anchor="middle" x="973.5" y="-423.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Invoke domain logic</text>
+</g>
+
+<g id="node7" class="node">
+<title>identity_container.auth_api</title>
+<path fill="white" stroke="#94a3b8" d="M528.5,-366C528.5,-366 275.5,-366 275.5,-366 269.5,-366 263.5,-360 263.5,-354 263.5,-354 263.5,-336 263.5,-336 263.5,-330 269.5,-324 275.5,-324 275.5,-324 528.5,-324 528.5,-324 534.5,-324 540.5,-330 540.5,-336 540.5,-336 540.5,-354 540.5,-354 540.5,-360 534.5,-366 528.5,-366" />
+<text text-anchor="middle" x="402" y="-348.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">/api/v1/auth/* (Register, Login, Google OAuth,</text>
+<text text-anchor="middle" x="402" y="-336.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">OTP, /me)</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>web_container.api-&gt;identity_container.auth_api</title>
+<path fill="none" stroke="#536382" d="M839.07,-473.96C737.37,-444.19 572.64,-395.96 477.11,-367.99" />
+<polygon fill="#536382" stroke="#536382" points="477.76,-365.63 470.35,-366.01 476.38,-370.33 477.76,-365.63" />
+<text text-anchor="middle" x="786" y="-428.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">GET /api/v1/auth/me (3s timeout + JWT</text>
+<text text-anchor="middle" x="786" y="-418.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">fallback)</text>
+</g>
+
+<g id="node9" class="node">
+<title>shared_pkgs.money</title>
+<path fill="white" stroke="#94a3b8" d="M1887,-208C1887,-208 1625,-208 1625,-208 1619,-208 1613,-202 1613,-196 1613,-196 1613,-184 1613,-184 1613,-178 1619,-172 1625,-172 1625,-172 1887,-172 1887,-172 1893,-172 1899,-178 1899,-184 1899,-184 1899,-196 1899,-196 1899,-202 1893,-208 1887,-208" />
+<text text-anchor="middle" x="1756" y="-187.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">@adzunova/money (BigInt paise, bps rounding)</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>web_container.domain_libs-&gt;shared_pkgs.money</title>
+<path fill="none" stroke="#536382" d="M1040.16,-338.28C1174.84,-329.37 1406.62,-307.48 1599,-256 1639.97,-245.04 1684.44,-225.89 1715.56,-211.2" />
+<polygon fill="#536382" stroke="#536382" points="1716.72,-213.36 1721.99,-208.14 1714.62,-208.94 1716.72,-213.36" />
+<text text-anchor="middle" x="1602.5" y="-266.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Exact paise math</text>
+</g>
+
+<g id="node10" class="node">
+<title>shared_pkgs.pay_db</title>
+<path fill="white" stroke="#94a3b8" d="M2215.5,-217C2215.5,-217 1938.5,-217 1938.5,-217 1932.5,-217 1926.5,-211 1926.5,-205 1926.5,-205 1926.5,-175 1926.5,-175 1926.5,-169 1932.5,-163 1938.5,-163 1938.5,-163 2215.5,-163 2215.5,-163 2221.5,-163 2227.5,-169 2227.5,-175 2227.5,-175 2227.5,-205 2227.5,-205 2227.5,-211 2221.5,-217 2215.5,-217" />
+<text text-anchor="middle" x="2077" y="-199.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">@adzunova/payments-db (Bookings, Agreements,</text>
+<text text-anchor="middle" x="2077" y="-187.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Ledger, Disputes, Finance, Outbox,</text>
+<text text-anchor="middle" x="2077" y="-175.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">MongoQueueAdapter)</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>web_container.domain_libs-&gt;shared_pkgs.pay_db</title>
+<path fill="none" stroke="#536382" d="M1040.06,-334.41C1293.79,-312.65 1891.96,-261 1913,-256 1948.18,-247.64 1985.8,-233.17 2016.12,-220" />
+<polygon fill="#536382" stroke="#536382" points="2017.44,-222.09 2022.87,-217.03 2015.47,-217.6 2017.44,-222.09" />
+<text text-anchor="middle" x="1899.5" y="-266.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Transactional state + ledger</text>
+</g>
+
+<g id="node11" class="node">
+<title>shared_pkgs.store_db</title>
+<path fill="white" stroke="#94a3b8" d="M1573.5,-211C1573.5,-211 1290.5,-211 1290.5,-211 1284.5,-211 1278.5,-205 1278.5,-199 1278.5,-199 1278.5,-181 1278.5,-181 1278.5,-175 1284.5,-169 1290.5,-169 1290.5,-169 1573.5,-169 1573.5,-169 1579.5,-169 1585.5,-175 1585.5,-181 1585.5,-181 1585.5,-199 1585.5,-199 1585.5,-205 1579.5,-211 1573.5,-211" />
+<text text-anchor="middle" x="1432" y="-193.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">@adzunova/storage-db (MediaAsset, AssetVersion,</text>
+<text text-anchor="middle" x="1432" y="-181.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Blob, UploadSession)</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>web_container.domain_libs-&gt;shared_pkgs.store_db</title>
+<path fill="none" stroke="#536382" d="M1040.12,-318.17C1106.13,-302.11 1190.94,-279.99 1265,-256 1303.27,-243.6 1345.48,-227.15 1377.9,-213.89" />
+<polygon fill="#536382" stroke="#536382" points="1379.11,-216.04 1384.66,-211.12 1377.25,-211.51 1379.11,-216.04" />
+<text text-anchor="middle" x="1295.5" y="-266.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Upload &amp; asset metadata</text>
+</g>
+
+<g id="node16" class="node">
+<title>data_stores.mongo_soc</title>
+<path fill="white" stroke="#94a3b8" d="M798,-65C798,-65 536,-65 536,-65 530,-65 524,-59 524,-53 524,-53 524,-41 524,-41 524,-35 530,-29 536,-29 536,-29 798,-29 798,-29 804,-29 810,-35 810,-41 810,-41 810,-53 810,-53 810,-59 804,-65 798,-65" />
+<text text-anchor="middle" x="667" y="-44.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">MongoDB: adzunova (social_accounts, metrics)</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>web_container.domain_libs-&gt;data_stores.mongo_soc</title>
+<path fill="none" stroke="#536382" d="M815.63,-326.03C738.76,-311.17 646.65,-287.43 623,-256 580.79,-199.89 625.61,-112.31 651.42,-71.02" />
+<polygon fill="#536382" stroke="#536382" points="653.54,-72.26 655.23,-65.04 649.41,-69.62 653.54,-72.26" />
+<text text-anchor="middle" x="682" y="-187.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Social accounts &amp; metrics</text>
+</g>
+
+<g id="node17" class="node">
+<title>data_stores.pg_opt</title>
+<path fill="white" stroke="#94a3b8" stroke-dasharray="5,2" d="M1081,-65C1081,-65 849,-65 849,-65 843,-65 837,-59 837,-53 837,-53 837,-41 837,-41 837,-35 843,-29 849,-29 849,-29 1081,-29 1081,-29 1087,-29 1093,-35 1093,-41 1093,-41 1093,-53 1093,-53 1093,-59 1087,-65 1081,-65" />
+<text text-anchor="middle" x="965" y="-44.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">PostgreSQL Pool (Optional Social Fallback)</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>web_container.domain_libs-&gt;data_stores.pg_opt</title>
+<path fill="none" stroke="#536382" stroke-dasharray="5,2" d="M830.73,-311.87C805.6,-298.65 781.54,-280.52 767,-256 741.84,-213.57 740.89,-186.86 767,-145 775.71,-131.03 862.1,-92.04 917.86,-67.96" />
+<polygon fill="#536382" stroke="#536382" points="919.04,-70.12 924.5,-65.1 917.1,-65.62 919.04,-70.12" />
+<text text-anchor="middle" x="853" y="-187.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Optional fallback if DATABASE_URL set</text>
+</g>
+
+<g id="node18" class="node">
+<title>data_stores.r2_buckets</title>
+<path fill="white" stroke="#94a3b8" d="M484.5,-68C484.5,-68 249.5,-68 249.5,-68 243.5,-68 237.5,-62 237.5,-56 237.5,-56 237.5,-38 237.5,-38 237.5,-32 243.5,-26 249.5,-26 249.5,-26 484.5,-26 484.5,-26 490.5,-26 496.5,-32 496.5,-38 496.5,-38 496.5,-56 496.5,-56 496.5,-62 490.5,-68 484.5,-68" />
+<text text-anchor="middle" x="367" y="-50.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">Cloudflare R2: public-assets, private-vault,</text>
+<text text-anchor="middle" x="367" y="-38.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">ingest-quarantine, exports-temp</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>web_container.domain_libs-&gt;data_stores.r2_buckets</title>
+<path fill="none" stroke="#536382" d="M815.74,-327.95C669.21,-306.54 429.53,-269.73 415,-256 364.73,-208.51 362.24,-119.73 364.59,-75.09" />
+<polygon fill="#536382" stroke="#536382" points="367.04,-75.2 365.02,-68.06 362.14,-74.9 367.04,-75.2" />
+<text text-anchor="middle" x="507" y="-187.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">S3 API presigned PUT &amp; scoped GET/PUT</text>
+</g>
+
+<g id="node6" class="node">
+<title>web_container.worker_entry</title>
+<path fill="white" stroke="#94a3b8" d="M1391,-772C1391,-772 1115,-772 1115,-772 1109,-772 1103,-766 1103,-760 1103,-760 1103,-748 1103,-748 1103,-742 1109,-736 1115,-736 1115,-736 1391,-736 1391,-736 1397,-736 1403,-742 1403,-748 1403,-748 1403,-760 1403,-760 1403,-766 1397,-772 1391,-772" />
+<text text-anchor="middle" x="1253" y="-751.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">PaymentsWorker + /api/internal/payments-worker</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>web_container.worker_entry-&gt;shared_pkgs.pay_db</title>
+<path fill="none" stroke="#536382" d="M1403.07,-743.36C1618.04,-727.51 1988,-691.71 1988,-633 1988,-633 1988,-633 1988,-344 1988,-296.85 2019.98,-251.25 2045.6,-222.28" />
+<polygon fill="#536382" stroke="#536382" points="2047.43,-223.91 2050.3,-217.07 2043.79,-220.63 2047.43,-223.91" />
+<text text-anchor="middle" x="2063" y="-498.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Lease jobs, outbox, timers, recon</text>
+</g>
+
+<g id="node15" class="node">
+<title>data_stores.mongo_id</title>
+<path fill="white" stroke="#94a3b8" d="M198.5,-65C198.5,-65 37.5,-65 37.5,-65 31.5,-65 25.5,-59 25.5,-53 25.5,-53 25.5,-41 25.5,-41 25.5,-35 31.5,-29 37.5,-29 37.5,-29 198.5,-29 198.5,-29 204.5,-29 210.5,-35 210.5,-41 210.5,-41 210.5,-53 210.5,-53 210.5,-59 204.5,-65 198.5,-65" />
+<text text-anchor="middle" x="118" y="-44.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">MongoDB: adzunova_identity</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>identity_container.auth_api-&gt;data_stores.mongo_id</title>
+<path fill="none" stroke="#536382" d="M278.64,-306C251.88,-293.37 225.49,-276.99 205,-256 153.28,-203.03 130.49,-114.79 122.12,-72.31" />
+<polygon fill="#536382" stroke="#536382" points="124.48,-71.59 120.76,-65.17 119.66,-72.51 124.48,-71.59" />
+<text text-anchor="middle" x="258.5" y="-187.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">Users, profiles, sessions</text>
+</g>
+
+<g id="node8" class="node">
+<title>identity_container.crypto</title>
+<path fill="white" stroke="#94a3b8" d="M224,-363C224,-363 142,-363 142,-363 136,-363 130,-357 130,-351 130,-351 130,-339 130,-339 130,-333 136,-327 142,-327 142,-327 224,-327 224,-327 230,-327 236,-333 236,-339 236,-339 236,-351 236,-351 236,-357 230,-363 224,-363" />
+<text text-anchor="middle" x="183" y="-342.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">JWT + bcryptjs</text>
+</g>
+
+<g id="node13" class="node">
+<title>data_stores.mongo_pay</title>
+<path fill="white" stroke="#94a3b8" d="M1668.5,-65C1668.5,-65 1419.5,-65 1419.5,-65 1413.5,-65 1407.5,-59 1407.5,-53 1407.5,-53 1407.5,-41 1407.5,-41 1407.5,-35 1413.5,-29 1419.5,-29 1419.5,-29 1668.5,-29 1668.5,-29 1674.5,-29 1680.5,-35 1680.5,-41 1680.5,-41 1680.5,-53 1680.5,-53 1680.5,-59 1674.5,-65 1668.5,-65" />
+<text text-anchor="middle" x="1544" y="-44.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">MongoDB: adzunova_payments (rs0 ACID tx)</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>shared_pkgs.pay_db-&gt;data_stores.mongo_pay</title>
+<path fill="none" stroke="#536382" d="M1980.33,-162.98C1958.21,-157.05 1934.8,-150.79 1913,-145 1810.05,-117.66 1690.83,-86.39 1616.41,-66.92" />
+<polygon fill="#536382" stroke="#536382" points="1616.74,-64.47 1609.35,-65.07 1615.5,-69.21 1616.74,-64.47" />
+<text text-anchor="middle" x="1870" y="-117.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">pay_* collections</text>
+</g>
+
+<g id="node14" class="node">
+<title>data_stores.mongo_store</title>
+<path fill="white" stroke="#94a3b8" d="M1368,-65C1368,-65 1132,-65 1132,-65 1126,-65 1120,-59 1120,-53 1120,-53 1120,-41 1120,-41 1120,-35 1126,-29 1132,-29 1132,-29 1368,-29 1368,-29 1374,-29 1380,-35 1380,-41 1380,-41 1380,-53 1380,-53 1380,-59 1374,-65 1368,-65" />
+<text text-anchor="middle" x="1250" y="-44.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">MongoDB: adzunova_storage (rs0 ACID tx)</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>shared_pkgs.store_db-&gt;data_stores.mongo_store</title>
+<path fill="none" stroke="#536382" d="M1405.92,-168.8C1371.92,-142.45 1312.67,-96.55 1277.82,-69.56" />
+<polygon fill="#536382" stroke="#536382" points="1279.06,-67.42 1272.03,-65.07 1276.06,-71.29 1279.06,-67.42" />
+<text text-anchor="middle" x="1393" y="-117.8" font-family="DejaVu Sans" font-size="9.00" fill="#334155">storage_* collections</text>
+</g>
+
+<g id="node12" class="node">
+<title>shared_pkgs.err_pkg</title>
+<path fill="white" stroke="#94a3b8" d="M1239.5,-211C1239.5,-211 974.5,-211 974.5,-211 968.5,-211 962.5,-205 962.5,-199 962.5,-199 962.5,-181 962.5,-181 962.5,-175 968.5,-169 974.5,-169 974.5,-169 1239.5,-169 1239.5,-169 1245.5,-169 1251.5,-175 1251.5,-181 1251.5,-181 1251.5,-199 1251.5,-199 1251.5,-205 1245.5,-211 1239.5,-211" />
+<text text-anchor="middle" x="1107" y="-193.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">@adzunova/problem-details (RFC 7807 + secret</text>
+<text text-anchor="middle" x="1107" y="-181.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">scrubbing)</text>
+</g>
+
+<g id="node19" class="node">
+<title>scaffolds.admin_app</title>
+<path fill="white" stroke="#94a3b8" d="M2000.5,-922C2000.5,-922 1837.5,-922 1837.5,-922 1831.5,-922 1825.5,-916 1825.5,-910 1825.5,-910 1825.5,-898 1825.5,-898 1825.5,-892 1831.5,-886 1837.5,-886 1837.5,-886 2000.5,-886 2000.5,-886 2006.5,-886 2012.5,-892 2012.5,-898 2012.5,-898 2012.5,-910 2012.5,-910 2012.5,-916 2006.5,-922 2000.5,-922" />
+<text text-anchor="middle" x="1919" y="-901.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">apps/admin (Next.js scaffold)</text>
+</g>
+
+<g id="node20" class="node">
+<title>scaffolds.express_18</title>
+<path fill="white" stroke="#94a3b8" d="M1786,-925C1786,-925 1530,-925 1530,-925 1524,-925 1518,-919 1518,-913 1518,-913 1518,-895 1518,-895 1518,-889 1524,-883 1530,-883 1530,-883 1786,-883 1786,-883 1792,-883 1798,-889 1798,-895 1798,-895 1798,-913 1798,-913 1798,-919 1792,-925 1786,-925" />
+<text text-anchor="middle" x="1658" y="-907.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">18 Express domain scaffolds (booking-service,</text>
+<text text-anchor="middle" x="1658" y="-895.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">payment-ledger, etc.)</text>
+</g>
+
+<g id="node21" class="node">
+<title>scaffolds.ai_py</title>
+<path fill="white" stroke="#94a3b8" d="M1479,-922C1479,-922 1235,-922 1235,-922 1229,-922 1223,-916 1223,-910 1223,-910 1223,-898 1223,-898 1223,-892 1229,-886 1235,-886 1235,-886 1479,-886 1479,-886 1485,-886 1491,-892 1491,-898 1491,-898 1491,-910 1491,-910 1491,-916 1485,-922 1479,-922" />
+<text text-anchor="middle" x="1357" y="-901.2" font-family="DejaVu Sans" font-size="11.00" fill="#0f172a">services/ai-service (FastAPI Python scaffold)</text>
+</g>
+</g>
+<text x="1146.44" y="1061.88" text-anchor="middle" font-family="DejaVu Sans" font-size="10" fill="#334155">Legend: Solid = Active Codebase Architecture | Dashed = Optional Fallback or Scaffold</text></svg>
