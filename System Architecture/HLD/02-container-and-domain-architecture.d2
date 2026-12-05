@@ -1,0 +1,91 @@
+direction: right
+
+title: "Adzunova HLD 02 — Container and Domain Architecture" {
+  near: top-center
+  shape: text
+  style.font-size: 20
+  style.bold: true
+}
+
+browser: "Browser Client\n(Brand, Creator, Public, Razorpay Checkout JS, pdfjs-dist)" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+}
+
+web_container: "Deployable Container: @adzunova/web (Next.js 16 App Router)" {
+  style.fill: "#F8FAFC"
+  style.stroke: "#0F172A"
+
+  proxy: "proxy.ts (Canonical SEO, Session Cookie Guard)"
+  ui: "Portals: /brand/*, /creator/*, /(marketing)/*"
+  api: "Route Handlers (/api/bookings/*, /api/payments/*, /api/disputes, /api/storage/*, /api/brand/finance, /api/creator/finance)"
+  domain_libs: "Domain Modules: quote-service, agreement-pdf-premium, esign-port, live-link-verifier, upload-service, razorpay-adapter, receipt-pdf"
+  worker_entry: "PaymentsWorker + /api/internal/payments-worker"
+}
+
+identity_container: "Deployable Container: @adzunova/identity-service (Express 5, :4101)" {
+  style.fill: "#ECFDF5"
+  style.stroke: "#059669"
+
+  auth_api: "/api/v1/auth/* (Register, Login, Google OAuth, OTP, /me)"
+  crypto: "JWT + bcryptjs"
+}
+
+shared_pkgs: "Workspace Shared Packages (Bundled into @adzunova/web)" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+
+  money: "@adzunova/money (BigInt paise, bps rounding)"
+  pay_db: "@adzunova/payments-db (Bookings, Agreements, Ledger, Disputes, Finance, Outbox, MongoQueueAdapter)"
+  store_db: "@adzunova/storage-db (MediaAsset, AssetVersion, Blob, UploadSession)"
+  err_pkg: "@adzunova/problem-details (RFC 7807 + secret scrubbing)"
+}
+
+data_stores: "Data & Object Storage" {
+  style.fill: "#ECFDF5"
+  style.stroke: "#059669"
+
+  mongo_pay: "MongoDB: adzunova_payments (rs0 ACID tx)"
+  mongo_store: "MongoDB: adzunova_storage (rs0 ACID tx)"
+  mongo_id: "MongoDB: adzunova_identity"
+  mongo_soc: "MongoDB: adzunova (social_accounts, metrics)"
+  pg_opt: "PostgreSQL Pool (Optional Social Fallback)" {
+    style.stroke-dash: 4
+  }
+  r2_buckets: "Cloudflare R2: public-assets, private-vault, ingest-quarantine, exports-temp"
+}
+
+scaffolds: "Planned / Scaffold Workspaces (Not Active at Runtime)" {
+  style.fill: "#F8FAFC"
+  style.stroke: "#64748B"
+  style.stroke-dash: 4
+
+  admin_app: "apps/admin (Next.js scaffold)"
+  express_18: "18 Express domain scaffolds (booking-service, payment-ledger, etc.)"
+  ai_py: "services/ai-service (FastAPI Python scaffold)"
+}
+
+browser -> web_container.proxy: "HTTPS requests + HttpOnly adzunova_session cookie"
+web_container.proxy -> web_container.ui: "Role-gated render"
+web_container.ui -> web_container.api: "fetch JSON / PDF streams"
+web_container.api -> identity_container.auth_api: "GET /api/v1/auth/me (3s timeout + JWT fallback)"
+web_container.api -> web_container.domain_libs: "Invoke domain logic"
+web_container.domain_libs -> shared_pkgs.money: "Exact paise math"
+web_container.domain_libs -> shared_pkgs.pay_db: "Transactional state + ledger"
+web_container.domain_libs -> shared_pkgs.store_db: "Upload & asset metadata"
+web_container.worker_entry -> shared_pkgs.pay_db: "Lease jobs, outbox, timers, recon"
+
+identity_container -> data_stores.mongo_id: "Users, profiles, sessions"
+shared_pkgs.pay_db -> data_stores.mongo_pay: "pay_* collections"
+shared_pkgs.store_db -> data_stores.mongo_store: "storage_* collections"
+web_container.domain_libs -> data_stores.mongo_soc: "Social accounts & metrics"
+web_container.domain_libs -> data_stores.pg_opt: "Optional fallback if DATABASE_URL set" {
+  style.stroke-dash: 4
+}
+web_container.domain_libs -> data_stores.r2_buckets: "S3 API presigned PUT & scoped GET/PUT"
+
+legend: "Legend: Solid = Active Codebase Architecture | Dashed = Optional Fallback or Scaffold" {
+  near: bottom-center
+  shape: text
+  style.font-size: 11
+}

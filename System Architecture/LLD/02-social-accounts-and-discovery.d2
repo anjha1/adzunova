@@ -1,0 +1,48 @@
+direction: right
+
+title: "Adzunova LLD 02 — Social Accounts and Discovery" {
+  near: top-center
+  shape: text
+  style.font-size: 20
+  style.bold: true
+}
+
+creator_oauth: "Creator OAuth & Token Vault" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+
+  yt_oauth: "YouTube OAuth2 + PKCE\n(/api/auth/youtube/callback)"
+  ig_oauth: "Meta OAuth + appsecret_proof\n(/api/auth/instagram/callback)"
+  vault: "AES-256-GCM Encryption\n(social/security/encryption.ts)"
+  sync: "sync-worker & youtube-sync\n(Quota + Tiered HOT/WARM/COLD)"
+}
+
+storage: "Social Persistence" {
+  style.fill: "#ECFDF5"
+  style.stroke: "#059669"
+
+  mongo_soc: "MongoDB (adzunova)\nsocial_accounts, social_credentials,\nsocial_outbox_events, social_audit_logs"
+  pg_fallback: "PostgreSQL Pool (pg)\n[Optional fallback if DATABASE_URL set]" {
+    style.stroke-dash: 4
+  }
+}
+
+discovery: "Brand Discovery (/api/discovery/creators)" {
+  style.fill: "#F8FAFC"
+  style.stroke: "#0F172A"
+
+  search_api: "GET /api/discovery/creators"
+  engine: "creatorSearchEngine\n(Self-dealing guard: exclude requestingUserId)"
+  missing_data: "Missing Metrics Handling\n(No fabricated stats; unverified/missing -> null/omitted)"
+}
+
+creator_oauth.yt_oauth -> creator_oauth.vault: "Encrypt access & refresh tokens"
+creator_oauth.ig_oauth -> creator_oauth.vault: "Encrypt long-lived token"
+creator_oauth.vault -> storage.mongo_soc: "Persist social_credentials"
+creator_oauth.sync -> storage.mongo_soc: "Update followers, media, demographics"
+storage.mongo_soc -> storage.pg_fallback: "Fallback only when Mongo unavailable & DATABASE_URL set" {
+  style.stroke-dash: 4
+}
+discovery.search_api -> discovery.engine: "Query filters + cursor pagination"
+discovery.engine -> storage.mongo_soc: "Read verified creator profiles & social stats"
+discovery.engine -> discovery.missing_data: "Enforce truth-in-advertising"

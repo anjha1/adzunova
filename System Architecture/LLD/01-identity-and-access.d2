@@ -1,0 +1,42 @@
+direction: right
+
+title: "Adzunova LLD 01 — Identity and Access Control" {
+  near: top-center
+  shape: text
+  style.font-size: 20
+  style.bold: true
+}
+
+login_flow: {
+  shape: sequence_diagram
+  browser: "Browser"
+  proxy: "proxy.ts (Next.js)"
+  web_api: "apps/web Route / getSession()"
+  id_svc: "identity-service (:4101)"
+  mongo_id: "MongoDB (adzunova_identity)"
+
+  browser -> id_svc: "POST /api/v1/auth/login or Google OAuth"
+  id_svc -> mongo_id: "Verify user + bcryptjs hash"
+  id_svc -> browser: "Set HttpOnly cookie (adzunova_session JWT)"
+
+  browser -> proxy: "GET /brand/offers or /creator/offers"
+  proxy -> proxy: "Decode JWT role & exp (reject/redirect wrong role)"
+  proxy -> web_api: "Forward request"
+
+  web_api -> id_svc: "GET /api/v1/auth/me (3s AbortController timeout)"
+  id_svc -> web_api: "Verified AuthSession (user.id, role, profile)"
+  web_api -> web_api: "On timeout/error: local JWT payload fallback"
+  web_api -> web_api: "Resource ownership check: brandId===user.id or creatorId===user.id"
+}
+
+internal_worker_auth: "Protected Internal Worker Access" {
+  style.fill: "#FFFBEB"
+  style.stroke: "#D97706"
+
+  cron: "Render Cron Caller"
+  worker_route: "POST /api/internal/payments-worker"
+  secret_chk: "timingSafeEqual(Bearer token, INTERNAL_CRON_SECRET)"
+
+  cron -> worker_route: "Authorization: Bearer <secret>"
+  worker_route -> secret_chk: "503 if unset | 401 if mismatch | 200 execute"
+}

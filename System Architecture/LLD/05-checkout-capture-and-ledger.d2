@@ -1,0 +1,37 @@
+direction: right
+
+title: "Adzunova LLD 05 — Checkout, Capture, and Ledger" {
+  near: top-center
+  shape: text
+  style.font-size: 20
+  style.bold: true
+}
+
+seq: {
+  shape: sequence_diagram
+  brand: "Brand Browser"
+  checkout_api: "POST /checkout"
+  pay_db: "payments-db (MongoDB rs0)"
+  rzp: "Razorpay API / Modal"
+  webhook_ep: "POST /razorpay/webhook"
+  payment_ep: "GET /payment"
+
+  brand -> checkout_api: "Click Pay Now"
+  checkout_api -> pay_db: "evaluateAgreementCheckoutReadiness() + publicKeyMatchesServerKey"
+  checkout_api -> pay_db: "beginOrReusePaymentAttempt()"
+  checkout_api -> rzp: "If reused providerOrderId: fetchOrder() verify"
+  checkout_api -> pay_db: "claimOrderCreationLock() (prevent concurrent duplicates)"
+  checkout_api -> rzp: "fetchOrdersByReceipt() -> createOrder() [timeout -> reconcile by receipt]"
+  checkout_api -> brand: "Return order_id, integer amountPaise, publicKeyId"
+
+  brand -> rzp: "Razorpay Checkout Modal (host-rendered)"
+  brand -> checkout_api: "POST /checkout/verify (HMAC signature check -> VERIFICATION_PENDING)"
+
+  rzp -> webhook_ep: "POST payment.captured (x-razorpay-signature raw HMAC-SHA256)"
+  webhook_ep -> pay_db: "Deduplicate eventId in pay_webhook_events"
+  webhook_ep -> pay_db: "processVerifiedPaymentWebhook():\n1. Post balanced journal in pay_ledger_entries\n2. Issue receiptNumber (RCPT-*)"
+
+  brand -> payment_ep: "Poll / Refresh (Fallback if webhook delayed/missing)"
+  payment_ep -> rzp: "fetchPayment(providerPaymentId)"
+  payment_ep -> pay_db: "Idempotent processVerifiedPaymentWebhook() -> 1 journal + 1 receipt"
+}

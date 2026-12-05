@@ -1,0 +1,103 @@
+direction: right
+
+title: "Adzunova HLD 01 — System Context" {
+  near: top-center
+  shape: text
+  style.font-size: 20
+  style.bold: true
+}
+
+brand: "Brand Workspace\n(Owner / Manager / Finance)" {
+  shape: person
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+}
+
+creator: "Creator\n(Individual / Talent)" {
+  shape: person
+  style.fill: "#ECFDF5"
+  style.stroke: "#059669"
+}
+
+admin: "Authorised Admin\n(Maker / Checker)" {
+  shape: person
+  style.fill: "#FEF3C7"
+  style.stroke: "#D97706"
+}
+
+adzunova: "Adzunova Platform\n(apps/web + identity-service + packages/*)" {
+  style.fill: "#F8FAFC"
+  style.stroke: "#0F172A"
+  style.stroke-width: 2
+}
+
+google: "Google OAuth & YouTube\nData API v3 / Analytics v2" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+}
+
+meta: "Meta OAuth & Instagram\nGraph API v27.0" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+}
+
+razorpay: "Razorpay\nOrders, Checkout, Webhooks\n(Test Mode Evidenced)" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+}
+
+route_x: "Razorpay Route & RazorpayX\n(Escrow Hold, Penny Drop, Payouts)\n[Feature-Gated / Unverified]" {
+  style.fill: "#FFFBEB"
+  style.stroke: "#D97706"
+  style.stroke-dash: 4
+}
+
+r2: "Cloudflare R2\n(4-Bucket Object Storage + CDN)" {
+  style.fill: "#ECFDF5"
+  style.stroke: "#059669"
+}
+
+smtp: "Brevo SMTP (Nodemailer)\n[Optional in Dev]" {
+  style.fill: "#FFFBEB"
+  style.stroke: "#D97706"
+  style.stroke-dash: 4
+}
+
+clamav: "ClamAV clamd (TCP zINSTREAM)\n[Feature-Gated: false in Prod]" {
+  style.fill: "#FFFBEB"
+  style.stroke: "#D97706"
+  style.stroke-dash: 4
+}
+
+ext_esign_kyc: "External E-Sign & India KYC Ports\n(Leegality/Digio/DocuSign, Setu/Cashfree)\n[Adapter Seams / Unconfigured]" {
+  style.fill: "#F8FAFC"
+  style.stroke: "#64748B"
+  style.stroke-dash: 4
+}
+
+brand -> adzunova: "Discover creators, send offers, sign, pay, review drafts, view finance"
+creator -> adzunova: "Connect socials, set rate card, sign, deliver work, withdraw"
+admin -> adzunova: "Maker-checker dispute resolution & config approvals"
+
+adzunova -> google: "OAuth2 PKCE + channel metrics & live-link verification"
+adzunova -> meta: "OAuth + appsecret_proof metrics & IG live-link check"
+adzunova -> razorpay: "Create/fetch orders (HTTPS), Checkout modal, raw HMAC webhooks"
+adzunova -> route_x: "Route on_hold transfers, penny drop, IMPS payouts (gated)" {
+  style.stroke-dash: 4
+}
+adzunova -> r2: "Presigned PUT uploads, private PDF/asset streaming, CDN public assets"
+adzunova -> smtp: "OTP & email verification codes" {
+  style.stroke-dash: 4
+}
+adzunova -> clamav: "Quarantine malware scan (when enabled)" {
+  style.stroke-dash: 4
+}
+adzunova -> ext_esign_kyc: "Port interfaces (First-party e-sign active instead)" {
+  style.stroke-dash: 4
+}
+
+legend: "Legend: Solid Blue = Test-Mode / OAuth Evidenced | Solid Green = Prod Verified | Dashed Amber = Feature-Gated | Dashed Gray = Port/Scaffold" {
+  near: bottom-center
+  shape: text
+  style.font-size: 11
+}

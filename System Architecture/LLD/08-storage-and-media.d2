@@ -1,0 +1,32 @@
+direction: right
+
+title: "Adzunova LLD 08 — Storage, Quarantine, and Media Delivery" {
+  near: top-center
+  shape: text
+  style.font-size: 20
+  style.bold: true
+}
+
+seq: {
+  shape: sequence_diagram
+  client: "Browser Client"
+  upload_api: "/api/storage/uploads"
+  store_db: "MongoDB (adzunova_storage)"
+  r2_q: "R2: ingest-quarantine"
+  scan: "ClamAV / sharp"
+  r2_dest: "R2: public-assets / private-vault"
+
+  client -> upload_api: "POST /api/storage/uploads (purpose, contentType, sizeBytes)"
+  upload_api -> store_db: "Validate classification & create UploadSession (QUOTA/MIME check)"
+  upload_api -> client: "Presigned PUT URL (upload_signer role, no raw keys)"
+
+  client -> r2_q: "Direct PUT file bytes (CORS)"
+  client -> upload_api: "POST /api/storage/uploads/[id]/complete (idempotent)"
+
+  upload_api -> scan: "Public image: sharp WebP/PNG re-encode\nPrivate file: ClamAV zINSTREAM (if FEATURE_STORAGE_S4_SCANNER=true)"
+  scan -> r2_dest: "Clean -> Promote via processor role copy/put"
+  upload_api -> store_db: "Commit MediaAsset + AssetVersion + AssetBlob (ACID tx)"
+
+  client -> upload_api: "GET /api/storage/assets/[id]/download-url or /api/bookings/.../pdf"
+  upload_api -> r2_dest: "Reader role presignGet or server-stream (private, no-store)"
+}

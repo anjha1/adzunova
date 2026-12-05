@@ -1,0 +1,63 @@
+direction: right
+
+title: "Adzunova LLD 03 — Booking Negotiation and Quote Engine" {
+  near: top-center
+  shape: text
+  style.font-size: 20
+  style.bold: true
+}
+
+states: "Booking State Transitions (bookings.ts)" {
+  style.fill: "#F8FAFC"
+  style.stroke: "#0F172A"
+
+  req: "REQUESTED\n(72h Offer Expiry)" {
+    style.fill: "#EFF6FF"
+    style.stroke: "#2563EB"
+  }
+  cnt: "COUNTERED\n(Max 3 Rounds)" {
+    style.fill: "#EFF6FF"
+    style.stroke: "#2563EB"
+  }
+  acc: "ACCEPTED\n(Quote Locked)" {
+    style.fill: "#ECFDF5"
+    style.stroke: "#059669"
+  }
+  rej: "REJECTED" {
+    style.fill: "#FEF2F2"
+    style.stroke: "#DC2626"
+  }
+  can: "CANCELLED" {
+    style.fill: "#F8FAFC"
+    style.stroke: "#64748B"
+  }
+  exp: "EXPIRED" {
+    style.fill: "#F8FAFC"
+    style.stroke: "#64748B"
+  }
+
+  req -> cnt: "POST /counter (Creator/Brand)"
+  cnt -> cnt: "Counter round <= 3"
+  req -> acc: "POST /accept (Creator)"
+  cnt -> acc: "POST /accept"
+  req -> rej: "POST /reject (Creator)"
+  cnt -> rej: "POST /reject"
+  req -> can: "POST /cancel (Brand)"
+  cnt -> can: "POST /cancel (Brand)"
+  req -> exp: "72h SLA timer"
+  cnt -> exp: "72h SLA timer"
+}
+
+quote_engine: "Server-Side Quote Engine (quote-service.ts + @adzunova/money)" {
+  style.fill: "#ECFDF5"
+  style.stroke: "#059669"
+
+  fee_cfg: "pay_config_versions (cfg_2026_q4)\nbrandFeeBps=500, creatorFeeBps=500, gstBps=1800"
+  calc: "BigInt Paise & Round-Half-Up\nbase + addons -> brandFee -> GST (18% on subtotal+brandFee)\n-> totalBrandPayablePaise & creatorNetPayoutPaise"
+  snapshot: "Immutable quoteSnapshotJson + feeConfigVersion\nstored on pay_bookings (client totals ignored)"
+
+  fee_cfg -> calc: "Active fee rates"
+  calc -> snapshot: "Snapshotted at creation/counter"
+}
+
+quote_engine.snapshot -> states.req: "Attached to booking"

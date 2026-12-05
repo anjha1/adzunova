@@ -1,0 +1,92 @@
+direction: right
+
+title: "Adzunova HLD 03 — End-to-End Collaboration Lifecycle" {
+  near: top-center
+  shape: text
+  style.font-size: 20
+  style.bold: true
+}
+
+discovery: "1. Discovery\n/api/discovery/creators" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+}
+
+offer: "2. Offer & Negotiation\nREQUESTED -> COUNTERED (<=3)\n-> ACCEPTED" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+}
+
+agreement: "3. Agreement & E-Sign\nAGREEMENT_PENDING\npdf-lib A4 PDF -> R2\nBrand + Creator Sign -> SIGNED" {
+  style.fill: "#ECFDF5"
+  style.stroke: "#059669"
+}
+
+checkout: "4. Checkout\nPAYMENT_PENDING\nRazorpay Order + Modal" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+}
+
+capture: "5. Verified Capture\nWebhook / fetchPayment Recon\nBalanced Ledger + RCPT-*" {
+  style.fill: "#ECFDF5"
+  style.stroke: "#059669"
+}
+
+protection: "6. Funds-Protection Gate\nRazorpay Route Available?" {
+  shape: diamond
+  style.fill: "#FFFBEB"
+  style.stroke: "#D97706"
+}
+
+hold_pending: "6a. Hold Pending\nCAPTURED_NO_ROUTE\nCreator Work Locked" {
+  style.fill: "#FFFBEB"
+  style.stroke: "#D97706"
+}
+
+funds_secured: "6b. Funds Secured\nFUNDS_SECURED (ROUTE_HELD)" {
+  style.fill: "#ECFDF5"
+  style.stroke: "#059669"
+}
+
+delivery: "7. Delivery & Review\nIN_PRODUCTION -> DRAFT_SUBMITTED\n-> DRAFT_APPROVED -> LIVE_LINK_PENDING\n-> COMPLETED (5-day SLA)" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+}
+
+dispute_branch: "Dispute Branch\nopenBookingDispute (isFrozen=true)\nMaker-Checker Admin Resolve" {
+  style.fill: "#FEF2F2"
+  style.stroke: "#DC2626"
+}
+
+settlement: "8. Release & Settlement\n7-day Hold Expiry -> Release Route\nor RazorpayX Payout (KYC + 24h Cooling)" {
+  style.fill: "#FFFBEB"
+  style.stroke: "#D97706"
+  style.stroke-dash: 4
+}
+
+terminal: "Terminal History\nSETTLED / PAID_OUT / REFUNDED\nCANCELLED / REJECTED / EXPIRED" {
+  style.fill: "#F8FAFC"
+  style.stroke: "#64748B"
+}
+
+discovery -> offer: "Immutable quoteSnapshot (@adzunova/money)"
+offer -> agreement: "Generate immutable v1 PDF"
+offer -> terminal: "Reject / Cancel / 72h Expire"
+agreement -> checkout: "evaluateAgreementCheckoutReadiness=true"
+agreement -> terminal: "120h Sign Window Expire"
+checkout -> capture: "Signed webhook or fetchPayment"
+capture -> protection: "Check Route hold"
+protection -> hold_pending: "No (Route unverified / unavailable)"
+protection -> funds_secured: "Yes (on_hold=1 confirmed)"
+funds_secured -> delivery: "Unlock creator work"
+delivery -> dispute_branch: "Brand/Creator opens dispute"
+dispute_branch -> settlement: "Maker!=Checker: RELEASE/DISMISS"
+dispute_branch -> terminal: "Maker!=Checker: REFUND"
+delivery -> settlement: "Approved & live-link verified"
+settlement -> terminal: "Settled / Paid out"
+
+legend: "Legend: Blue = Implemented/Test-Mode | Green = Prod Verified | Amber Dashed = Gated/Unverified in Prod | Red = Freeze/Dispute" {
+  near: bottom-center
+  shape: text
+  style.font-size: 11
+}

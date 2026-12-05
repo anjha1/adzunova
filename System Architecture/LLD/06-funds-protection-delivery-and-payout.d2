@@ -1,0 +1,50 @@
+direction: right
+
+title: "Adzunova LLD 06 — Funds Protection, Delivery, and Payout" {
+  near: top-center
+  shape: text
+  style.font-size: 20
+  style.bold: true
+}
+
+protection: "1. Capture vs Funds Protection" {
+  style.fill: "#FFFBEB"
+  style.stroke: "#D97706"
+
+  captured: "Attempt = CAPTURED"
+  no_route: "CAPTURED_NO_ROUTE\n'Payment captured · Funds hold pending'\nDelivery LOCKED"
+  secured: "FUNDS_SECURED (ROUTE_HELD)\non_hold=1 confirmed"
+
+  captured -> no_route: "Route unavailable / unverified"
+  captured -> secured: "Route transfer on_hold=1 confirmed"
+}
+
+delivery: "2. Versioned Delivery & Verification (deliverables.ts)" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+
+  work: "IN_PRODUCTION -> SCRIPT_PENDING\n-> DRAFT_SUBMITTED (v1..vN)"
+  review: "Brand Review (5-day SLA)\nREVISION_REQUESTED <-> DRAFT_APPROVED"
+  live_link: "LIVE_LINK_PENDING -> live-link-verifier.ts\n(YouTube Data API / IG Graph API)"
+  completed: "COMPLETED\n(Ad Creative completes on draft approval)"
+
+  work -> review -> live_link -> completed
+}
+
+release_payout: "3. Release, Settlement & Payout [Route/RazorpayX Gated]" {
+  style.fill: "#FFFBEB"
+  style.stroke: "#D97706"
+  style.stroke-dash: 4
+
+  hold_timer: "7-day Hold Expiry (168h)\nRecheck !isFrozen & !refunded"
+  route_rel: "releaseRouteHoldForBooking()\n-> SETTLED_VIA_ROUTE (No duplicate RazorpayX)"
+  wallet: "pay_creator_earnings (AVAILABLE)\nKYC + Penny-Drop + 24h Cooling-Off"
+  rx_payout: "RazorpayX IMPS Payout\n(X-Payout-Idempotency + timeout recon)"
+
+  hold_timer -> route_rel: "If Route transfer held"
+  hold_timer -> wallet: "If separate payout path"
+  wallet -> rx_payout: "POST /api/creator/withdrawals"
+}
+
+protection.secured -> delivery.work: "Unlock Creator work"
+delivery.completed -> release_payout.hold_timer: "Schedule release timer"

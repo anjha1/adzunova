@@ -1,0 +1,63 @@
+direction: right
+
+title: "Adzunova HLD 04 — Deployment and Trust Boundaries" {
+  near: top-center
+  shape: text
+  style.font-size: 20
+  style.bold: true
+}
+
+public_zone: "Untrusted Public Internet" {
+  style.fill: "#FEF2F2"
+  style.stroke: "#DC2626"
+
+  users: "Brand / Creator Browsers"
+  providers: "Razorpay / Google / Meta Callbacks"
+  cron_caller: "Render Cron Caller"
+}
+
+render_zone: "Render Hosting Boundary (Production)" {
+  style.fill: "#F8FAFC"
+  style.stroke: "#0F172A"
+
+  web_svc: "adzunova (@adzunova/web)\nCSP + Security Headers (next.config.ts)\nRole-scoped routes via proxy.ts" {
+    style.fill: "#ECFDF5"
+    style.stroke: "#059669"
+  }
+
+  id_svc: "identity-service (:4101)\nX-Robots-Tag: noindex\nJWT + bcrypt" {
+    style.fill: "#ECFDF5"
+    style.stroke: "#059669"
+  }
+
+  cron_ep: "POST /api/internal/payments-worker\nBearer INTERNAL_CRON_SECRET (timingSafeEqual)" {
+    style.fill: "#FFFBEB"
+    style.stroke: "#D97706"
+  }
+}
+
+private_data: "Private Data & Storage Boundary" {
+  style.fill: "#ECFDF5"
+  style.stroke: "#059669"
+
+  atlas: "MongoDB Atlas (rs0 Replica Set)\nadzunova_payments, adzunova_storage, adzunova_identity"
+  r2: "Cloudflare R2\npublic-assets (cdn.adzunova.tech)\nprivate-vault, ingest-quarantine, exports-temp"
+}
+
+public_zone.users -> render_zone.web_svc: "HTTPS + HttpOnly cookie (adzunova_session)"
+public_zone.users -> private_data.r2: "Direct Presigned PUT to ingest-quarantine (CORS)"
+public_zone.providers -> render_zone.web_svc: "POST /api/payments/razorpay/webhook (raw HMAC-SHA256)"
+public_zone.cron_caller -> render_zone.cron_ep: "Authenticated Cron Trigger (Deployment unverified in repo)" {
+  style.stroke-dash: 4
+}
+
+render_zone.web_svc -> render_zone.id_svc: "Internal HTTP /api/v1/auth/me"
+render_zone.web_svc -> private_data.atlas: "TLS MongoClient"
+render_zone.web_svc -> private_data.r2: "Scoped S3 IAM roles (upload_signer, processor, reader, admin)"
+render_zone.id_svc -> private_data.atlas: "TLS MongoClient"
+
+legend: "Note: Local dev runs via scripts/dev-all.mjs with local MongoDB rs0 (mongo-start.ps1) and adzunova-dev-* R2 buckets; production disables dev-public fallback." {
+  near: bottom-center
+  shape: text
+  style.font-size: 11
+}

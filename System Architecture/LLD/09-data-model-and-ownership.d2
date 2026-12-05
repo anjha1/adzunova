@@ -1,0 +1,129 @@
+direction: right
+
+title: "Adzunova LLD 09 — Logical Data Model & Ownership (MongoDB)" {
+  near: top-center
+  shape: text
+  style.font-size: 20
+  style.bold: true
+}
+
+identity_db: "DB: adzunova_identity" {
+  style.fill: "#ECFDF5"
+  style.stroke: "#059669"
+
+  users: {
+    shape: sql_table
+    _id: "ObjectId (PK)"
+    email: "string [unique]"
+    role: "BRAND | CREATOR"
+    passwordHash: "string"
+  }
+}
+
+social_db: "DB: adzunova" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+
+  social_accounts: {
+    shape: sql_table
+    id: "string (PK)"
+    creator_id: "string [idx]"
+    provider_user_id: "string [uniq(provider,id)]"
+    status: "ACTIVE | REVOKED"
+  }
+  social_credentials: {
+    shape: sql_table
+    account_id: "string [unique]"
+    token_ciphertext: "string (AES-GCM)"
+  }
+}
+
+payments_db: "DB: adzunova_payments" {
+  style.fill: "#FFFBEB"
+  style.stroke: "#D97706"
+
+  pay_bookings: {
+    shape: sql_table
+    bookingId: "string [unique]"
+    brandId: "string [idx]"
+    creatorId: "string [idx]"
+    status: "BookingStatus"
+    isFrozen: "boolean"
+    quoteSnapshotJson: "string (Int64 paise)"
+    feeConfigVersion: "string"
+  }
+  pay_agreements: {
+    shape: sql_table
+    agreementId: "string [unique]"
+    bookingId: "string [uniq(bookingId,version)]"
+    isActive: "boolean"
+    status: "SIGNED | SUPERSEDED"
+    pdfSha256: "string"
+    signedPdfSha256: "string?"
+  }
+  pay_payment_attempts: {
+    shape: sql_table
+    attemptId: "string [unique]"
+    bookingId: "string [idx]"
+    idempotencyKey: "string [unique]"
+    providerOrderId: "string?"
+    amountPaise: "Int64 (BSON Long)"
+    status: "CAPTURED | VERIFICATION_PENDING"
+    receiptNumber: "string?"
+  }
+  pay_ledger_entries: {
+    shape: sql_table
+    entryId: "string [unique]"
+    idempotencyKey: "string [unique]"
+    bookingId: "string"
+    lines: "Array (sum debit === credit)"
+  }
+  pay_disputes: {
+    shape: sql_table
+    disputeId: "string [unique]"
+    bookingId: "string [idx]"
+    status: "OPEN | RESOLVED_*"
+    makerAdminId: "string?"
+    checkerAdminId: "string?"
+  }
+  pay_deliverables: {
+    shape: sql_table
+    submissionId: "string [unique]"
+    bookingId: "string"
+    version: "number"
+    status: "SUBMITTED | APPROVED"
+  }
+  pay_creator_earnings: {
+    shape: sql_table
+    bookingId: "string [unique]"
+    creatorId: "string"
+    netPayablePaise: "Int64"
+    status: "HELD | AVAILABLE | PAID_OUT"
+  }
+}
+
+storage_db: "DB: adzunova_storage" {
+  style.fill: "#F8FAFC"
+  style.stroke: "#0F172A"
+
+  storage_media_assets: {
+    shape: sql_table
+    assetUuid: "string [unique]"
+    idempotencyKey: "string [unique]"
+    tenantId: "string [idx]"
+    status: "ACTIVE | TOMBSTONED"
+  }
+}
+
+payments_db.pay_bookings -> payments_db.pay_agreements: "1:N logical ref (bookingId)"
+payments_db.pay_bookings -> payments_db.pay_payment_attempts: "1:N logical ref (bookingId)"
+payments_db.pay_bookings -> payments_db.pay_ledger_entries: "1:N logical ref (bookingId)"
+payments_db.pay_bookings -> payments_db.pay_disputes: "1:N logical ref (bookingId)"
+payments_db.pay_bookings -> payments_db.pay_deliverables: "1:N logical ref (bookingId)"
+payments_db.pay_bookings -> payments_db.pay_creator_earnings: "1:1 logical ref (bookingId)"
+
+note: "All references are MongoDB application-level logical references (no SQL-enforced foreign keys)." {
+  near: bottom-center
+  shape: text
+  style.font-size: 11
+}

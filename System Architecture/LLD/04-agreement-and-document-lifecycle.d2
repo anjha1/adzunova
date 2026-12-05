@@ -1,0 +1,47 @@
+direction: right
+
+title: "Adzunova LLD 04 — Agreement and Document Lifecycle" {
+  near: top-center
+  shape: text
+  style.font-size: 20
+  style.bold: true
+}
+
+gen: "1. Immutable Draft Generation" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+
+  trigger: "POST /api/bookings/[id]/agreement\n(booking.status === ACCEPTED)"
+  pdf_gen: "agreement-pdf-premium.ts\n(pdf-lib + fontkit Noto Sans + sharp logo)"
+  r2_put: "R2 private-vault PUT\n(SHA-256 pdfSha256 recorded)"
+  db_agr: "pay_agreements (v1, isActive=true,\nstatus=PENDING_SIGNATURES)"
+}
+
+sign: "2. Provider Pinning & Dual Acceptance" {
+  style.fill: "#ECFDF5"
+  style.stroke: "#059669"
+
+  pin: "Provider Pin: ADZUNOVA_FIRST_PARTY\n(External Leegality/Digio/DocuSign adapters gated)"
+  brand_sign: "Brand Typed Acceptance\n(OTP/session, IP/UA hash, consentVersion)"
+  creator_sign: "Creator Typed Acceptance\n(Same version + pdfSha256)"
+  signed_pdf: "Finalize Signed PDF -> R2 private-vault\n(signedPdfSha256, status=SIGNED)"
+  audit: "pay_audit_events (SHA-256 hash chain)"
+}
+
+retrieval: "3. Authorised Retrieval & Edge States" {
+  style.fill: "#F8FAFC"
+  style.stroke: "#0F172A"
+
+  pdf_ep: "GET /api/bookings/[id]/agreement/pdf\n(?version=N & ?signed=1 & ?download=1, Range supported)"
+  panel: "BookingAgreementPanel\n(Renders across Payments, Ongoing, History)"
+  superseded: "Reissue / Version Change\nOld -> SUPERSEDED (isActive=false)\nHistorical versions stay viewable"
+  missing: "Missing DB Record (non-ACCEPTED)\nUI shows 'Agreement record unavailable'\n(Blocks Generate Agreement)"
+}
+
+gen.trigger -> gen.pdf_gen -> gen.r2_put -> gen.db_agr
+gen.db_agr -> sign.pin -> sign.brand_sign -> sign.creator_sign -> sign.signed_pdf
+sign.signed_pdf -> sign.audit
+sign.signed_pdf -> retrieval.pdf_ep: "Streamed via R2 reader role (private, no-store)"
+retrieval.panel -> retrieval.pdf_ep: "View / Download Original & Signed PDFs"
+retrieval.superseded -> retrieval.panel: "Revision selector (Active vs Superseded)"
+retrieval.missing -> retrieval.panel: "Preserve audit/receipts without fabricating PDFs"

@@ -1,0 +1,53 @@
+direction: right
+
+title: "Adzunova LLD 10 — Background Jobs, Outbox, and Reconciliation" {
+  near: top-center
+  shape: text
+  style.font-size: 20
+  style.bold: true
+}
+
+producers: "Producers (ACID Transactions)" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+
+  bookings_tx: "bookings.ts / deliverables.ts\nEnqueue OFFER_EXPIRY, REVIEW_SLA"
+  payments_tx: "payments.ts\nEnqueue AUTO_RELEASE_HOLD + outbox events"
+}
+
+mongo_queues: "MongoDB Queue & Outbox Collections" {
+  style.fill: "#ECFDF5"
+  style.stroke: "#059669"
+
+  outbox: "pay_outbox_events\n(PENDING -> PROCESSING -> PUBLISHED | DLQ)"
+  queue: "pay_queue_jobs (MongoQueueAdapter)\ndedupKey [unique] | lockedBy / lockedUntil lease"
+}
+
+scheduler: "Scheduled Invocation (Deployment Unverified in Repo)" {
+  style.fill: "#FFFBEB"
+  style.stroke: "#D97706"
+  style.stroke-dash: 4
+
+  cron: "Render Cron Job -> POST /api/internal/payments-worker\n(Bearer INTERNAL_CRON_SECRET)"
+}
+
+worker: "PaymentsWorker (worker.ts)" {
+  style.fill: "#F8FAFC"
+  style.stroke: "#0F172A"
+
+  claim_outbox: "claimNextOutboxEvent(workerId, 30s lease)"
+  lease_job: "queue.leaseNext('payments_default', workerId)"
+  timers: "runDuePaymentTimers()\n(48h pay expiry, 7d hold release, Q-04 flag)"
+  recon: "runPaymentReconciliation()\n(Missing ledger, stale attempts, missing timers)"
+  dlq: "Exponential backoff retry -> DLQ after maxAttempts"
+}
+
+producers.bookings_tx -> mongo_queues.queue: "Insert with unique dedupKey (11000 ignored)"
+producers.payments_tx -> mongo_queues.outbox: "Insert inside same MongoDB tx"
+scheduler.cron -> worker: "Run up to maxTicks + timers + recon" {
+  style.stroke-dash: 4
+}
+worker.claim_outbox -> mongo_queues.outbox: "Atomic findOneAndUpdate lease"
+worker.lease_job -> mongo_queues.queue: "Atomic lease + ack/fail"
+worker.timers -> worker.dlq: "On error: scrubSecrets + retry"
+worker.recon -> mongo_queues.queue: "Recover missing AUTO_RELEASE_HOLD jobs"

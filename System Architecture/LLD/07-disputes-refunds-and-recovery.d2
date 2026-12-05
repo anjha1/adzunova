@@ -1,0 +1,47 @@
+direction: right
+
+title: "Adzunova LLD 07 — Disputes, Refunds, and Recovery" {
+  near: top-center
+  shape: text
+  style.font-size: 20
+  style.bold: true
+}
+
+dispute_open: "1. Dispute Open & Freeze (disputes.ts)" {
+  style.fill: "#FEF2F2"
+  style.stroke: "#DC2626"
+
+  ep: "POST /api/disputes\n(Brand or Creator on funded booking)"
+  tx: "MongoDB ACID Transaction:\n1. Insert pay_disputes (OPEN)\n2. Set pay_bookings.isFrozen=true\n3. Append pay_booking_events & pay_audit_events"
+  blocks: "Immediate Blocks:\n- releaseRouteHoldForBooking() -> 409\n- processDeliverableReviewSlaJob() skips\n- requestAndExecuteBookingRefund() -> 409"
+
+  ep -> tx -> blocks
+}
+
+maker_checker: "2. Maker-Checker Admin Resolution" {
+  style.fill: "#FFFBEB"
+  style.stroke: "#D97706"
+
+  admin_ep: "POST /api/admin/disputes/[id]/resolve"
+  guard: "Server Guard: checkerAdminId !== makerAdminId\n(409 MAKER_CHECKER_REQUIRED if same)"
+  refund_path: "REFUND / PARTIAL_REFUND\nrequestAndExecuteBookingRefund(allowDuringDisputeResolution=true)\n-> Razorpay createRefund() + fetchPaymentRefunds() recon"
+  release_path: "RELEASE / DISMISS\nUnfreeze isFrozen=false -> releaseRouteHoldForBooking()"
+
+  admin_ep -> guard
+  guard -> refund_path: "Valid distinct checker"
+  guard -> release_path: "Valid distinct checker"
+}
+
+recovery: "3. Q-04 Gate & Delayed Event Recovery" {
+  style.fill: "#EFF6FF"
+  style.stroke: "#2563EB"
+
+  q04: "Q-04 Auto-Refund Gate:\nrunDuePaymentTimers() flags without auto-refunding"
+  wh_refund: "POST /api/payments/razorpay/webhook\n(refund.processed / refund.failed)\n-> Post REFUND_CONFIRMED ledger journal"
+  timeout_rec: "Timeout Recovery:\nReconcile fetchTransfer() / fetchPaymentRefunds() before retry"
+
+  refund_path -> wh_refund
+  q04 -> timeout_rec
+}
+
+dispute_open.blocks -> maker_checker.admin_ep: "Admin reviews frozen booking"
