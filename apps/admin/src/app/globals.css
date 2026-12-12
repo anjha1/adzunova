@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --border-subtle: #cbd5e1;
+  --accent-primary: #1d4ed8;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-text: #991b1b;
+  --warn-bg: #fffbeb;
+  --warn-border: #fde68a;
+  --warn-text: #92400e;
+  --google-btn-bg: #ffffff;
+  --google-btn-text: #1f1f1f;
+  --google-btn-border: #747775;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-canvas: #090d16;
+    --bg-surface: #111827;
+    --bg-subtle: #1e293b;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --border-subtle: #334155;
+    --accent-primary: #60a5fa;
+    --danger-bg: #450a0a;
+    --danger-border: #991b1b;
+    --danger-text: #fecaca;
+    --warn-bg: #451a03;
+    --warn-border: #92400e;
+    --warn-text: #fde68a;
+    --google-btn-bg: #131314;
+    --google-btn-text: #e3e3e3;
+    --google-btn-border: #8e918f;
+  }
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}

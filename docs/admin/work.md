@@ -1,0 +1,109 @@
+# Adzunova Admin Gateway — Engineering Work Log
+
+> Running log of architecture decisions, implemented modules, database adapters, routes, and verification results for `apps/admin` (`admin.adzunova.tech`) and `services/admin-api`.
+
+---
+
+## Preflight & Phase 0 — Audit and ADRs (2026-12-12)
+- **What was audited:**
+  - `docs/engineering-rules.md` (truth, proof, integer-paise money, fail-closed security, responsive UI).
+  - `apps/web/src/app/api/auth/google/route.ts` and `apps/web/src/app/api/auth/callback/google/route.ts` (public OAuth delegating to `services/identity-service`).
+  - `apps/web/next.config.ts` and `apps/web/src/lib/security/csp.ts` (public CSP headers).
+  - Identified legacy admin route `apps/web/src/app/api/admin/disputes/[id]/resolve/route.ts` inside `apps/web` to be isolated/migrated later.
+  - Verified `apps/admin` had only a Next.js `16.4.6` + Tailwind `4.3.3` scaffold without `src/`.
+- **Documents & ADRs created:**
+  - `docs/admin/admin-spec.md` — Baseline specification for the isolated admin console and Super Admin gateway.
+  - `docs/decisions/ADR/019-separate-admin-origin-and-gateway.md` — Separate `apps/admin` + `services/admin-api` on `admin.adzunova.tech`, isolated from `apps/web` and `adzunova_identity`.
+  - `docs/decisions/ADR/020-admin-identity-mode-and-google-oidc-pkce.md` — `ADMIN_IDENTITY_MODE` (`allowlist_sub` with startup guard vs `workspace_domain` `hd=adzunova.tech`), Google OIDC Authorization Code + PKCE (`S256`) + JWKS verification + `sub`-binding.
+  - `docs/decisions/ADR/021-admin-passkeys-webauthn-and-sessions.md` — Mandatory `@simplewebauthn` v13 passkeys (`RP_ID=admin.adzunova.tech`, min 2 authenticators, UV required), `__Host-` server-side sessions, bootstrap & break-glass.
+
+---
+
+## Phase 1 — Skeleton, Security Headers, Database Schema & Login Page (2026-12-12)
+- **Created `services/admin-api` (Express 5 + TypeScript + Zod, port `4102`):**
+  - `services/admin-api/src/config.ts`: Env schema + `assertIdentityModeAllowed` startup guard (refuses `allowlist_sub` if `LIVE_MONEY_MODE=true` or `activeStaffCount > 1`).
+  - `services/admin-api/migrations/001_staff_schema.sql` & `src/db/migrate.ts`: Optional PostgreSQL `staff` schema with immutable `staff_audit_logs` trigger.
+  - `services/admin-api/src/main.ts`: `X-Robots-Tag: noindex, nofollow`, `X-Frame-Options: DENY`, `Cache-Control: no-store`, `/robots.txt`, `/health`, `/health/live`.
+- **Configured `apps/admin` (Next.js 16.4.6, port `3001`):**
+  - `apps/admin/next.config.ts`: Strict CSP (`default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `form-action 'self' https://accounts.google.com`), `X-Robots-Tag: noindex, nofollow`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, HSTS in production.
+  - `apps/admin/src/app/robots.ts`: `Disallow: /`.
+  - `apps/admin/src/app/login/page.tsx` & `src/components/admin-login-card.tsx`: Minimal dark/light `/login` page with Google-branded "Sign in with Google" button, monitoring notice, and all required UI states (`idle`, `loading`, `redirecting`, `denied`, `rate_limited`, `suspended`, `invite_invalid`, `maintenance`, `google_unreachable`, `passkey_required`, `enrollment_required`).
+- **Verification:** `admin-api` typecheck/build, `admin` typecheck/build, and `pnpm secret-check` passed (`exit 0`).
+
+---
+
+## Phase 2 — Google OIDC, PKCE, JWKS Verification & `sub` Binding (2026-12-12)
+- **Database alignment:** Because Adzunova currently runs **MongoDB** and **Cloudflare R2** in production/dev, added a `StaffStore` port (`services/admin-api/src/domain/staff-store.ts`) with:
+  - `MongoStaffStore` (`services/admin-api/src/infrastructure/mongo-staff-store.ts`) targeting isolated database `adzunova_admin` (`ADMIN_MONGODB_DB_NAME`), separate from `adzunova_identity`.
+  - `MemoryStaffStore` (`services/admin-api/src/infrastructure/memory-staff-store.ts`) for fast isolated tests.
+- **Google OIDC + PKCE (`services/admin-api/src/auth/google-oidc.ts`):**
+  - `createPkcePair()` (`S256`), 5-minute signed `preLoginToken` (`state`, `nonce`, `codeVerifier`, `inviteToken`), `buildGoogleAuthorizationUrl()` (`openid email profile`, `prompt=select_account`), `exchangeGoogleCode()` (discards Google access/refresh tokens), and `verifyGoogleIdToken()` via `jose` + Google JWKS.
+- **Login Policy (`services/admin-api/src/auth/login-policy.ts`):**
+  - Enforces `workspace_domain` (`hd === allowedGoogleDomain`) vs `allowlist_sub`.
+  - Single-use invitation binding on first login, strict `sub`-only matching on subsequent logins, `SUSPENDED` blocking, `ENROLLMENT_REQUIRED` / `MFA_PENDING` session creation, and SHA-256 hash-chained `staff_audit_logs`.
+- **`apps/admin` OAuth Proxy Routes:**
+  - `apps/admin/src/app/api/auth/google/init/route.ts` & `callback/route.ts` using `__Host-admin_prelogin` / `__Host-admin_mfa` cookies in production.
+- **Verification:** `services/admin-api/tests/google-oidc.test.ts` (5/5 passed), typechecks, builds, and `pnpm secret-check` passed (`exit 0`).
+
+---
+
+## Phase 3 — WebAuthn Passkeys, Active Sessions & Step-Up (2026-12-12)
+- **Packages installed:** `@simplewebauthn/server` in `services/admin-api` and `@simplewebauthn/browser` in `apps/admin`.
+- **Store extensions:** Extended `StaffStore`, `MemoryStaffStore`, and `MongoStaffStore` (`services/admin-api/src/domain/staff-store.ts`, `src/infrastructure/mongo-staff-store.ts`, `src/infrastructure/memory-staff-store.ts`) for:
+  - `staff_webauthn_credentials` (credential ID, binary publicKey, signature counter, transports, hardware key flag, label).
+  - `staff_webauthn_challenges` (single-use atomic `findOneAndUpdate` challenge consumption).
+  - `staff_sessions` (idle/absolute expiry, step-up window, concurrent session listing, single & global revocation).
+- **WebAuthn & Session Service (`services/admin-api/src/auth/webauthn-service.ts`):**
+  - `RP_ID` scoped to `ADMIN_WEBAUTHN_RP_ID`, `userVerification: 'required'`, counter updates on assertion.
+  - Enforces minimum **2** enrolled passkeys before activating `PENDING_ENROLLMENT` staff accounts.
+  - Rotates `MFA_PENDING`/`ENROLLMENT_REQUIRED` token into an `ACTIVE` session (15m idle, 8h absolute, max 2 concurrent sessions — evicts oldest on 3rd login) and grants 5-minute `stepUpUntil`.
+- **Admin API & Proxy Routes:**
+  - `services/admin-api/src/main.ts`: `/internal/auth/session/introspect`, `/internal/auth/webauthn/register/{options,verify}`, `/internal/auth/webauthn/auth/{options,verify}`, `/internal/auth/logout`.
+  - `apps/admin/src/app/api/auth/*`: `session`, `logout`, `webauthn/register/{options,verify}`, `webauthn/auth/{options,verify}` using `__Host-admin_session` in production.
+- **Admin UI:**
+  - `apps/admin/src/app/enroll/page.tsx` (`0/2` -> `2/2` passkey enrollment).
+  - `apps/admin/src/app/challenge/page.tsx` (passkey login challenge).
+  - `apps/admin/src/app/page.tsx` & `src/components/admin-console-shell.tsx` (server-protected console overview with Step-Up refresh, Sign Out, Sign Out Everywhere).
+- **Verification:** `services/admin-api` tests (**8/8 passed** across `google-oidc.test.ts` and `webauthn-sessions.test.ts`), `admin-api` typecheck/build, `admin` typecheck/build, and `pnpm secret-check` all exited `0`.
+
+---
+
+## Phase 4 — Bootstrap CLI, Dual-Approval Invitations, Recovery Codes & Break-Glass (2026-12-12)
+- **Store extensions:** Added `staff_bootstrap_state`, `staff_recovery_codes`, `staff_break_glass`, and invitation approval fields (`requiresDualApproval`, `approvedBy`) to `StaffStore`, `MemoryStaffStore`, and `MongoStaffStore`.
+- **Governance Service (`services/admin-api/src/auth/governance-service.ts`):**
+  - `generateBootstrapInvite`: Issues one-time 15-minute `SUPER_ADMIN` link and refuses execution once `disabled === true`, `completedAt != null`, or any active staff exists (`BOOTSTRAP_PERMANENTLY_DISABLED`).
+  - `completeRegistrationChallenge` auto-calls `completeBootstrap` when the first Super Admin finishes enrolling their 2nd passkey.
+  - `createStaffInvitation` & `approveStaffInvitation`: Enforces dual approval for privileged roles (`SUPER_ADMIN`, `SECURITY_ADMIN`, `FINANCE_APPROVER`, `FINANCE_CONTROLLER`) and blocks self-approval (`SELF_APPROVAL_FORBIDDEN`).
+  - `issueRecoveryCodes` & `consumeRecoveryCodeLogin`: Generates 8 single-use `XXXX-XXXX-XXXX` codes (stored SHA-256 hashed) and rejects replay.
+  - `activateBreakGlass`: Verifies both offline custodian shares via timing-safe comparison, creates a 2-hour `BREAK_GLASS` session + incident ID, and logs `ADMIN_BREAK_GLASS_ACTIVATED`.
+- **CLI & Routes:**
+  - `services/admin-api/src/cli/bootstrap-admin.ts` (`pnpm --filter @adzunova/admin-api bootstrap -- --email <email>`).
+  - Internal endpoints in `services/admin-api/src/main.ts` (`/internal/admin/invitations`, `/internal/admin/invitations/approve`, `/internal/auth/recovery-codes/{generate,verify}`, `/internal/auth/break-glass/activate`).
+  - `apps/admin`: `/recovery/break-glass` page, `/api/auth/break-glass`, `/api/auth/recovery-codes`.
+- **Verification:** `services/admin-api` tests (**12/12 passed**), `admin-api` typecheck/build, `admin` typecheck/build, and `pnpm secret-check` all exited `0`.
+
+---
+
+## Phase 5 — `/security` Page, Passkey/Session Management & Security Alerts (2026-12-12)
+- **Security Alert Dispatcher (`services/admin-api/src/notifications/security-alerts.ts`):**
+  - Routes `ADMIN_BREAK_GLASS_ACTIVATED` alerts to both `security@adzunova.tech` and `admin@adzunova.tech`, and passkey/recovery/invite events to `security@adzunova.tech`.
+- **Passkey & Session Management (`services/admin-api`):**
+  - `revokeStaffPasskeyWithPolicy` in `governance-service.ts` blocks revoking a passkey if fewer than 2 active passkeys would remain (`MIN_TWO_PASSKEYS_REQUIRED`), requires step-up authentication, logs `ADMIN_PASSKEY_REVOKED`, and dispatches a security alert.
+  - Added `/internal/auth/security/summary`, `/internal/auth/security/sessions/revoke`, and `/internal/auth/security/passkeys/revoke` in `services/admin-api/src/main.ts`.
+- **`apps/admin` `/security` UI & Proxy Routes:**
+  - `apps/admin/src/app/security/page.tsx` & `src/components/admin-security-panel.tsx`: Passkeys list (Add Passkey / Revoke), Active Sessions list (Revoke), Recovery Code regeneration (one-time display), and Step-Up refresh.
+  - Linked `/security` from `AdminConsoleShell`.
+- **Verification:** `services/admin-api` tests (**14/14 passed**), `admin-api` typecheck/build, `admin` typecheck/build, and `pnpm secret-check` all exited `0`.
+
+---
+
+## Phase 6 — Hardening, Rate Limiting, Audit Integrity & Deployment Runbook (2026-12-12)
+- **Rate Limiting (`services/admin-api/src/middleware/rate-limit.ts`):**
+  - Added sliding-window IP rate limiter (`20 req / 60s`) on `/internal/auth/google/init`, `/internal/auth/google/callback`, `/internal/auth/recovery-codes/verify`, and `/internal/auth/break-glass/activate`, returning `429` (`errorCode: 'rate_limited'`).
+- **Audit Integrity (`services/admin-api/src/auth/audit-integrity.ts`):**
+  - Added `verifyAuditLogChain` to validate sequential `seq`, `prevHash`, and SHA-256 `entryHash` across `staff_audit_logs` and detect tampering.
+- **Env Templates & Deployment Runbook:**
+  - `services/admin-api/.env.example`
+  - `apps/admin/.env.example`
+  - `docs/admin/admin-gateway-deploy.md` (Google Cloud Console `Adzunova Admin Login`, Cloudflare DNS/Access/WAF, Render `adzunova-admin-api` & `adzunova-admin`, and one-time bootstrap steps).
+- **Verification:** `services/admin-api` tests (**17/17 passed** across 5 test files), `admin-api` typecheck/build, `admin` typecheck/build, and `pnpm secret-check` all exited `0`.
