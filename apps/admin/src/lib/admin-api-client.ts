@@ -3,6 +3,7 @@ export const ADMIN_API_URL =
 
 export const ADMIN_INTERNAL_API_SECRET =
   process.env.ADMIN_INTERNAL_API_SECRET?.trim() ||
+  process.env.AUTH_SESSION_SECRET?.trim() ||
   'dev-only-admin-internal-secret-change-in-prod-32c';
 
 export async function callAdminApi<T>(

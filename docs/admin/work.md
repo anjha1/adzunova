@@ -107,3 +107,14 @@
   - `apps/admin/.env.example`
   - `docs/admin/admin-gateway-deploy.md` (Google Cloud Console `Adzunova Admin Login`, Cloudflare DNS/Access/WAF, Render `adzunova-admin-api` & `adzunova-admin`, and one-time bootstrap steps).
 - **Verification:** `services/admin-api` tests (**17/17 passed** across 5 test files), `admin-api` typecheck/build, `admin` typecheck/build, and `pnpm secret-check` all exited `0`.
+
+---
+
+## Env Alignment Update (2026-12-12)
+- Updated `services/admin-api/src/config.ts` and `apps/admin/src/lib/admin-api-client.ts` to reuse existing repository variables:
+  - `PORT` (Render automatic port binding) with fallback to `ADMIN_API_PORT` (`4102`).
+  - `MONGODB_URI` (same Atlas URI, isolated `adzunova_admin` DB).
+  - `AUTH_SESSION_SECRET` (reused for both `sessionSecret` and `internalApiSecret` unless `ADMIN_SESSION_SECRET` / `ADMIN_INTERNAL_API_SECRET` override it).
+  - `ADMIN_ORIGIN` defaults to `https://admin.adzunova.tech` in production (`ADMIN_WEBAUTHN_RP_ID` and `ADMIN_WEBAUTHN_ORIGIN` auto-derive from `ADMIN_ORIGIN`).
+  - `RAZORPAY_MODE === 'live'` also triggers the `allowlist_sub` startup guard.
+- Re-verified: `17/17` tests, typechecks, builds, and `pnpm secret-check` all passed (`exit 0`).
