@@ -5,6 +5,7 @@ export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => ({}))) as {
     email?: string;
     otpCode?: string;
+    resetToken?: string;
     newPassword?: string;
   };
   const forwardedFor = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
@@ -16,6 +17,7 @@ export async function POST(req: NextRequest) {
       body: {
         email: body.email,
         otpCode: body.otpCode,
+        resetToken: body.resetToken,
         newPassword: body.newPassword,
         ipAddress: forwardedFor || 'unknown',
       },

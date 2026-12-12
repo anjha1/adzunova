@@ -2,8 +2,12 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Adzunova Admin Gateway',
+  title: 'Adzunova Operations Portal',
   description: 'Restricted staff access gateway for Adzunova.',
+  icons: {
+    icon: '/favicon/logo/favicon-32x32.png',
+    apple: '/favicon/logo/apple-touch-icon.png',
+  },
   robots: {
     index: false,
     follow: false,

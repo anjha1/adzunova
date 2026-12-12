@@ -131,3 +131,17 @@
   - Upgraded `apps/admin/src/app/globals.css` and `src/components/admin-login-card.tsx` to match Adzunova's dark-first enterprise portal design (Continue with Google + Staff Email + Password + Show/Hide + Forgot password? + inline 6-digit OTP verification step).
   - Added `apps/admin/src/app/forgot-password/page.tsx` and `/api/auth/password/{login,verify-otp,forgot,reset}` route handlers.
 - **Verification:** `services/admin-api` tests (**18/18 passed**), `admin-api` typecheck/build, `admin` typecheck/build, and `pnpm secret-check` all exited `0`.
+
+---
+
+## Official Branding, SMTP OTP Fallback & 3-Step Forgot Password Alignment (2026-12-12)
+- **Official Adzunova Logos (`apps/admin`):**
+  - Copied `apps/web/public/favicon/logo/*` into `apps/admin/public/favicon/logo/`.
+  - Added `apps/admin/src/components/admin-logo.tsx` using the exact theme-aware official Adzunova logos (`/favicon/logo/android-chrome-192x192.png` and `/favicon/logo/android-chrome-w-192x192.png`).
+  - Updated `apps/admin/src/app/layout.tsx` icons and `admin-login-card.tsx` to use `<AdminLogo />`.
+- **SMTP Fallback & Error Logging (`services/admin-api`):**
+  - Installed `nodemailer` and updated `services/admin-api/src/notifications/email-otp-service.ts` to try Brevo HTTP API first (`BREVO_API_KEY`) and fall back to SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `OTP_FROM`) automatically.
+- **3-Step Forgot Password Matching `/auth/creator/forgot-password`:**
+  - Added `verifyPasswordResetOtp` (`POST /internal/auth/password/verify-reset-otp` returning a 10-minute `resetToken`) in `services/admin-api/src/auth/password-auth-service.ts` and `apps/admin/src/app/api/auth/password/verify-reset-otp/route.ts`.
+  - Upgraded `apps/admin/src/app/forgot-password/page.tsx` to the 3-step flow (`EMAIL` -> `VERIFY_OTP` with 60s resend countdown -> `NEW_PASSWORD` with live password strength meter & confirm password -> `SUCCESS` auto-redirect).
+- **Verification:** `services/admin-api` tests (**18/18 passed**), `admin-api` typecheck/build, `admin` typecheck/build (28 routes/workers), and `pnpm secret-check` all exited `0`.

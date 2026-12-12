@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { AdminLogo } from '@/components/admin-logo';
 
 export type LoginUiState =
   | 'idle'
@@ -114,6 +115,9 @@ export function AdminLoginCard({
           setUiState('rate_limited');
         } else if (data.errorCode === 'suspended') {
           setUiState('suspended');
+        } else if (res.status === 503 || data.errorCode === 'email_unavailable') {
+          setUiState('idle');
+          setInlineError('Email OTP delivery failed. Check BREVO_API_KEY / SMTP config on admin-api.');
         } else {
           setUiState('idle');
           setInlineError('Invalid staff email or password.');
@@ -164,19 +168,13 @@ export function AdminLoginCard({
           'radial-gradient(circle at 50% 0%, rgba(99, 57, 249, 0.14), transparent 55%), var(--bg-canvas)',
       }}
     >
-      <div className="mb-6 flex flex-col items-center text-center">
-        <div className="mb-3 flex items-center gap-2.5">
-          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L2 20H7.5L12 11.5L16.5 20H22L12 2Z" fill="currentColor" />
-            <circle cx="12" cy="17.5" r="2" fill="#8b5cf6" />
-          </svg>
-          <span className="text-lg font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            Adzunova
-          </span>
+      <div className="mb-7 flex flex-col items-center text-center">
+        <div className="mb-4">
+          <AdminLogo size={40} />
         </div>
 
         <span
-          className="rounded-full border px-3.5 py-1 text-xs font-medium"
+          className="rounded-full border px-3 py-1 text-xs font-bold"
           style={{
             backgroundColor: 'var(--accent-pill-bg)',
             borderColor: 'var(--accent-pill-border)',
@@ -188,12 +186,12 @@ export function AdminLoginCard({
 
         <h1
           id="admin-gateway-heading"
-          className="mt-4 text-3xl font-bold tracking-tight"
+          className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl"
           style={{ color: 'var(--text-primary)' }}
         >
           Welcome Back
         </h1>
-        <p className="mt-1.5 max-w-sm text-sm" style={{ color: 'var(--text-secondary)' }}>
+        <p className="mt-2 max-w-sm text-sm" style={{ color: 'var(--text-secondary)' }}>
           Authorized personnel only. Activity is monitored and passkey-verified.
         </p>
       </div>

@@ -5,6 +5,7 @@ import {
   initiatePasswordLogin,
   requestPasswordResetOtp,
   verifyPasswordLoginOtp,
+  verifyPasswordResetOtp,
 } from '../src/auth/password-auth-service';
 import { loadConfig } from '../src/config';
 import { MemoryStaffStore } from '../src/infrastructure/memory-staff-store';
@@ -60,23 +61,36 @@ describe('Password + Email OTP + Forgot Password Admin Auth', () => {
     expect(sentOtps).toHaveLength(1);
     expect(sentOtps[0].purpose).toBe('PASSWORD_RESET');
 
+    // Verify reset OTP -> returns resetToken
+    const resetOtpVerified = await verifyPasswordResetOtp({
+      email: 'admin@adzunova.tech',
+      otpCode: sentOtps[0].code,
+      ipHash: 'ip_1',
+      store,
+      config,
+    });
+    expect(resetOtpVerified.ok).toBe(true);
+    if (!resetOtpVerified.ok) throw new Error('Expected resetToken');
+
     // Short password rejected
     const weakReset = await completePasswordReset({
       email: 'admin@adzunova.tech',
-      otpCode: sentOtps[0].code,
+      resetToken: resetOtpVerified.resetToken,
       newPassword: 'short',
       ipHash: 'ip_1',
       store,
+      config,
     });
     expect(weakReset.ok).toBe(false);
 
     // Valid password reset succeeds and revokes old session
     const resetRes = await completePasswordReset({
       email: 'admin@adzunova.tech',
-      otpCode: sentOtps[0].code,
+      resetToken: resetOtpVerified.resetToken,
       newPassword: 'VeryStrongAdminPassword#2026',
       ipHash: 'ip_1',
       store,
+      config,
     });
     expect(resetRes).toEqual({ ok: true });
     expect(store.sessions.get('old_sess_1')?.state).toBe('REVOKED');

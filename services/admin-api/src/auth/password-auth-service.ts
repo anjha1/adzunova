@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
+import { jwtVerify, SignJWT } from 'jose';
 import type { AdminApiConfig } from '../config';
 import type { AdminOtpPurpose, StaffStore } from '../domain/staff-store';
 import type { AdminEmailSender } from '../notifications/email-otp-service';
@@ -245,18 +246,14 @@ export async function requestPasswordResetOtp(opts: {
   });
 }
 
-export async function completePasswordReset(opts: {
+export async function verifyPasswordResetOtp(opts: {
   email: string;
   otpCode: string;
-  newPassword: string;
   ipHash: string;
   store: StaffStore;
+  config: AdminApiConfig;
   now?: Date;
-}): Promise<{ ok: true } | { ok: false; error: string }> {
-  if (opts.newPassword.length < 12) {
-    return { ok: false, error: 'Admin password must be at least 12 characters long.' };
-  }
-
+}): Promise<{ ok: true; resetToken: string } | { ok: false; error: string }> {
   const now = opts.now ?? new Date();
   const verification = await verifyOtp({
     email: opts.email,
@@ -270,14 +267,88 @@ export async function completePasswordReset(opts: {
     return { ok: false, error: 'Invalid or expired verification code.' };
   }
 
-  const passwordHash = await bcrypt.hash(opts.newPassword, 12);
-  await opts.store.setStaffPasswordHash(verification.staffId, passwordHash, now);
-  await opts.store.revokeAllSessions(verification.staffId, now);
+  const key = new TextEncoder().encode(opts.config.sessionSecret);
+  const resetToken = await new SignJWT({
+    staffId: verification.staffId,
+    email: opts.email.toLowerCase(),
+  })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setIssuedAt()
+    .setExpirationTime('10m')
+    .setIssuer('adzunova-admin-gateway')
+    .setAudience('adzunova-admin-pw-reset')
+    .sign(key);
+
   await opts.store.appendAuditLog({
     actorStaffId: verification.staffId,
-    action: 'ADMIN_PASSWORD_RESET_COMPLETED',
+    action: 'ADMIN_PASSWORD_RESET_OTP_VERIFIED',
     targetType: 'staff_account',
     targetId: verification.staffId,
+    ipHash: opts.ipHash,
+  });
+
+  return { ok: true, resetToken };
+}
+
+export async function completePasswordReset(opts: {
+  email: string;
+  otpCode?: string;
+  resetToken?: string;
+  newPassword: string;
+  ipHash: string;
+  store: StaffStore;
+  config?: AdminApiConfig;
+  now?: Date;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (opts.newPassword.length < 12) {
+    return { ok: false, error: 'Admin password must be at least 12 characters long.' };
+  }
+
+  const now = opts.now ?? new Date();
+  let staffId: string | null = null;
+
+  if (opts.resetToken && opts.config) {
+    try {
+      const key = new TextEncoder().encode(opts.config.sessionSecret);
+      const { payload } = await jwtVerify(opts.resetToken, key, {
+        issuer: 'adzunova-admin-gateway',
+        audience: 'adzunova-admin-pw-reset',
+      });
+      if (
+        typeof payload.staffId === 'string' &&
+        typeof payload.email === 'string' &&
+        payload.email === opts.email.toLowerCase()
+      ) {
+        staffId = payload.staffId;
+      }
+    } catch {
+      return { ok: false, error: 'Reset session expired. Please request a new code.' };
+    }
+  } else if (opts.otpCode) {
+    const verification = await verifyOtp({
+      email: opts.email,
+      purpose: 'PASSWORD_RESET',
+      otpCode: opts.otpCode,
+      store: opts.store,
+      now,
+    });
+    if (verification.ok) {
+      staffId = verification.staffId;
+    }
+  }
+
+  if (!staffId) {
+    return { ok: false, error: 'Invalid or expired verification code.' };
+  }
+
+  const passwordHash = await bcrypt.hash(opts.newPassword, 12);
+  await opts.store.setStaffPasswordHash(staffId, passwordHash, now);
+  await opts.store.revokeAllSessions(staffId, now);
+  await opts.store.appendAuditLog({
+    actorStaffId: staffId,
+    action: 'ADMIN_PASSWORD_RESET_COMPLETED',
+    targetType: 'staff_account',
+    targetId: staffId,
     ipHash: opts.ipHash,
   });
 

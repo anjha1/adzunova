@@ -38,6 +38,7 @@ import {
   initiatePasswordLogin,
   requestPasswordResetOtp,
   verifyPasswordLoginOtp,
+  verifyPasswordResetOtp,
 } from './auth/password-auth-service';
 import {
   completeAuthenticationChallenge,
@@ -321,27 +322,57 @@ export function createAdminApp(
     return res.json({ ok: true });
   });
 
-  app.post('/internal/auth/password/reset', requireInternalSecret, authRateLimiter, async (req, res) => {
+  app.post('/internal/auth/password/verify-reset-otp', requireInternalSecret, authRateLimiter, async (req, res) => {
     const parsed = z
       .object({
         email: z.string().email(),
         otpCode: z.string().min(6).max(6),
-        newPassword: z.string().min(12).max(200),
         ipAddress: z.string().optional(),
       })
       .safeParse(req.body ?? {});
     if (!parsed.success) {
+      return res.status(400).json({ error: 'Please enter a valid 6-digit code.' });
+    }
+
+    const result = await verifyPasswordResetOtp({
+      email: parsed.data.email,
+      otpCode: parsed.data.otpCode,
+      ipHash: hashOpaqueToken(parsed.data.ipAddress || 'unknown'),
+      store: opts.store,
+      config,
+    });
+
+    if (!result.ok) {
+      return res.status(400).json({ error: result.error });
+    }
+
+    return res.json({ ok: true, resetToken: result.resetToken });
+  });
+
+  app.post('/internal/auth/password/reset', requireInternalSecret, authRateLimiter, async (req, res) => {
+    const parsed = z
+      .object({
+        email: z.string().email(),
+        otpCode: z.string().min(6).max(6).optional(),
+        resetToken: z.string().min(10).optional(),
+        newPassword: z.string().min(12).max(200),
+        ipAddress: z.string().optional(),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success || (!parsed.data.otpCode && !parsed.data.resetToken)) {
       return res.status(400).json({
-        error: 'Valid email, 6-digit code, and password (min 12 characters) required.',
+        error: 'Valid email, verification, and password (min 12 characters) required.',
       });
     }
 
     const result = await completePasswordReset({
       email: parsed.data.email,
       otpCode: parsed.data.otpCode,
+      resetToken: parsed.data.resetToken,
       newPassword: parsed.data.newPassword,
       ipHash: hashOpaqueToken(parsed.data.ipAddress || 'unknown'),
       store: opts.store,
+      config,
     });
 
     if (!result.ok) {
