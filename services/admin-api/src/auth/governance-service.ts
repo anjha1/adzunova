@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
 import type { AdminApiConfig } from '../config';
 import type { StaffAccount, StaffSessionRecord, StaffStore } from '../domain/staff-store';
 import { hashOpaqueToken } from './login-policy';
@@ -58,6 +59,49 @@ export async function generateBootstrapInvite(opts: {
 
   const inviteUrl = `${opts.adminOrigin.replace(/\/$/, '')}/login?invite=${encodeURIComponent(rawToken)}`;
   return { inviteUrl, expiresAt };
+}
+
+export async function bootstrapSuperAdminWithPassword(opts: {
+  email: string;
+  password: string;
+  displayName?: string;
+  store: StaffStore;
+  now?: Date;
+}): Promise<{ staffId: string; email: string }> {
+  const now = opts.now ?? new Date();
+  const state = await opts.store.getBootstrapState();
+  const activeCount = await opts.store.countActiveStaff();
+
+  if (state?.disabled || state?.completedAt || activeCount > 0) {
+    throw new Error('BOOTSTRAP_PERMANENTLY_DISABLED');
+  }
+
+  const normalizedEmail = opts.email.trim().toLowerCase();
+  const existing = await opts.store.findAccountByEmail(normalizedEmail);
+  if (existing) {
+    throw new Error('STAFF_ACCOUNT_ALREADY_EXISTS');
+  }
+
+  const passwordHash = await bcrypt.hash(opts.password, 12);
+  const staffId = crypto.randomUUID();
+  await opts.store.createStaffAccount({
+    id: staffId,
+    email: normalizedEmail,
+    displayName: opts.displayName?.trim() || 'Super Admin',
+    primaryRole: 'SUPER_ADMIN',
+    status: 'PENDING_ENROLLMENT',
+  });
+  await opts.store.setStaffPasswordHash(staffId, passwordHash, now);
+  await opts.store.completeBootstrap(now);
+  await opts.store.appendAuditLog({
+    actorStaffId: staffId,
+    action: 'ADMIN_BOOTSTRAP_PASSWORD_CREATED',
+    targetType: 'staff_account',
+    targetId: staffId,
+    metadata: { email: normalizedEmail },
+  });
+
+  return { staffId, email: normalizedEmail };
 }
 
 export async function createStaffInvitation(opts: {
