@@ -118,3 +118,16 @@
   - `ADMIN_ORIGIN` defaults to `https://admin.adzunova.tech` in production (`ADMIN_WEBAUTHN_RP_ID` and `ADMIN_WEBAUTHN_ORIGIN` auto-derive from `ADMIN_ORIGIN`).
   - `RAZORPAY_MODE === 'live'` also triggers the `allowlist_sub` startup guard.
 - Re-verified: `17/17` tests, typechecks, builds, and `pnpm secret-check` all passed (`exit 0`).
+
+---
+
+## Enterprise Login UI, Email+Password, OTP & Forgot Password Upgrade (2026-12-12)
+- **Backend (`services/admin-api`):**
+  - Installed `bcryptjs` and extended `StaffStore`, `MemoryStaffStore`, and `MongoStaffStore` with `passwordHash` on `staff_accounts` and `staff_email_otps` (`LOGIN_OTP`, `PASSWORD_RESET`).
+  - Added `services/admin-api/src/notifications/email-otp-service.ts` (`BrevoAdminEmailSender` using `BREVO_API_KEY` / `BREVO_SENDER_EMAIL` / `BREVO_SENDER_NAME`).
+  - Added `services/admin-api/src/auth/password-auth-service.ts` (`initiatePasswordLogin`, `verifyPasswordLoginOtp`, `requestPasswordResetOtp`, `completePasswordReset` with min 12-char password, 5-attempt max, 5-min TTL, anti-enumeration generic responses, session revocation on reset, and routing to Passkey `/enroll` or `/challenge`).
+  - Exposed rate-limited internal endpoints: `/internal/auth/password/login`, `/internal/auth/password/verify-otp`, `/internal/auth/password/forgot`, `/internal/auth/password/reset`.
+- **Frontend (`apps/admin`):**
+  - Upgraded `apps/admin/src/app/globals.css` and `src/components/admin-login-card.tsx` to match Adzunova's dark-first enterprise portal design (Continue with Google + Staff Email + Password + Show/Hide + Forgot password? + inline 6-digit OTP verification step).
+  - Added `apps/admin/src/app/forgot-password/page.tsx` and `/api/auth/password/{login,verify-otp,forgot,reset}` route handlers.
+- **Verification:** `services/admin-api` tests (**18/18 passed**), `admin-api` typecheck/build, `admin` typecheck/build, and `pnpm secret-check` all exited `0`.

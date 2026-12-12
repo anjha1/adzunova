@@ -25,10 +25,20 @@ import {
   SlidingWindowRateLimiter,
 } from './middleware/rate-limit';
 import {
+  BrevoAdminEmailSender,
+  type AdminEmailSender,
+} from './notifications/email-otp-service';
+import {
   ConsoleSecurityAlertSink,
   dispatchSecurityAlert,
   type SecurityAlertSink,
 } from './notifications/security-alerts';
+import {
+  completePasswordReset,
+  initiatePasswordLogin,
+  requestPasswordResetOtp,
+  verifyPasswordLoginOtp,
+} from './auth/password-auth-service';
 import {
   completeAuthenticationChallenge,
   completeRegistrationChallenge,
@@ -51,9 +61,16 @@ function timingSafeSecretMatch(provided: string | undefined, expected: string): 
 
 export function createAdminApp(
   config: AdminApiConfig,
-  opts: { pool?: Pool; store: StaffStore; dbConnected?: boolean; alertSink?: SecurityAlertSink }
+  opts: {
+    pool?: Pool;
+    store: StaffStore;
+    dbConnected?: boolean;
+    alertSink?: SecurityAlertSink;
+    emailSender?: AdminEmailSender;
+  }
 ): Express {
   const alertSink = opts.alertSink ?? new ConsoleSecurityAlertSink();
+  const emailSender = opts.emailSender ?? new BrevoAdminEmailSender();
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '64kb' }));
@@ -220,6 +237,118 @@ export function createAdminApp(
       nextStep: outcome.nextStep,
       sessionToken: outcome.sessionToken,
     });
+  });
+
+  app.post('/internal/auth/password/login', requireInternalSecret, authRateLimiter, async (req, res) => {
+    const parsed = z
+      .object({
+        email: z.string().email(),
+        password: z.string().min(1).max(200),
+        ipAddress: z.string().optional(),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ errorCode: 'invalid_credentials' });
+    }
+
+    const result = await initiatePasswordLogin({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      ipHash: hashOpaqueToken(parsed.data.ipAddress || 'unknown'),
+      store: opts.store,
+      emailSender,
+    });
+
+    if (!result.ok) {
+      return res.status(result.errorCode === 'email_unavailable' ? 503 : 401).json({
+        errorCode: result.errorCode,
+      });
+    }
+
+    return res.json({ ok: true, otpRequired: true });
+  });
+
+  app.post('/internal/auth/password/verify-otp', requireInternalSecret, authRateLimiter, async (req, res) => {
+    const parsed = z
+      .object({
+        email: z.string().email(),
+        otpCode: z.string().min(6).max(6),
+        ipAddress: z.string().optional(),
+        userAgent: z.string().optional(),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ errorCode: 'invalid_otp' });
+    }
+
+    const result = await verifyPasswordLoginOtp({
+      email: parsed.data.email,
+      otpCode: parsed.data.otpCode,
+      ipHash: hashOpaqueToken(parsed.data.ipAddress || 'unknown'),
+      userAgent: parsed.data.userAgent,
+      store: opts.store,
+      config,
+    });
+
+    if (!result.ok) {
+      return res.status(401).json({ errorCode: result.errorCode });
+    }
+
+    return res.json({
+      nextStep: result.nextStep,
+      sessionToken: result.sessionToken,
+    });
+  });
+
+  app.post('/internal/auth/password/forgot', requireInternalSecret, authRateLimiter, async (req, res) => {
+    const parsed = z
+      .object({
+        email: z.string().email(),
+        ipAddress: z.string().optional(),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.json({ ok: true });
+    }
+
+    await requestPasswordResetOtp({
+      email: parsed.data.email,
+      ipHash: hashOpaqueToken(parsed.data.ipAddress || 'unknown'),
+      store: opts.store,
+      emailSender,
+    });
+
+    return res.json({ ok: true });
+  });
+
+  app.post('/internal/auth/password/reset', requireInternalSecret, authRateLimiter, async (req, res) => {
+    const parsed = z
+      .object({
+        email: z.string().email(),
+        otpCode: z.string().min(6).max(6),
+        newPassword: z.string().min(12).max(200),
+        ipAddress: z.string().optional(),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: 'Valid email, 6-digit code, and password (min 12 characters) required.',
+      });
+    }
+
+    const result = await completePasswordReset({
+      email: parsed.data.email,
+      otpCode: parsed.data.otpCode,
+      newPassword: parsed.data.newPassword,
+      ipHash: hashOpaqueToken(parsed.data.ipAddress || 'unknown'),
+      store: opts.store,
+    });
+
+    if (!result.ok) {
+      return res.status(400).json({ error: result.error });
+    }
+
+    return res.json({ ok: true });
   });
 
   app.post('/internal/auth/session/introspect', requireInternalSecret, async (req, res) => {

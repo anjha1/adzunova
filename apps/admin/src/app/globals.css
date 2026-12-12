@@ -1,42 +1,52 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --border-subtle: #cbd5e1;
-  --accent-primary: #1d4ed8;
-  --danger-bg: #fef2f2;
-  --danger-border: #fecaca;
-  --danger-text: #991b1b;
-  --warn-bg: #fffbeb;
-  --warn-border: #fde68a;
-  --warn-text: #92400e;
-  --google-btn-bg: #ffffff;
-  --google-btn-text: #1f1f1f;
-  --google-btn-border: #747775;
+  --bg-canvas: #060913;
+  --bg-surface: #0d111c;
+  --bg-subtle: #141a29;
+  --bg-input: #171d2c;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --border-subtle: #1f293d;
+  --accent-primary: #6339f9;
+  --accent-hover: #734dff;
+  --accent-pill-bg: rgba(99, 57, 249, 0.14);
+  --accent-pill-border: rgba(139, 92, 246, 0.35);
+  --accent-pill-text: #a78bfa;
+  --danger-bg: rgba(127, 29, 29, 0.35);
+  --danger-border: rgba(248, 113, 113, 0.35);
+  --danger-text: #fecaca;
+  --warn-bg: rgba(120, 53, 15, 0.35);
+  --warn-border: rgba(251, 191, 36, 0.35);
+  --warn-text: #fde68a;
+  --google-btn-bg: #151b2a;
+  --google-btn-text: #f1f5f9;
+  --google-btn-border: #28324a;
 }
 
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: light) {
   :root {
-    --bg-canvas: #090d16;
-    --bg-surface: #111827;
-    --bg-subtle: #1e293b;
-    --text-primary: #f8fafc;
-    --text-secondary: #cbd5e1;
-    --border-subtle: #334155;
-    --accent-primary: #60a5fa;
-    --danger-bg: #450a0a;
-    --danger-border: #991b1b;
-    --danger-text: #fecaca;
-    --warn-bg: #451a03;
-    --warn-border: #92400e;
-    --warn-text: #fde68a;
-    --google-btn-bg: #131314;
-    --google-btn-text: #e3e3e3;
-    --google-btn-border: #8e918f;
+    --bg-canvas: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --bg-input: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --border-subtle: #cbd5e1;
+    --accent-primary: #5b21b6;
+    --accent-hover: #6d28d9;
+    --accent-pill-bg: rgba(91, 33, 182, 0.08);
+    --accent-pill-border: rgba(91, 33, 182, 0.25);
+    --accent-pill-text: #5b21b6;
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+    --danger-text: #991b1b;
+    --warn-bg: #fffbeb;
+    --warn-border: #fde68a;
+    --warn-text: #92400e;
+    --google-btn-bg: #ffffff;
+    --google-btn-text: #1f1f1f;
+    --google-btn-border: #cbd5e1;
   }
 }
 

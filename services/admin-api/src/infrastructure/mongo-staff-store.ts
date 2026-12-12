@@ -1,11 +1,13 @@
 import crypto from 'node:crypto';
 import { Binary, type Db } from 'mongodb';
 import type {
+  AdminOtpPurpose,
   StaffAccount,
   StaffAuditEntryInput,
   StaffAuditLogRecord,
   StaffBootstrapState,
   StaffBreakGlassConfig,
+  StaffEmailOtpRecord,
   StaffIdentity,
   StaffInvitation,
   StaffRecoveryCode,
@@ -43,6 +45,7 @@ export class MongoStaffStore implements StaffStore {
       this.db.collection('staff_webauthn_credentials').createIndex({ staffId: 1, revokedAt: 1 }),
       this.db.collection('staff_webauthn_challenges').createIndex({ staffId: 1, purpose: 1, createdAt: -1 }),
       this.db.collection('staff_recovery_codes').createIndex({ staffId: 1, codeHash: 1 }),
+      this.db.collection('staff_email_otps').createIndex({ email: 1, purpose: 1, createdAt: -1 }),
       this.db.collection('staff_audit_logs').createIndex({ seq: 1 }, { unique: true }),
     ]);
   }
@@ -53,6 +56,22 @@ export class MongoStaffStore implements StaffStore {
 
   async findAccountById(staffId: string): Promise<StaffAccount | null> {
     return this.db.collection<StaffAccount>('staff_accounts').findOne({ id: staffId });
+  }
+
+  async findAccountByEmail(email: string): Promise<StaffAccount | null> {
+    return this.db
+      .collection<StaffAccount>('staff_accounts')
+      .findOne({ email: email.toLowerCase() });
+  }
+
+  async setStaffPasswordHash(
+    staffId: string,
+    passwordHash: string,
+    now: Date
+  ): Promise<void> {
+    await this.db
+      .collection<StaffAccount>('staff_accounts')
+      .updateOne({ id: staffId }, { $set: { passwordHash, updatedAt: now } });
   }
 
   async activateStaffAccount(staffId: string, now: Date): Promise<void> {
@@ -336,6 +355,34 @@ export class MongoStaffStore implements StaffStore {
         { $set: { usedAt: now } }
       );
     return Boolean(res);
+  }
+
+  async createEmailOtp(record: StaffEmailOtpRecord): Promise<void> {
+    await this.db.collection<StaffEmailOtpRecord>('staff_email_otps').insertOne(record);
+  }
+
+  async findLatestEmailOtp(
+    email: string,
+    purpose: AdminOtpPurpose
+  ): Promise<StaffEmailOtpRecord | null> {
+    return this.db
+      .collection<StaffEmailOtpRecord>('staff_email_otps')
+      .findOne(
+        { email: email.toLowerCase(), purpose, usedAt: null },
+        { sort: { createdAt: -1 } }
+      );
+  }
+
+  async incrementEmailOtpAttempts(otpId: string): Promise<void> {
+    await this.db
+      .collection<StaffEmailOtpRecord>('staff_email_otps')
+      .updateOne({ id: otpId }, { $inc: { attempts: 1 } });
+  }
+
+  async markEmailOtpUsed(otpId: string, usedAt: Date): Promise<void> {
+    await this.db
+      .collection<StaffEmailOtpRecord>('staff_email_otps')
+      .updateOne({ id: otpId }, { $set: { usedAt } });
   }
 
   async getBreakGlassConfig(): Promise<StaffBreakGlassConfig | null> {

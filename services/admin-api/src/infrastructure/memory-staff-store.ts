@@ -1,10 +1,12 @@
 import crypto from 'node:crypto';
 import type {
+  AdminOtpPurpose,
   StaffAccount,
   StaffAuditEntryInput,
   StaffAuditLogRecord,
   StaffBootstrapState,
   StaffBreakGlassConfig,
+  StaffEmailOtpRecord,
   StaffIdentity,
   StaffInvitation,
   StaffRecoveryCode,
@@ -26,6 +28,7 @@ export class MemoryStaffStore implements StaffStore {
   public passkeyCounts = new Map<string, number>();
   public bootstrapState: StaffBootstrapState | null = null;
   public recoveryCodes: StaffRecoveryCode[] = [];
+  public emailOtps: StaffEmailOtpRecord[] = [];
   public breakGlass: StaffBreakGlassConfig | null = null;
   public auditLogs: StaffAuditLogRecord[] = [];
 
@@ -39,6 +42,26 @@ export class MemoryStaffStore implements StaffStore {
 
   async findAccountById(staffId: string): Promise<StaffAccount | null> {
     return this.accounts.get(staffId) ?? null;
+  }
+
+  async findAccountByEmail(email: string): Promise<StaffAccount | null> {
+    const target = email.toLowerCase();
+    for (const account of this.accounts.values()) {
+      if (account.email.toLowerCase() === target) return account;
+    }
+    return null;
+  }
+
+  async setStaffPasswordHash(
+    staffId: string,
+    passwordHash: string,
+    now: Date
+  ): Promise<void> {
+    const account = this.accounts.get(staffId);
+    if (account) {
+      account.passwordHash = passwordHash;
+      account.updatedAt = now;
+    }
   }
 
   async activateStaffAccount(staffId: string, now: Date): Promise<void> {
@@ -342,6 +365,34 @@ export class MemoryStaffStore implements StaffStore {
     if (!found) return false;
     found.usedAt = now;
     return true;
+  }
+
+  async createEmailOtp(record: StaffEmailOtpRecord): Promise<void> {
+    this.emailOtps.push(record);
+  }
+
+  async findLatestEmailOtp(
+    email: string,
+    purpose: AdminOtpPurpose
+  ): Promise<StaffEmailOtpRecord | null> {
+    const target = email.toLowerCase();
+    for (let i = this.emailOtps.length - 1; i >= 0; i--) {
+      const otp = this.emailOtps[i];
+      if (otp.email.toLowerCase() === target && otp.purpose === purpose && !otp.usedAt) {
+        return otp;
+      }
+    }
+    return null;
+  }
+
+  async incrementEmailOtpAttempts(otpId: string): Promise<void> {
+    const otp = this.emailOtps.find((o) => o.id === otpId);
+    if (otp) otp.attempts += 1;
+  }
+
+  async markEmailOtpUsed(otpId: string, usedAt: Date): Promise<void> {
+    const otp = this.emailOtps.find((o) => o.id === otpId);
+    if (otp) otp.usedAt = usedAt;
   }
 
   async getBreakGlassConfig(): Promise<StaffBreakGlassConfig | null> {

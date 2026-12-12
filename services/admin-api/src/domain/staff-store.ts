@@ -1,6 +1,7 @@
 export type StaffStatus = 'PENDING_ENROLLMENT' | 'ACTIVE' | 'SUSPENDED';
 export type StaffSessionState = 'ENROLLMENT_REQUIRED' | 'MFA_PENDING' | 'ACTIVE' | 'REVOKED';
 export type WebAuthnChallengePurpose = 'registration' | 'authentication' | 'step_up';
+export type AdminOtpPurpose = 'LOGIN_OTP' | 'PASSWORD_RESET';
 
 export interface StaffAccount {
   id: string;
@@ -8,9 +9,22 @@ export interface StaffAccount {
   displayName: string;
   primaryRole: string;
   status: StaffStatus;
+  passwordHash?: string | null;
   lastLoginAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface StaffEmailOtpRecord {
+  id: string;
+  staffId: string;
+  email: string;
+  purpose: AdminOtpPurpose;
+  codeHash: string;
+  attempts: number;
+  expiresAt: Date;
+  usedAt?: Date | null;
+  createdAt: Date;
 }
 
 export interface StaffIdentity {
@@ -129,6 +143,8 @@ export interface StaffAuditLogRecord extends StaffAuditEntryInput {
 export interface StaffStore {
   countActiveStaff(): Promise<number>;
   findAccountById(staffId: string): Promise<StaffAccount | null>;
+  findAccountByEmail(email: string): Promise<StaffAccount | null>;
+  setStaffPasswordHash(staffId: string, passwordHash: string, now: Date): Promise<void>;
   activateStaffAccount(staffId: string, now: Date): Promise<void>;
   findIdentityByGoogleSub(googleSub: string): Promise<StaffIdentity | null>;
   findInvitationByTokenHash(tokenHash: string): Promise<StaffInvitation | null>;
@@ -184,6 +200,11 @@ export interface StaffStore {
 
   replaceRecoveryCodes(staffId: string, codeHashes: string[], now: Date): Promise<void>;
   consumeRecoveryCode(staffId: string, codeHash: string, now: Date): Promise<boolean>;
+
+  createEmailOtp(record: StaffEmailOtpRecord): Promise<void>;
+  findLatestEmailOtp(email: string, purpose: AdminOtpPurpose): Promise<StaffEmailOtpRecord | null>;
+  incrementEmailOtpAttempts(otpId: string): Promise<void>;
+  markEmailOtpUsed(otpId: string, usedAt: Date): Promise<void>;
 
   getBreakGlassConfig(): Promise<StaffBreakGlassConfig | null>;
   saveBreakGlassConfig(cfg: StaffBreakGlassConfig): Promise<void>;
