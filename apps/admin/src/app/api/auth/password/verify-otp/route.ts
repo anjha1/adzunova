@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
   const forwardedFor = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
 
   const { status, data } = await callAdminApi<{
-    nextStep?: 'enroll' | 'passkey';
+    nextStep?: 'enroll' | 'passkey' | 'recovery';
     sessionToken?: string;
     errorCode?: string;
   }>('/internal/auth/password/verify-otp', {
@@ -30,7 +30,12 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const nextPath = data.nextStep === 'enroll' ? '/enroll' : '/challenge';
+  const nextPath =
+    data.nextStep === 'enroll'
+      ? '/enroll'
+      : data.nextStep === 'recovery'
+        ? '/recovery/passkey'
+        : '/challenge';
   const res = NextResponse.json({ ok: true, nextPath });
   res.cookies.set(
     getAdminCookieName('mfa'),

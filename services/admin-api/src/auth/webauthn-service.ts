@@ -21,6 +21,27 @@ const RP_NAME = 'Adzunova Admin Gateway';
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
 const STEP_UP_TTL_MS = 5 * 60 * 1000;
 
+export async function resolvePostPrimaryAuthStep(
+  staffId: string,
+  store: StaffStore,
+  config: AdminApiConfig
+): Promise<{
+  nextStep: 'enroll' | 'passkey' | 'recovery';
+  sessionState: StaffSessionState;
+}> {
+  const rpCount = await store.countActivePasskeysForRpId(staffId, config.webauthnRpId);
+  if (rpCount >= 2) {
+    return { nextStep: 'passkey', sessionState: 'MFA_PENDING' };
+  }
+
+  const totalCount = await store.countActivePasskeys(staffId);
+  if (totalCount > 0) {
+    return { nextStep: 'recovery', sessionState: 'RECOVERY_REQUIRED' };
+  }
+
+  return { nextStep: 'enroll', sessionState: 'ENROLLMENT_REQUIRED' };
+}
+
 export async function validateSessionToken(
   rawToken: string | undefined,
   opts: {
@@ -102,7 +123,10 @@ export async function createRegistrationChallenge(opts: {
   now?: Date;
 }) {
   const now = opts.now ?? new Date();
-  const existing = await opts.store.listActivePasskeys(opts.account.id);
+  const existing = await opts.store.listActivePasskeysForRpId(
+    opts.account.id,
+    opts.config.webauthnRpId
+  );
 
   const options = await generateRegistrationOptions({
     rpName: RP_NAME,
@@ -184,23 +208,50 @@ export async function completeRegistrationChallenge(opts: {
     backedUp: credentialBackedUp,
     isHardwareKey: opts.isHardwareKey,
     label: opts.label.trim().slice(0, 80) || 'Security Key',
+    rpId: opts.config.webauthnRpId,
+    origin: opts.config.webauthnOrigin,
     revokedAt: null,
     lastUsedAt: now,
     createdAt: now,
   });
 
-  const passkeyCount = await opts.store.countActivePasskeys(opts.account.id);
+  const passkeyCount = await opts.store.countActivePasskeysForRpId(
+    opts.account.id,
+    opts.config.webauthnRpId
+  );
   await opts.store.appendAuditLog({
     actorStaffId: opts.account.id,
     action: 'ADMIN_PASSKEY_ENROLLED',
     targetType: 'webauthn_credential',
     targetId: credential.id,
-    metadata: { passkeyCount, isHardwareKey: opts.isHardwareKey },
+    metadata: {
+      passkeyCount,
+      rpId: opts.config.webauthnRpId,
+      isHardwareKey: opts.isHardwareKey,
+    },
     ipHash: opts.ipHash,
   });
 
   let activatedSessionToken: string | undefined;
   if (passkeyCount >= 2 && opts.session.state === 'ENROLLMENT_REQUIRED') {
+    const revokedLegacyCount = await opts.store.revokePasskeysNotMatchingRpId(
+      opts.account.id,
+      opts.config.webauthnRpId,
+      now
+    );
+    if (revokedLegacyCount > 0) {
+      await opts.store.appendAuditLog({
+        actorStaffId: opts.account.id,
+        action: 'ADMIN_PASSKEY_MIGRATION_COMPLETED',
+        targetType: 'staff_account',
+        targetId: opts.account.id,
+        metadata: {
+          revokedLegacyCount,
+          newRpId: opts.config.webauthnRpId,
+        },
+        ipHash: opts.ipHash,
+      });
+    }
     await opts.store.activateStaffAccount(opts.account.id, now);
     const bootstrapState = await opts.store.getBootstrapState();
     if (bootstrapState && !bootstrapState.disabled) {
@@ -233,7 +284,10 @@ export async function createAuthenticationChallenge(opts: {
   now?: Date;
 }) {
   const now = opts.now ?? new Date();
-  const credentials = await opts.store.listActivePasskeys(opts.account.id);
+  const credentials = await opts.store.listActivePasskeysForRpId(
+    opts.account.id,
+    opts.config.webauthnRpId
+  );
   if (credentials.length === 0) {
     throw new Error('NO_PASSKEYS_ENROLLED');
   }

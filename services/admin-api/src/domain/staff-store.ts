@@ -1,7 +1,12 @@
 export type StaffStatus = 'PENDING_ENROLLMENT' | 'ACTIVE' | 'SUSPENDED';
-export type StaffSessionState = 'ENROLLMENT_REQUIRED' | 'MFA_PENDING' | 'ACTIVE' | 'REVOKED';
+export type StaffSessionState =
+  | 'ENROLLMENT_REQUIRED'
+  | 'RECOVERY_REQUIRED'
+  | 'MFA_PENDING'
+  | 'ACTIVE'
+  | 'REVOKED';
 export type WebAuthnChallengePurpose = 'registration' | 'authentication' | 'step_up';
-export type AdminOtpPurpose = 'LOGIN_OTP' | 'PASSWORD_RESET';
+export type AdminOtpPurpose = 'LOGIN_OTP' | 'PASSWORD_RESET' | 'PASSKEY_RECOVERY';
 
 export interface StaffAccount {
   id: string;
@@ -91,6 +96,8 @@ export interface StaffWebAuthnCredential {
   backedUp: boolean;
   isHardwareKey: boolean;
   label: string;
+  rpId?: string | null;
+  origin?: string | null;
   revokedAt?: Date | null;
   lastUsedAt?: Date | null;
   createdAt: Date;
@@ -170,11 +177,15 @@ export interface StaffStore {
   markInvitationUsed(invitationId: string, usedAt: Date): Promise<void>;
 
   countActivePasskeys(staffId: string): Promise<number>;
+  countActivePasskeysForRpId(staffId: string, rpId: string): Promise<number>;
   listActivePasskeys(staffId: string): Promise<StaffWebAuthnCredential[]>;
+  listActivePasskeysForRpId(staffId: string, rpId: string): Promise<StaffWebAuthnCredential[]>;
   findPasskeyByCredentialId(credentialId: string): Promise<StaffWebAuthnCredential | null>;
   savePasskey(cred: StaffWebAuthnCredential): Promise<void>;
   updatePasskeyCounter(credentialId: string, newCounter: number, lastUsedAt: Date): Promise<void>;
   revokePasskey(staffId: string, credentialId: string, revokedAt: Date): Promise<boolean>;
+  revokePasskeysNotMatchingRpId(staffId: string, currentRpId: string, revokedAt: Date): Promise<number>;
+  updateSessionState(sessionId: string, state: StaffSessionState): Promise<void>;
 
   saveWebAuthnChallenge(record: WebAuthnChallengeRecord): Promise<void>;
   consumeLatestWebAuthnChallenge(

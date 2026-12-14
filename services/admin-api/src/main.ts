@@ -37,8 +37,10 @@ import {
 import {
   completePasswordReset,
   initiatePasswordLogin,
+  requestPasskeyMigrationRecoveryOtp,
   requestPasswordResetOtp,
   resendPasswordLoginOtp,
+  verifyPasskeyMigrationRecovery,
   verifyPasswordLoginOtp,
   verifyPasswordResetOtp,
 } from './auth/password-auth-service';
@@ -471,7 +473,7 @@ export function createAdminApp(
       .object({
         sessionToken: z.string().min(1),
         allowedStates: z
-          .array(z.enum(['ENROLLMENT_REQUIRED', 'MFA_PENDING', 'ACTIVE']))
+          .array(z.enum(['ENROLLMENT_REQUIRED', 'RECOVERY_REQUIRED', 'MFA_PENDING', 'ACTIVE']))
           .default(['ACTIVE']),
         touchIdle: z.boolean().default(true),
       })
@@ -493,7 +495,11 @@ export function createAdminApp(
     }
 
     const now = new Date();
-    const passkeyCount = await opts.store.countActivePasskeys(validated.account.id);
+    const passkeyCount = await opts.store.countActivePasskeysForRpId(
+      validated.account.id,
+      config.webauthnRpId
+    );
+    const totalPasskeyCount = await opts.store.countActivePasskeys(validated.account.id);
     const activeSessions = await opts.store.listActiveSessions(validated.account.id, now);
     const stepUpActive =
       !!validated.session.stepUpUntil &&
@@ -517,8 +523,81 @@ export function createAdminApp(
         status: validated.account.status,
       },
       passkeyCount,
+      legacyPasskeyCount: Math.max(0, totalPasskeyCount - passkeyCount),
+      webauthnRpId: config.webauthnRpId,
       activeSessionsCount: activeSessions.length,
     });
+  });
+
+  app.post('/internal/auth/recovery/passkey/send-otp', requireInternalSecret, authRateLimiter, async (req, res) => {
+    const parsed = z
+      .object({
+        sessionToken: z.string().min(1),
+        ipAddress: z.string().optional(),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(401).json({ error: 'Unauthorized' });
+
+    const validated = await validateSessionToken(parsed.data.sessionToken, {
+      allowedStates: ['RECOVERY_REQUIRED'],
+      store: opts.store,
+      config,
+    });
+    if (!validated) return res.status(401).json({ error: 'Unauthorized' });
+
+    const result = await requestPasskeyMigrationRecoveryOtp({
+      session: validated.session,
+      account: validated.account,
+      ipHash: hashOpaqueToken(parsed.data.ipAddress || 'unknown'),
+      store: opts.store,
+      emailSender,
+    });
+
+    if (!result.ok) {
+      return res
+        .status(result.errorCode === 'resend_cooldown' ? 429 : 503)
+        .json({
+          errorCode: result.errorCode,
+          retryAfterSeconds: result.retryAfterSeconds,
+        });
+    }
+
+    return res.json({ ok: true, maskedDeliveryEmail: result.maskedDeliveryEmail });
+  });
+
+  app.post('/internal/auth/recovery/passkey/verify', requireInternalSecret, authRateLimiter, async (req, res) => {
+    const parsed = z
+      .object({
+        sessionToken: z.string().min(1),
+        method: z.enum(['recovery_code', 'email_otp']),
+        code: z.string().min(6).max(32),
+        ipAddress: z.string().optional(),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid verification payload.' });
+
+    const validated = await validateSessionToken(parsed.data.sessionToken, {
+      allowedStates: ['RECOVERY_REQUIRED'],
+      store: opts.store,
+      config,
+    });
+    if (!validated) return res.status(401).json({ error: 'Unauthorized' });
+
+    const result = await verifyPasskeyMigrationRecovery({
+      session: validated.session,
+      account: validated.account,
+      method: parsed.data.method,
+      code: parsed.data.code,
+      ipHash: hashOpaqueToken(parsed.data.ipAddress || 'unknown'),
+      store: opts.store,
+      config,
+    });
+
+    if (!result.ok) {
+      return res.status(401).json({ error: result.error });
+    }
+
+    return res.json({ ok: true, nextStep: 'enroll' });
   });
 
   app.post(

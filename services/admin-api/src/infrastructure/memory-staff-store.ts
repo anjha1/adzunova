@@ -11,6 +11,7 @@ import type {
   StaffInvitation,
   StaffRecoveryCode,
   StaffSessionRecord,
+  StaffSessionState,
   StaffStatus,
   StaffStore,
   StaffWebAuthnCredential,
@@ -172,10 +173,31 @@ export class MemoryStaffStore implements StaffStore {
     return this.passkeyCounts.get(staffId) ?? 0;
   }
 
+  async countActivePasskeysForRpId(staffId: string, rpId: string): Promise<number> {
+    const list = await this.listActivePasskeysForRpId(staffId, rpId);
+    if (list.length > 0) return list.length;
+    // Support test fixtures that only set passkeyCounts map without rpId
+    if (this.passkeys.size === 0) return this.passkeyCounts.get(staffId) ?? 0;
+    return 0;
+  }
+
   async listActivePasskeys(staffId: string): Promise<StaffWebAuthnCredential[]> {
     const result: StaffWebAuthnCredential[] = [];
     for (const cred of this.passkeys.values()) {
       if (cred.staffId === staffId && !cred.revokedAt) {
+        result.push(cred);
+      }
+    }
+    return result;
+  }
+
+  async listActivePasskeysForRpId(
+    staffId: string,
+    rpId: string
+  ): Promise<StaffWebAuthnCredential[]> {
+    const result: StaffWebAuthnCredential[] = [];
+    for (const cred of this.passkeys.values()) {
+      if (cred.staffId === staffId && !cred.revokedAt && cred.rpId === rpId) {
         result.push(cred);
       }
     }
@@ -222,6 +244,26 @@ export class MemoryStaffStore implements StaffStore {
       }
     }
     return false;
+  }
+
+  async revokePasskeysNotMatchingRpId(
+    staffId: string,
+    currentRpId: string,
+    revokedAt: Date
+  ): Promise<number> {
+    let count = 0;
+    for (const cred of this.passkeys.values()) {
+      if (cred.staffId === staffId && !cred.revokedAt && cred.rpId !== currentRpId) {
+        cred.revokedAt = revokedAt;
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  async updateSessionState(sessionId: string, state: StaffSessionState): Promise<void> {
+    const s = this.sessions.get(sessionId);
+    if (s) s.state = state;
   }
 
   async saveWebAuthnChallenge(record: WebAuthnChallengeRecord): Promise<void> {

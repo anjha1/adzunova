@@ -159,3 +159,17 @@
   - Added masked `sub` logging (`[admin-oidc-denied]`) in `login-policy.ts` and `getAdminRequestOrigin` in `apps/admin/src/lib/cookies.ts` so Render proxy redirects never target `localhost:10000`.
   - **S0 `allowlist_sub` Exception:** `ADMIN_IDENTITY_MODE=allowlist_sub` is permitted only while `LIVE_MONEY_MODE=false` (enforced by `assertIdentityModeAllowed` startup guard in `services/admin-api/src/config.ts`). Switch to `workspace_domain` before enabling `LIVE_MONEY_MODE=true`.
 - **Verification:** `services/admin-api` tests (**23/23 passed** across 7 files), `admin-api` typecheck/build, `admin` typecheck/build (29 routes/workers), and `pnpm secret-check` all exited `0`.
+
+---
+
+## WebAuthn Passkey Migration for `admin.adzunova.tech` (2026-12-14)
+- **Root Cause:** Existing `staff_webauthn_credentials` on `a6f9843c-6ebf-4f55-9fc6-a684f1cf3b16` (`admin@adzunova.tech`) were registered on `adzunova-admin.onrender.com` without an `rpId` field. On `admin.adzunova.tech`, `countActivePasskeys()` counted them and routed to `/challenge` instead of verified re-enrollment.
+- **Migration Design:**
+  - Added `rpId` and `origin` to `StaffWebAuthnCredential`, plus `countActivePasskeysForRpId` and `listActivePasskeysForRpId`.
+  - Added `resolvePostPrimaryAuthStep`: when `rpCount < 2` and `totalCount > 0`, returns `nextStep: 'recovery'` (`RECOVERY_REQUIRED`), routing to `/recovery/passkey` (never bypassing MFA or deleting old credentials).
+  - `/recovery/passkey` requires verified ownership via **Delivery Email OTP** (`PASSKEY_RECOVERY`) or **Single-Use Recovery Code** before transitioning the session to `ENROLLMENT_REQUIRED`.
+  - Old-domain credentials are preserved (`revokedAt: null`) until **2 new passkeys** with `rpId === 'admin.adzunova.tech'` are registered, after which legacy credentials are soft-revoked (`revokedAt` set, `ADMIN_PASSKEY_MIGRATION_COMPLETED` logged).
+  - `passwordHash`, `deliveryEmail`, `googleSub`, `primaryRole`, and `staffId` remain untouched.
+- **Rollback Instructions:**
+  - If reverting to `https://adzunova-admin.onrender.com`, set `ADMIN_ORIGIN=https://adzunova-admin.onrender.com` on both Render services; any soft-revoked legacy credentials can be restored by clearing `revokedAt: null` on the prior `credentialId` records in `adzunova_admin.staff_webauthn_credentials`.
+- **Verification:** `services/admin-api` tests (**24/24 passed** across 8 files), `admin-api` typecheck/build, `admin` typecheck/build, and `pnpm secret-check` all exited `0`.

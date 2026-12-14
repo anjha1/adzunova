@@ -16,6 +16,8 @@ export default function AdminChallengePage() {
           window.location.assign('/login');
         } else if (data.session?.state === 'ACTIVE') {
           window.location.assign('/');
+        } else if (data.session?.state === 'RECOVERY_REQUIRED') {
+          window.location.assign('/recovery/passkey');
         } else if ((data.passkeyCount ?? 0) < 2) {
           window.location.assign('/enroll');
         }

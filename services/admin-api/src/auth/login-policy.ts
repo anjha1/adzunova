@@ -1,12 +1,13 @@
 import crypto from 'node:crypto';
 import type { AdminApiConfig } from '../config';
-import type { StaffSessionState, StaffStore } from '../domain/staff-store';
+import type { StaffStore } from '../domain/staff-store';
 import type { VerifiedGoogleClaims } from './google-oidc';
+import { resolvePostPrimaryAuthStep } from './webauthn-service';
 
 export type AdminLoginOutcome =
   | {
       ok: true;
-      nextStep: 'enroll' | 'passkey';
+      nextStep: 'enroll' | 'passkey' | 'recovery';
       staffId: string;
       sessionToken: string;
     }
@@ -190,10 +191,11 @@ export async function evaluateGoogleAdminLogin(opts: {
     return { ok: false, errorCode: 'suspended' };
   }
 
-  const passkeyCount = await store.countActivePasskeys(staffAccount.id);
-  const nextStep = passkeyCount >= 2 ? 'passkey' : 'enroll';
-  const sessionState: StaffSessionState =
-    nextStep === 'passkey' ? 'MFA_PENDING' : 'ENROLLMENT_REQUIRED';
+  const { nextStep, sessionState } = await resolvePostPrimaryAuthStep(
+    staffAccount.id,
+    store,
+    config
+  );
 
   const rawSessionToken = crypto.randomBytes(32).toString('base64url');
   const now = new Date();

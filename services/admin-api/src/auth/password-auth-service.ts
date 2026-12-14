@@ -2,9 +2,10 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { jwtVerify, SignJWT } from 'jose';
 import type { AdminApiConfig } from '../config';
-import type { AdminOtpPurpose, StaffStore } from '../domain/staff-store';
+import type { AdminOtpPurpose, StaffAccount, StaffSessionRecord, StaffStore } from '../domain/staff-store';
 import { maskEmail, type AdminEmailSender } from '../notifications/email-otp-service';
 import { hashOpaqueToken } from './login-policy';
+import { resolvePostPrimaryAuthStep } from './webauthn-service';
 
 const OTP_TTL_MS = 5 * 60 * 1000;
 const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
@@ -252,7 +253,7 @@ export async function verifyPasswordLoginOtp(opts: {
   config: AdminApiConfig;
   now?: Date;
 }): Promise<
-  | { ok: true; nextStep: 'enroll' | 'passkey'; sessionToken: string }
+  | { ok: true; nextStep: 'enroll' | 'passkey' | 'recovery'; sessionToken: string }
   | { ok: false; errorCode: 'invalid_otp' | 'suspended' }
 > {
   const now = opts.now ?? new Date();
@@ -280,15 +281,18 @@ export async function verifyPasswordLoginOtp(opts: {
     return { ok: false, errorCode: 'suspended' };
   }
 
-  const passkeyCount = await opts.store.countActivePasskeys(account.id);
-  const nextStep = passkeyCount >= 2 ? 'passkey' : 'enroll';
+  const { nextStep, sessionState } = await resolvePostPrimaryAuthStep(
+    account.id,
+    opts.store,
+    opts.config
+  );
   const sessionToken = crypto.randomBytes(32).toString('base64url');
 
   await opts.store.createSession({
     id: crypto.randomUUID(),
     staffId: account.id,
     tokenHash: hashOpaqueToken(sessionToken),
-    state: nextStep === 'passkey' ? 'MFA_PENDING' : 'ENROLLMENT_REQUIRED',
+    state: sessionState,
     mfaVerifiedAt: null,
     stepUpUntil: null,
     ipHash: opts.ipHash,
@@ -453,6 +457,112 @@ export async function completePasswordReset(opts: {
     action: 'ADMIN_PASSWORD_RESET_COMPLETED',
     targetType: 'staff_account',
     targetId: staffId,
+    ipHash: opts.ipHash,
+  });
+
+  return { ok: true };
+}
+
+export async function requestPasskeyMigrationRecoveryOtp(opts: {
+  session: StaffSessionRecord;
+  account: StaffAccount;
+  ipHash: string;
+  store: StaffStore;
+  emailSender: AdminEmailSender;
+  now?: Date;
+}): Promise<
+  | { ok: true; maskedDeliveryEmail: string }
+  | { ok: false; errorCode: 'resend_cooldown' | 'email_unavailable'; retryAfterSeconds?: number }
+> {
+  const now = opts.now ?? new Date();
+  const deliveryTarget = (opts.account.deliveryEmail || opts.account.email).toLowerCase();
+  const issued = await issueOtp({
+    staffId: opts.account.id,
+    loginEmail: opts.account.email,
+    deliveryEmail: deliveryTarget,
+    purpose: 'PASSKEY_RECOVERY',
+    store: opts.store,
+    emailSender: opts.emailSender,
+    now,
+  });
+
+  if (!issued.ok) {
+    return issued.reason === 'cooldown'
+      ? { ok: false, errorCode: 'resend_cooldown', retryAfterSeconds: issued.retryAfterSeconds }
+      : { ok: false, errorCode: 'email_unavailable' };
+  }
+
+  await opts.store.appendAuditLog({
+    actorStaffId: opts.account.id,
+    action: 'ADMIN_PASSKEY_RECOVERY_OTP_SENT',
+    targetType: 'staff_session',
+    targetId: opts.session.id,
+    metadata: { maskedDeliveryEmail: maskEmail(deliveryTarget) },
+    ipHash: opts.ipHash,
+  });
+
+  return { ok: true, maskedDeliveryEmail: maskEmail(deliveryTarget) };
+}
+
+export async function verifyPasskeyMigrationRecovery(opts: {
+  session: StaffSessionRecord;
+  account: StaffAccount;
+  method: 'recovery_code' | 'email_otp';
+  code: string;
+  ipHash: string;
+  store: StaffStore;
+  config: AdminApiConfig;
+  now?: Date;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const now = opts.now ?? new Date();
+
+  if (opts.method === 'recovery_code') {
+    const consumed = await opts.store.consumeRecoveryCode(
+      opts.account.id,
+      hashOpaqueToken(opts.code.trim().toUpperCase()),
+      now
+    );
+    if (!consumed) {
+      await opts.store.appendAuditLog({
+        actorStaffId: opts.account.id,
+        action: 'ADMIN_PASSKEY_MIGRATION_DENIED',
+        targetType: 'staff_account',
+        targetId: opts.account.id,
+        reason: 'INVALID_RECOVERY_CODE',
+        ipHash: opts.ipHash,
+      });
+      return { ok: false, error: 'Invalid or already used recovery code.' };
+    }
+  } else {
+    const verified = await verifyOtp({
+      email: opts.account.email,
+      purpose: 'PASSKEY_RECOVERY',
+      otpCode: opts.code,
+      store: opts.store,
+      now,
+    });
+    if (!verified.ok) {
+      await opts.store.appendAuditLog({
+        actorStaffId: opts.account.id,
+        action: 'ADMIN_PASSKEY_MIGRATION_DENIED',
+        targetType: 'staff_account',
+        targetId: opts.account.id,
+        reason: verified.reason,
+        ipHash: opts.ipHash,
+      });
+      return { ok: false, error: 'Invalid or expired verification code.' };
+    }
+  }
+
+  // Ownership verified: transition session to ENROLLMENT_REQUIRED while preserving
+  // old-domain credentials until 2 new passkeys for current RP ID are enrolled.
+  await opts.store.updateSessionState(opts.session.id, 'ENROLLMENT_REQUIRED');
+  await opts.store.appendAuditLog({
+    actorStaffId: opts.account.id,
+    action: 'ADMIN_PASSKEY_MIGRATION_VERIFIED',
+    targetType: 'staff_session',
+    targetId: opts.session.id,
+    metadata: { method: opts.method, targetRpId: opts.config.webauthnRpId },
     ipHash: opts.ipHash,
   });
 

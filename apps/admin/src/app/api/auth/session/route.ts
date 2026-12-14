@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
         sessionToken: token,
         allowedStates: activeToken
           ? ['ACTIVE']
-          : ['ENROLLMENT_REQUIRED', 'MFA_PENDING'],
+          : ['ENROLLMENT_REQUIRED', 'RECOVERY_REQUIRED', 'MFA_PENDING'],
         touchIdle: false,
       },
     });

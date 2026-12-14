@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
   try {
     const forwardedFor = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
     const { status, data } = await callAdminApi<{
-      nextStep?: 'enroll' | 'passkey';
+      nextStep?: 'enroll' | 'passkey' | 'recovery';
       sessionToken?: string;
       errorCode?: string;
     }>('/internal/auth/google/callback', {
@@ -48,7 +48,11 @@ export async function GET(req: NextRequest) {
     }
 
     const nextPath =
-      data.nextStep === 'enroll' ? '/enroll' : '/challenge';
+      data.nextStep === 'enroll'
+        ? '/enroll'
+        : data.nextStep === 'recovery'
+          ? '/recovery/passkey'
+          : '/challenge';
 
     const res = NextResponse.redirect(new URL(nextPath, origin));
     res.cookies.set(preloginCookieName, '', getHostCookieOptions(0));

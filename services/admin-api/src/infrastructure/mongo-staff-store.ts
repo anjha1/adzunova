@@ -12,6 +12,7 @@ import type {
   StaffInvitation,
   StaffRecoveryCode,
   StaffSessionRecord,
+  StaffSessionState,
   StaffStatus,
   StaffStore,
   StaffWebAuthnCredential,
@@ -168,10 +169,27 @@ export class MongoStaffStore implements StaffStore {
       .countDocuments({ staffId, revokedAt: null });
   }
 
+  async countActivePasskeysForRpId(staffId: string, rpId: string): Promise<number> {
+    return this.db
+      .collection('staff_webauthn_credentials')
+      .countDocuments({ staffId, revokedAt: null, rpId });
+  }
+
   async listActivePasskeys(staffId: string): Promise<StaffWebAuthnCredential[]> {
     const docs = await this.db
       .collection<StaffWebAuthnCredential>('staff_webauthn_credentials')
       .find({ staffId, revokedAt: null })
+      .toArray();
+    return docs.map((d) => ({ ...d, publicKey: toUint8Array(d.publicKey) }));
+  }
+
+  async listActivePasskeysForRpId(
+    staffId: string,
+    rpId: string
+  ): Promise<StaffWebAuthnCredential[]> {
+    const docs = await this.db
+      .collection<StaffWebAuthnCredential>('staff_webauthn_credentials')
+      .find({ staffId, revokedAt: null, rpId })
       .toArray();
     return docs.map((d) => ({ ...d, publicKey: toUint8Array(d.publicKey) }));
   }
@@ -214,6 +232,26 @@ export class MongoStaffStore implements StaffStore {
         { $set: { revokedAt } }
       );
     return res.modifiedCount > 0;
+  }
+
+  async revokePasskeysNotMatchingRpId(
+    staffId: string,
+    currentRpId: string,
+    revokedAt: Date
+  ): Promise<number> {
+    const res = await this.db
+      .collection<StaffWebAuthnCredential>('staff_webauthn_credentials')
+      .updateMany(
+        { staffId, revokedAt: null, rpId: { $ne: currentRpId } },
+        { $set: { revokedAt } }
+      );
+    return res.modifiedCount;
+  }
+
+  async updateSessionState(sessionId: string, state: StaffSessionState): Promise<void> {
+    await this.db
+      .collection<StaffSessionRecord>('staff_sessions')
+      .updateOne({ id: sessionId }, { $set: { state } });
   }
 
   async saveWebAuthnChallenge(record: WebAuthnChallengeRecord): Promise<void> {
