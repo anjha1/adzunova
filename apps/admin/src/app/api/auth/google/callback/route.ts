@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { callAdminApi } from '@/lib/admin-api-client';
-import { getAdminCookieName, getHostCookieOptions } from '@/lib/cookies';
+import {
+  getAdminCookieName,
+  getAdminRequestOrigin,
+  getHostCookieOptions,
+} from '@/lib/cookies';
 
 export async function GET(req: NextRequest) {
-  const origin = req.nextUrl.origin;
+  const origin = getAdminRequestOrigin(req);
   const code = req.nextUrl.searchParams.get('code');
   const state = req.nextUrl.searchParams.get('state');
   const oauthError = req.nextUrl.searchParams.get('error');

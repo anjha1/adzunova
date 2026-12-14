@@ -74,6 +74,19 @@ export class MongoStaffStore implements StaffStore {
       .updateOne({ id: staffId }, { $set: { passwordHash, updatedAt: now } });
   }
 
+  async setStaffDeliveryEmail(
+    staffId: string,
+    deliveryEmail: string,
+    now: Date
+  ): Promise<void> {
+    await this.db
+      .collection<StaffAccount>('staff_accounts')
+      .updateOne(
+        { id: staffId },
+        { $set: { deliveryEmail: deliveryEmail.toLowerCase(), updatedAt: now } }
+      );
+  }
+
   async activateStaffAccount(staffId: string, now: Date): Promise<void> {
     await this.db
       .collection<StaffAccount>('staff_accounts')

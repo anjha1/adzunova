@@ -1,27 +1,194 @@
 import nodemailer from 'nodemailer';
 import type { AdminOtpPurpose } from '../domain/staff-store';
 
+export type EmailTransportName = 'brevo_api' | 'smtp' | 'dev_console' | 'none';
+
+export interface EmailDeliveryResult {
+  ok: boolean;
+  transport: EmailTransportName;
+  statusCode?: number;
+  messageId?: string;
+  errorClass?: string;
+}
+
 export interface AdminEmailSender {
   sendOtp(input: {
     toEmail: string;
     otpCode: string;
     purpose: AdminOtpPurpose;
   }): Promise<boolean>;
-}
-
-export class BrevoAdminEmailSender implements AdminEmailSender {
-  async sendOtp(input: {
+  sendOtpDetailed?(input: {
     toEmail: string;
     otpCode: string;
     purpose: AdminOtpPurpose;
-  }): Promise<boolean> {
+  }): Promise<EmailDeliveryResult>;
+  sendDiagnosticEmail?(input: { toEmail: string }): Promise<EmailDeliveryResult>;
+}
+
+export function maskEmail(email: string): string {
+  const trimmed = email.trim().toLowerCase();
+  const atIndex = trimmed.indexOf('@');
+  if (atIndex <= 0) return '***';
+  const local = trimmed.slice(0, atIndex);
+  const domain = trimmed.slice(atIndex + 1);
+  return `${local[0]}***@${domain}`;
+}
+
+export class BrevoAdminEmailSender implements AdminEmailSender {
+  private async sendHtml(input: {
+    toEmail: string;
+    subject: string;
+    htmlContent: string;
+    tag: string;
+  }): Promise<EmailDeliveryResult> {
     const apiKey = process.env.BREVO_API_KEY?.trim();
     const senderEmail =
       process.env.BREVO_SENDER_EMAIL?.trim() ||
       process.env.OTP_FROM?.trim() ||
-      'security@adzunova.tech';
+      'noreply@adzunova.tech';
     const senderName = process.env.BREVO_SENDER_NAME?.trim() || 'Adzunova Admin Security';
 
+    if (apiKey) {
+      try {
+        const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'api-key': apiKey,
+          },
+          body: JSON.stringify({
+            sender: { name: senderName, email: senderEmail },
+            to: [{ email: input.toEmail }],
+            subject: input.subject,
+            htmlContent: input.htmlContent,
+          }),
+        });
+
+        if (response.ok) {
+          const data = (await response.json().catch(() => ({}))) as { messageId?: string };
+          console.info(
+            '[admin-email-otp]',
+            JSON.stringify({
+              tag: input.tag,
+              transport: 'brevo_api',
+              status: response.status,
+              messageId: data.messageId ?? null,
+              sender: senderEmail,
+            })
+          );
+          return {
+            ok: true,
+            transport: 'brevo_api',
+            statusCode: response.status,
+            messageId: data.messageId,
+          };
+        }
+
+        console.error(
+          '[admin-email-otp]',
+          JSON.stringify({
+            tag: input.tag,
+            transport: 'brevo_api',
+            status: response.status,
+            errorClass: `HTTP_${response.status}`,
+            sender: senderEmail,
+          })
+        );
+      } catch (err) {
+        console.error(
+          '[admin-email-otp]',
+          JSON.stringify({
+            tag: input.tag,
+            transport: 'brevo_api',
+            errorClass: err instanceof Error ? err.name : 'NetworkError',
+            sender: senderEmail,
+          })
+        );
+      }
+    }
+
+    const smtpHost = process.env.SMTP_HOST?.trim() || 'smtp-relay.brevo.com';
+    const smtpPort = Number.parseInt(process.env.SMTP_PORT?.trim() || '587', 10);
+    const smtpUser = process.env.SMTP_USER?.trim();
+    const smtpPass = process.env.SMTP_PASS?.trim();
+    const fromAddress = process.env.OTP_FROM?.trim() || `${senderName} <${senderEmail}>`;
+
+    if (smtpUser && smtpPass) {
+      try {
+        const transporter = nodemailer.createTransport({
+          host: smtpHost,
+          port: smtpPort,
+          secure: smtpPort === 465,
+          auth: { user: smtpUser, pass: smtpPass },
+        });
+        const info = await transporter.sendMail({
+          from: fromAddress,
+          to: input.toEmail,
+          subject: input.subject,
+          html: input.htmlContent,
+        });
+        console.info(
+          '[admin-email-otp]',
+          JSON.stringify({
+            tag: input.tag,
+            transport: 'smtp',
+            status: 250,
+            messageId: info.messageId ?? null,
+            sender: senderEmail,
+          })
+        );
+        return {
+          ok: true,
+          transport: 'smtp',
+          statusCode: 250,
+          messageId: info.messageId,
+        };
+      } catch (err) {
+        console.error(
+          '[admin-email-otp]',
+          JSON.stringify({
+            tag: input.tag,
+            transport: 'smtp',
+            errorClass: err instanceof Error ? err.name : 'SmtpError',
+            sender: senderEmail,
+          })
+        );
+      }
+    }
+
+    if (process.env.NODE_ENV !== 'production') {
+      console.info(
+        '[admin-email-otp]',
+        JSON.stringify({
+          tag: input.tag,
+          transport: 'dev_console',
+          status: 200,
+        })
+      );
+      return { ok: true, transport: 'dev_console', statusCode: 200 };
+    }
+
+    console.error(
+      '[admin-email-otp]',
+      JSON.stringify({
+        tag: input.tag,
+        transport: 'none',
+        errorClass: 'NO_CONFIGURED_EMAIL_TRANSPORT',
+      })
+    );
+    return {
+      ok: false,
+      transport: 'none',
+      statusCode: 503,
+      errorClass: 'NO_CONFIGURED_EMAIL_TRANSPORT',
+    };
+  }
+
+  async sendOtpDetailed(input: {
+    toEmail: string;
+    otpCode: string;
+    purpose: AdminOtpPurpose;
+  }): Promise<EmailDeliveryResult> {
     const subject =
       input.purpose === 'PASSWORD_RESET'
         ? 'Adzunova Admin: Password Reset Verification Code'
@@ -44,75 +211,30 @@ export class BrevoAdminEmailSender implements AdminEmailSender {
       </div>
     `;
 
-    // 1. Try Brevo HTTP API first if configured
-    if (apiKey) {
-      try {
-        const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'api-key': apiKey,
-          },
-          body: JSON.stringify({
-            sender: { name: senderName, email: senderEmail },
-            to: [{ email: input.toEmail }],
-            subject,
-            htmlContent,
-          }),
-        });
+    return this.sendHtml({
+      toEmail: input.toEmail,
+      subject,
+      htmlContent,
+      tag: input.purpose,
+    });
+  }
 
-        if (response.ok) {
-          return true;
-        }
-        const errText = await response.text().catch(() => '');
-        console.error('[admin-email-otp] Brevo API failed:', response.status, errText.slice(0, 200));
-      } catch (err) {
-        console.error(
-          '[admin-email-otp] Brevo API network error:',
-          err instanceof Error ? err.message : err
-        );
-      }
-    }
+  async sendOtp(input: {
+    toEmail: string;
+    otpCode: string;
+    purpose: AdminOtpPurpose;
+  }): Promise<boolean> {
+    const result = await this.sendOtpDetailed(input);
+    return result.ok;
+  }
 
-    // 2. Fallback to SMTP (nodemailer) if configured
-    const smtpHost = process.env.SMTP_HOST?.trim() || 'smtp-relay.brevo.com';
-    const smtpPort = Number.parseInt(process.env.SMTP_PORT?.trim() || '587', 10);
-    const smtpUser = process.env.SMTP_USER?.trim();
-    const smtpPass = process.env.SMTP_PASS?.trim();
-    const fromAddress = process.env.OTP_FROM?.trim() || `${senderName} <${senderEmail}>`;
-
-    if (smtpUser && smtpPass) {
-      try {
-        const transporter = nodemailer.createTransport({
-          host: smtpHost,
-          port: smtpPort,
-          secure: smtpPort === 465,
-          auth: { user: smtpUser, pass: smtpPass },
-        });
-        await transporter.sendMail({
-          from: fromAddress,
-          to: input.toEmail,
-          subject,
-          html: htmlContent,
-        });
-        return true;
-      } catch (err) {
-        console.error(
-          '[admin-email-otp] SMTP delivery failed:',
-          err instanceof Error ? err.message : err
-        );
-      }
-    }
-
-    // 3. Dev-only console fallback
-    if (process.env.NODE_ENV !== 'production') {
-      console.info(
-        `[admin-email-otp:dev] ${input.purpose} for ${input.toEmail}: ${input.otpCode}`
-      );
-      return true;
-    }
-
-    console.error('[admin-email-otp] Neither BREVO_API_KEY nor SMTP_* succeeded in production.');
-    return false;
+  async sendDiagnosticEmail(input: { toEmail: string }): Promise<EmailDeliveryResult> {
+    return this.sendHtml({
+      toEmail: input.toEmail,
+      subject: 'Adzunova Admin: Email Delivery Diagnostic',
+      htmlContent:
+        '<p>This is an automated diagnostic email from Adzunova Admin Gateway confirming delivery routing works.</p>',
+      tag: 'DIAGNOSTIC',
+    });
   }
 }

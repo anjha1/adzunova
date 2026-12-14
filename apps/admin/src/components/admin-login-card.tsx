@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AdminLogo } from '@/components/admin-logo';
 
 export type LoginUiState =
@@ -80,7 +80,45 @@ export function AdminLoginCard({
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [otpCode, setOtpCode] = useState('');
+  const [maskedDeliveryEmail, setMaskedDeliveryEmail] = useState<string | null>(null);
+  const [resendCountdown, setResendCountdown] = useState(60);
   const [inlineError, setInlineError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (uiState !== 'otp_required' || resendCountdown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCountdown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    async function handleResendOtp() {
+    if (isBusy || resendCountdown > 0) return;
+    setInlineError(null);
+    setUiState('loading');
+    try {
+      const res = await fetch('/api/auth/password/resend-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setUiState('otp_required');
+        setInlineError(
+          data.errorCode === 'resend_cooldown'
+            ? `Please wait ${data.retryAfterSeconds ?? 60}s before resending.`
+            : 'Email OTP delivery failed. Check BREVO_API_KEY / SMTP config.'
+        );
+        return;
+      }
+      setResendCountdown(60);
+      setUiState('otp_required');
+    } catch {
+      setUiState('otp_required');
+      setInlineError('Could not resend verification code.');
+    }
+  }
+
+  return () => clearInterval(timer);
+  }, [uiState, resendCountdown]);
 
   const isBusy = uiState === 'loading' || uiState === 'redirecting' || uiState === 'maintenance';
   const banner = STATE_BANNERS[uiState];
@@ -111,7 +149,12 @@ export function AdminLoginCard({
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        if (res.status === 429 || data.errorCode === 'rate_limited') {
+        if (data.errorCode === 'resend_cooldown') {
+          setUiState('otp_required');
+          setInlineError(
+            `Please wait ${data.retryAfterSeconds ?? 60}s before requesting a new code.`
+          );
+        } else if (res.status === 429 || data.errorCode === 'rate_limited') {
           setUiState('rate_limited');
         } else if (data.errorCode === 'suspended') {
           setUiState('suspended');
@@ -124,6 +167,8 @@ export function AdminLoginCard({
         }
         return;
       }
+      setMaskedDeliveryEmail(data.maskedDeliveryEmail || null);
+      setResendCountdown(60);
       setUiState('otp_required');
     } catch {
       setUiState('idle');
@@ -157,6 +202,34 @@ export function AdminLoginCard({
     } catch {
       setUiState('otp_required');
       setInlineError('Could not verify OTP. Please try again.');
+    }
+  }
+
+  async function handleResendOtp() {
+    if (isBusy || resendCountdown > 0) return;
+    setInlineError(null);
+    setUiState('loading');
+    try {
+      const res = await fetch('/api/auth/password/resend-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setUiState('otp_required');
+        setInlineError(
+          data.errorCode === 'resend_cooldown'
+            ? `Please wait ${data.retryAfterSeconds ?? 60}s before resending.`
+            : 'Email OTP delivery failed. Check BREVO_API_KEY / SMTP config.'
+        );
+        return;
+      }
+      setResendCountdown(60);
+      setUiState('otp_required');
+    } catch {
+      setUiState('otp_required');
+      setInlineError('Could not resend verification code.');
     }
   }
 
@@ -262,7 +335,9 @@ export function AdminLoginCard({
             <div>
               <h2 className="text-base font-semibold">Enter 6-Digit Email Code</h2>
               <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                We sent a verification code to <strong>{email}</strong>. It expires in 5 minutes.
+                We sent a verification code to{' '}
+                <strong>{maskedDeliveryEmail || 'your recovery email'}</strong>. It expires in 5
+                minutes.
               </p>
             </div>
 
@@ -301,18 +376,28 @@ export function AdminLoginCard({
               {isBusy ? 'Verifying...' : 'Verify & Continue to Passkey'}
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setOtpCode('');
-                setInlineError(null);
-                setUiState('idle');
-              }}
-              className="w-full text-center text-xs font-medium underline"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              Back to sign-in methods
-            </button>
+            <div className="flex items-center justify-between text-xs" style={{ color: 'var(--text-secondary)' }}>
+              <button
+                type="button"
+                onClick={handleResendOtp}
+                disabled={isBusy || resendCountdown > 0}
+                className="font-medium underline disabled:cursor-not-allowed disabled:opacity-50"
+                style={{ color: resendCountdown === 0 ? 'var(--accent-pill-text)' : 'var(--text-secondary)' }}
+              >
+                {resendCountdown > 0 ? `Resend in ${resendCountdown}s` : 'Resend code'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpCode('');
+                  setInlineError(null);
+                  setUiState('idle');
+                }}
+                className="font-medium underline"
+              >
+                Back to sign-in
+              </button>
+            </div>
           </form>
         ) : (
           <>

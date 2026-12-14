@@ -19,6 +19,22 @@ export function hashOpaqueToken(raw: string): string {
   return crypto.createHash('sha256').update(raw).digest('hex');
 }
 
+export function maskGoogleSub(sub: string): string {
+  if (sub.length <= 8) return '***';
+  return `${sub.slice(0, 4)}***${sub.slice(-4)}`;
+}
+
+function logOidcDenial(reason: string, sub: string, extra?: Record<string, unknown>) {
+  console.warn(
+    '[admin-oidc-denied]',
+    JSON.stringify({
+      reason,
+      maskedSub: maskGoogleSub(sub),
+      ...extra,
+    })
+  );
+}
+
 export async function evaluateGoogleAdminLogin(opts: {
   claims: VerifiedGoogleClaims;
   inviteToken?: string;
@@ -32,6 +48,7 @@ export async function evaluateGoogleAdminLogin(opts: {
 
   if (config.identityMode === 'workspace_domain') {
     if (claims.hd !== config.allowedGoogleDomain) {
+      logOidcDenial('DOMAIN_MISMATCH', claims.sub);
       await store.appendAuditLog({
         action: 'ADMIN_OIDC_LOGIN_DENIED',
         targetType: 'google_sub',
@@ -71,6 +88,7 @@ export async function evaluateGoogleAdminLogin(opts: {
       config.identityMode === 'allowlist_sub' &&
       !config.allowlistedGoogleSubs.includes(claims.sub)
     ) {
+      logOidcDenial('SUB_NOT_ALLOWLISTED', claims.sub);
       await store.appendAuditLog({
         action: 'ADMIN_OIDC_LOGIN_DENIED',
         targetType: 'google_sub',
@@ -123,6 +141,7 @@ export async function evaluateGoogleAdminLogin(opts: {
     // Strictly match returning staff by Google sub — never by email
     const identity = await store.findIdentityByGoogleSub(claims.sub);
     if (!identity) {
+      logOidcDenial('UNINVITED_OR_UNBOUND_SUB', claims.sub);
       await store.appendAuditLog({
         action: 'ADMIN_OIDC_LOGIN_DENIED',
         targetType: 'google_sub',
@@ -138,6 +157,7 @@ export async function evaluateGoogleAdminLogin(opts: {
       config.identityMode === 'allowlist_sub' &&
       !config.allowlistedGoogleSubs.includes(claims.sub)
     ) {
+      logOidcDenial('SUB_NOT_ALLOWLISTED', claims.sub);
       await store.appendAuditLog({
         actorStaffId: identity.staffId,
         action: 'ADMIN_OIDC_LOGIN_DENIED',

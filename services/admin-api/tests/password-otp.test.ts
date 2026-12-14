@@ -113,7 +113,7 @@ describe('Password + Email OTP + Forgot Password Admin Auth', () => {
       store,
       emailSender,
     });
-    expect(goodPw).toEqual({ ok: true });
+    expect(goodPw).toEqual({ ok: true, maskedDeliveryEmail: 'a***@adzunova.tech' });
     expect(sentOtps).toHaveLength(2);
     expect(sentOtps[1].purpose).toBe('LOGIN_OTP');
 

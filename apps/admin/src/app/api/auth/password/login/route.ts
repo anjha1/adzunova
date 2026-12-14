@@ -11,7 +11,9 @@ export async function POST(req: NextRequest) {
   const { status, data } = await callAdminApi<{
     ok?: boolean;
     otpRequired?: boolean;
+    maskedDeliveryEmail?: string;
     errorCode?: string;
+    retryAfterSeconds?: number;
   }>('/internal/auth/password/login', {
     method: 'POST',
     body: {
@@ -23,10 +25,17 @@ export async function POST(req: NextRequest) {
 
   if (status !== 200 || !data?.ok) {
     return NextResponse.json(
-      { errorCode: data?.errorCode || 'invalid_credentials' },
+      {
+        errorCode: data?.errorCode || 'invalid_credentials',
+        retryAfterSeconds: data?.retryAfterSeconds,
+      },
       { status: status || 401 }
     );
   }
 
-  return NextResponse.json({ ok: true, otpRequired: true });
+  return NextResponse.json({
+    ok: true,
+    otpRequired: true,
+    maskedDeliveryEmail: data.maskedDeliveryEmail,
+  });
 }

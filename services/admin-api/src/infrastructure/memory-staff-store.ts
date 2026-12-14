@@ -64,6 +64,18 @@ export class MemoryStaffStore implements StaffStore {
     }
   }
 
+  async setStaffDeliveryEmail(
+    staffId: string,
+    deliveryEmail: string,
+    now: Date
+  ): Promise<void> {
+    const account = this.accounts.get(staffId);
+    if (account) {
+      account.deliveryEmail = deliveryEmail.toLowerCase();
+      account.updatedAt = now;
+    }
+  }
+
   async activateStaffAccount(staffId: string, now: Date): Promise<void> {
     const account = this.accounts.get(staffId);
     if (account) {

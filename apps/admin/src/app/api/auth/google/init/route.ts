@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { callAdminApi } from '@/lib/admin-api-client';
-import { getAdminCookieName, getHostCookieOptions } from '@/lib/cookies';
+import {
+  getAdminCookieName,
+  getAdminRequestOrigin,
+  getHostCookieOptions,
+} from '@/lib/cookies';
 
 export async function GET(req: NextRequest) {
   const inviteToken = req.nextUrl.searchParams.get('invite') || undefined;
-  const origin = req.nextUrl.origin;
+  const origin = getAdminRequestOrigin(req);
 
   try {
     const { status, data } = await callAdminApi<{

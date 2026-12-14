@@ -6,6 +6,7 @@ export type AdminOtpPurpose = 'LOGIN_OTP' | 'PASSWORD_RESET';
 export interface StaffAccount {
   id: string;
   email: string;
+  deliveryEmail?: string | null;
   displayName: string;
   primaryRole: string;
   status: StaffStatus;
@@ -145,6 +146,7 @@ export interface StaffStore {
   findAccountById(staffId: string): Promise<StaffAccount | null>;
   findAccountByEmail(email: string): Promise<StaffAccount | null>;
   setStaffPasswordHash(staffId: string, passwordHash: string, now: Date): Promise<void>;
+  setStaffDeliveryEmail(staffId: string, deliveryEmail: string, now: Date): Promise<void>;
   activateStaffAccount(staffId: string, now: Date): Promise<void>;
   findIdentityByGoogleSub(googleSub: string): Promise<StaffIdentity | null>;
   findInvitationByTokenHash(tokenHash: string): Promise<StaffInvitation | null>;

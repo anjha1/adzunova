@@ -3,10 +3,11 @@ import bcrypt from 'bcryptjs';
 import { jwtVerify, SignJWT } from 'jose';
 import type { AdminApiConfig } from '../config';
 import type { AdminOtpPurpose, StaffStore } from '../domain/staff-store';
-import type { AdminEmailSender } from '../notifications/email-otp-service';
+import { maskEmail, type AdminEmailSender } from '../notifications/email-otp-service';
 import { hashOpaqueToken } from './login-policy';
 
 const OTP_TTL_MS = 5 * 60 * 1000;
+const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
 const MAX_OTP_ATTEMPTS = 5;
 
 function generateSixDigitOtp(): string {
@@ -22,17 +23,36 @@ function timingSafeHexMatch(aHex: string, bHex: string): boolean {
 
 async function issueOtp(opts: {
   staffId: string;
-  email: string;
+  loginEmail: string;
+  deliveryEmail: string;
   purpose: AdminOtpPurpose;
   store: StaffStore;
   emailSender: AdminEmailSender;
   now: Date;
-}): Promise<boolean> {
+}): Promise<{ ok: true } | { ok: false; reason: 'cooldown' | 'email_unavailable'; retryAfterSeconds?: number }> {
+  const existing = await opts.store.findLatestEmailOtp(
+    opts.loginEmail.toLowerCase(),
+    opts.purpose
+  );
+  if (existing) {
+    const elapsedMs = opts.now.getTime() - existing.createdAt.getTime();
+    if (elapsedMs < OTP_RESEND_COOLDOWN_MS) {
+      return {
+        ok: false,
+        reason: 'cooldown',
+        retryAfterSeconds: Math.max(
+          1,
+          Math.ceil((OTP_RESEND_COOLDOWN_MS - elapsedMs) / 1000)
+        ),
+      };
+    }
+  }
+
   const otpCode = generateSixDigitOtp();
   await opts.store.createEmailOtp({
     id: crypto.randomUUID(),
     staffId: opts.staffId,
-    email: opts.email.toLowerCase(),
+    email: opts.loginEmail.toLowerCase(),
     purpose: opts.purpose,
     codeHash: hashOpaqueToken(otpCode),
     attempts: 0,
@@ -41,11 +61,24 @@ async function issueOtp(opts: {
     createdAt: opts.now,
   });
 
-  return opts.emailSender.sendOtp({
-    toEmail: opts.email.toLowerCase(),
-    otpCode,
-    purpose: opts.purpose,
-  });
+  const sent = opts.emailSender.sendOtpDetailed
+    ? (
+        await opts.emailSender.sendOtpDetailed({
+          toEmail: opts.deliveryEmail.toLowerCase(),
+          otpCode,
+          purpose: opts.purpose,
+        })
+      ).ok
+    : await opts.emailSender.sendOtp({
+        toEmail: opts.deliveryEmail.toLowerCase(),
+        otpCode,
+        purpose: opts.purpose,
+      });
+
+  if (!sent) {
+    return { ok: false, reason: 'email_unavailable' };
+  }
+  return { ok: true };
 }
 
 async function verifyOtp(opts: {
@@ -83,7 +116,14 @@ export async function initiatePasswordLogin(opts: {
   store: StaffStore;
   emailSender: AdminEmailSender;
   now?: Date;
-}): Promise<{ ok: true } | { ok: false; errorCode: 'invalid_credentials' | 'suspended' | 'email_unavailable' }> {
+}): Promise<
+  | { ok: true; maskedDeliveryEmail: string }
+  | {
+      ok: false;
+      errorCode: 'invalid_credentials' | 'suspended' | 'email_unavailable' | 'resend_cooldown';
+      retryAfterSeconds?: number;
+    }
+> {
   const now = opts.now ?? new Date();
   const account = await opts.store.findAccountByEmail(opts.email);
 
@@ -123,16 +163,25 @@ export async function initiatePasswordLogin(opts: {
     return { ok: false, errorCode: 'invalid_credentials' };
   }
 
-  const sent = await issueOtp({
+  const deliveryTarget = (account.deliveryEmail || account.email).toLowerCase();
+  const issued = await issueOtp({
     staffId: account.id,
-    email: account.email,
+    loginEmail: account.email,
+    deliveryEmail: deliveryTarget,
     purpose: 'LOGIN_OTP',
     store: opts.store,
     emailSender: opts.emailSender,
     now,
   });
 
-  if (!sent) {
+  if (!issued.ok) {
+    if (issued.reason === 'cooldown') {
+      return {
+        ok: false,
+        errorCode: 'resend_cooldown',
+        retryAfterSeconds: issued.retryAfterSeconds,
+      };
+    }
     return { ok: false, errorCode: 'email_unavailable' };
   }
 
@@ -141,10 +190,57 @@ export async function initiatePasswordLogin(opts: {
     action: 'ADMIN_PASSWORD_OTP_SENT',
     targetType: 'staff_account',
     targetId: account.id,
+    metadata: { maskedDeliveryEmail: maskEmail(deliveryTarget) },
     ipHash: opts.ipHash,
   });
 
-  return { ok: true };
+  return { ok: true, maskedDeliveryEmail: maskEmail(deliveryTarget) };
+}
+
+export async function resendPasswordLoginOtp(opts: {
+  email: string;
+  ipHash: string;
+  store: StaffStore;
+  emailSender: AdminEmailSender;
+  now?: Date;
+}): Promise<
+  | { ok: true; maskedDeliveryEmail: string }
+  | {
+      ok: false;
+      errorCode: 'resend_cooldown' | 'email_unavailable';
+      retryAfterSeconds?: number;
+    }
+> {
+  const now = opts.now ?? new Date();
+  const account = await opts.store.findAccountByEmail(opts.email);
+  if (!account || account.status === 'SUSPENDED') {
+    // Anti-enumeration: return generic masked response
+    return { ok: true, maskedDeliveryEmail: maskEmail(opts.email) };
+  }
+
+  const deliveryTarget = (account.deliveryEmail || account.email).toLowerCase();
+  const issued = await issueOtp({
+    staffId: account.id,
+    loginEmail: account.email,
+    deliveryEmail: deliveryTarget,
+    purpose: 'LOGIN_OTP',
+    store: opts.store,
+    emailSender: opts.emailSender,
+    now,
+  });
+
+  if (!issued.ok) {
+    if (issued.reason === 'cooldown') {
+      return {
+        ok: false,
+        errorCode: 'resend_cooldown',
+        retryAfterSeconds: issued.retryAfterSeconds,
+      };
+    }
+    return { ok: false, errorCode: 'email_unavailable' };
+  }
+
+  return { ok: true, maskedDeliveryEmail: maskEmail(deliveryTarget) };
 }
 
 export async function verifyPasswordLoginOtp(opts: {
@@ -221,29 +317,37 @@ export async function requestPasswordResetOtp(opts: {
   store: StaffStore;
   emailSender: AdminEmailSender;
   now?: Date;
-}): Promise<void> {
+}): Promise<{ ok: true }> {
   const now = opts.now ?? new Date();
   const account = await opts.store.findAccountByEmail(opts.email);
   if (!account || account.status === 'SUSPENDED') {
-    return;
+    // Anti-enumeration: return identical success shape
+    return { ok: true };
   }
 
-  await issueOtp({
+  const deliveryTarget = (account.deliveryEmail || account.email).toLowerCase();
+  const issued = await issueOtp({
     staffId: account.id,
-    email: account.email,
+    loginEmail: account.email,
+    deliveryEmail: deliveryTarget,
     purpose: 'PASSWORD_RESET',
     store: opts.store,
     emailSender: opts.emailSender,
     now,
   });
 
-  await opts.store.appendAuditLog({
-    actorStaffId: account.id,
-    action: 'ADMIN_PASSWORD_RESET_REQUESTED',
-    targetType: 'staff_account',
-    targetId: account.id,
-    ipHash: opts.ipHash,
-  });
+  if (issued.ok) {
+    await opts.store.appendAuditLog({
+      actorStaffId: account.id,
+      action: 'ADMIN_PASSWORD_RESET_REQUESTED',
+      targetType: 'staff_account',
+      targetId: account.id,
+      metadata: { maskedDeliveryEmail: maskEmail(deliveryTarget) },
+      ipHash: opts.ipHash,
+    });
+  }
+
+  return { ok: true };
 }
 
 export async function verifyPasswordResetOtp(opts: {

@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "migrate": "tsx src/db/migrate-cli.ts",
-    "bootstrap": "tsx src/cli/bootstrap-admin.ts"
+    "bootstrap": "tsx src/cli/bootstrap-admin.ts",
+    "set-delivery-email": "tsx src/cli/set-delivery-email.ts",
+    "invite-staff": "tsx src/cli/invite-google-staff.ts"
   },
   "dependencies": {
     "@simplewebauthn/server": "^14.2.0",

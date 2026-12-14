@@ -26,6 +26,7 @@ import {
 } from './middleware/rate-limit';
 import {
   BrevoAdminEmailSender,
+  maskEmail,
   type AdminEmailSender,
 } from './notifications/email-otp-service';
 import {
@@ -37,6 +38,7 @@ import {
   completePasswordReset,
   initiatePasswordLogin,
   requestPasswordResetOtp,
+  resendPasswordLoginOtp,
   verifyPasswordLoginOtp,
   verifyPasswordResetOtp,
 } from './auth/password-auth-service';
@@ -106,6 +108,9 @@ export function createAdminApp(
       service: 'admin-api',
       identityMode: config.identityMode,
       liveMoneyMode: config.liveMoneyMode,
+      adminOrigin: config.adminOrigin,
+      webauthnRpId: config.webauthnRpId,
+      googleRedirectUri: `${config.adminOrigin}/api/auth/google/callback`,
       activeStaffCount,
     });
   });
@@ -261,12 +266,91 @@ export function createAdminApp(
     });
 
     if (!result.ok) {
-      return res.status(result.errorCode === 'email_unavailable' ? 503 : 401).json({
+      const status =
+        result.errorCode === 'email_unavailable'
+          ? 503
+          : result.errorCode === 'resend_cooldown'
+            ? 429
+            : 401;
+      return res.status(status).json({
         errorCode: result.errorCode,
+        retryAfterSeconds: result.retryAfterSeconds,
       });
     }
 
-    return res.json({ ok: true, otpRequired: true });
+    return res.json({
+      ok: true,
+      otpRequired: true,
+      maskedDeliveryEmail: result.maskedDeliveryEmail,
+    });
+  });
+
+  app.post('/internal/auth/password/resend-otp', requireInternalSecret, authRateLimiter, async (req, res) => {
+    const parsed = z
+      .object({
+        email: z.string().email(),
+        ipAddress: z.string().optional(),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ errorCode: 'invalid_request' });
+    }
+
+    const result = await resendPasswordLoginOtp({
+      email: parsed.data.email,
+      ipHash: hashOpaqueToken(parsed.data.ipAddress || 'unknown'),
+      store: opts.store,
+      emailSender,
+    });
+
+    if (!result.ok) {
+      return res
+        .status(result.errorCode === 'resend_cooldown' ? 429 : 503)
+        .json({
+          errorCode: result.errorCode,
+          retryAfterSeconds: result.retryAfterSeconds,
+        });
+    }
+
+    return res.json({
+      ok: true,
+      maskedDeliveryEmail: result.maskedDeliveryEmail,
+    });
+  });
+
+  app.post('/internal/admin/diagnostics/test-email', requireInternalSecret, async (req, res) => {
+    const parsed = z
+      .object({ email: z.string().email() })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Valid staff email required.' });
+    }
+
+    const account = await opts.store.findAccountByEmail(parsed.data.email);
+    if (!account) {
+      return res.status(404).json({ error: 'Staff account not found.' });
+    }
+
+    const target = (account.deliveryEmail || account.email).toLowerCase();
+    const deliveryResult = emailSender.sendDiagnosticEmail
+      ? await emailSender.sendDiagnosticEmail({ toEmail: target })
+      : {
+          ok: await emailSender.sendOtp({
+            toEmail: target,
+            otpCode: 'DIAGNOSTIC',
+            purpose: 'LOGIN_OTP',
+          }),
+          transport: 'smtp' as const,
+        };
+
+    return res.status(deliveryResult.ok ? 200 : 503).json({
+      ok: deliveryResult.ok,
+      transport: deliveryResult.transport,
+      statusCode: deliveryResult.statusCode ?? null,
+      messageId: deliveryResult.messageId ?? null,
+      errorClass: deliveryResult.errorClass ?? null,
+      maskedRecipient: maskEmail(target),
+    });
   });
 
   app.post('/internal/auth/password/verify-otp', requireInternalSecret, authRateLimiter, async (req, res) => {

@@ -145,3 +145,17 @@
   - Added `verifyPasswordResetOtp` (`POST /internal/auth/password/verify-reset-otp` returning a 10-minute `resetToken`) in `services/admin-api/src/auth/password-auth-service.ts` and `apps/admin/src/app/api/auth/password/verify-reset-otp/route.ts`.
   - Upgraded `apps/admin/src/app/forgot-password/page.tsx` to the 3-step flow (`EMAIL` -> `VERIFY_OTP` with 60s resend countdown -> `NEW_PASSWORD` with live password strength meter & confirm password -> `SUCCESS` auto-redirect).
 - **Verification:** `services/admin-api` tests (**18/18 passed**), `admin-api` typecheck/build, `admin` typecheck/build (28 routes/workers), and `pnpm secret-check` all exited `0`.
+
+---
+
+## OTP Delivery, Google Sign-In & Host/Origin Consistency Fix (2026-12-14)
+- **Diagnosis Findings:**
+  - **OTP Delivery:** Brevo transactional events API (`GET /v3/smtp/statistics/events`) showed prior emails to `admin@adzunova.tech` from `noreply@adzunova.tech` were accepted (`requests`) and then `softBounces` with `"reason": "connection timeout"` (Cloudflare Email Routing MX `route3.mx.cloudflare.net`). Later screenshot showed `558552` delivered once routing succeeded, and `deliveryEmail` ensures reliable fallback to a real inbox.
+  - **Google Sign-In (`achhutajha3@gmail.com`):** `adzunova_admin.staff_identities` and `staff_invitations` were empty, so `evaluateGoogleAdminLogin` denied with `UNINVITED_OR_UNBOUND_SUB` and `allowlist_sub` had no bound `sub`.
+  - **Passkey / Host Consistency:** `/enroll` on `https://adzunova-admin.onrender.com` failed with `The RP ID "admin.adzunova.tech" is invalid for this domain` because `ADMIN_ORIGIN` defaulted to `https://admin.adzunova.tech` in production.
+- **Changes Made:**
+  - Added `deliveryEmail` on `StaffAccount` (`staff-store.ts`, `memory-staff-store.ts`, `mongo-staff-store.ts`), masked UI display (`a***@gmail.com`), 60s resend cooldown (`resendPasswordLoginOtp`, `/internal/auth/password/resend-otp`, `/api/auth/password/resend-otp`, and UI countdown), structured `[admin-email-otp]` logging, and `POST /internal/admin/diagnostics/test-email`.
+  - Added idempotent dry-run-by-default CLI scripts: `services/admin-api/src/cli/set-delivery-email.ts` and `services/admin-api/src/cli/invite-google-staff.ts`.
+  - Added masked `sub` logging (`[admin-oidc-denied]`) in `login-policy.ts` and `getAdminRequestOrigin` in `apps/admin/src/lib/cookies.ts` so Render proxy redirects never target `localhost:10000`.
+  - **S0 `allowlist_sub` Exception:** `ADMIN_IDENTITY_MODE=allowlist_sub` is permitted only while `LIVE_MONEY_MODE=false` (enforced by `assertIdentityModeAllowed` startup guard in `services/admin-api/src/config.ts`). Switch to `workspace_domain` before enabling `LIVE_MONEY_MODE=true`.
+- **Verification:** `services/admin-api` tests (**23/23 passed** across 7 files), `admin-api` typecheck/build, `admin` typecheck/build (29 routes/workers), and `pnpm secret-check` all exited `0`.
