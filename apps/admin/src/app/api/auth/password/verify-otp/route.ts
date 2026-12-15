@@ -37,6 +37,7 @@ export async function POST(req: NextRequest) {
         ? '/recovery/passkey'
         : '/challenge';
   const res = NextResponse.json({ ok: true, nextPath });
+  res.cookies.set(getAdminCookieName('session'), '', getHostCookieOptions(0));
   res.cookies.set(
     getAdminCookieName('mfa'),
     data.sessionToken,

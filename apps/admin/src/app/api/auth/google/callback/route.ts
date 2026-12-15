@@ -56,6 +56,7 @@ export async function GET(req: NextRequest) {
 
     const res = NextResponse.redirect(new URL(nextPath, origin));
     res.cookies.set(preloginCookieName, '', getHostCookieOptions(0));
+    res.cookies.set(getAdminCookieName('session'), '', getHostCookieOptions(0));
     res.cookies.set(
       getAdminCookieName('mfa'),
       data.sessionToken,
