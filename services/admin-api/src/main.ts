@@ -45,6 +45,13 @@ import {
   verifyPasswordResetOtp,
 } from './auth/password-auth-service';
 import {
+  getNavGroupsForRole,
+  getPermissionsForRole,
+  hasPermission,
+  ROLE_CATALOG,
+  type AdminPermission,
+} from './auth/rbac';
+import {
   completeAuthenticationChallenge,
   completeRegistrationChallenge,
   createAuthenticationChallenge,
@@ -52,8 +59,11 @@ import {
   validateSessionToken,
 } from './auth/webauthn-service';
 import { assertIdentityModeAllowed, loadConfig, type AdminApiConfig } from './config';
+import type { OpsStore } from './domain/ops-store';
 import type { StaffStore } from './domain/staff-store';
+import { MemoryOpsStore } from './infrastructure/memory-ops-store';
 import { MemoryStaffStore } from './infrastructure/memory-staff-store';
+import { MongoOpsStore } from './infrastructure/mongo-ops-store';
 import { MongoStaffStore } from './infrastructure/mongo-staff-store';
 
 function timingSafeSecretMatch(provided: string | undefined, expected: string): boolean {
@@ -69,6 +79,7 @@ export function createAdminApp(
   opts: {
     pool?: Pool;
     store: StaffStore;
+    opsStore?: OpsStore;
     dbConnected?: boolean;
     alertSink?: SecurityAlertSink;
     emailSender?: AdminEmailSender;
@@ -76,6 +87,9 @@ export function createAdminApp(
 ): Express {
   const alertSink = opts.alertSink ?? new ConsoleSecurityAlertSink();
   const emailSender = opts.emailSender ?? new BrevoAdminEmailSender();
+  const opsStore =
+    opts.opsStore ??
+    (opts.store instanceof MemoryStaffStore ? new MemoryOpsStore(opts.store) : undefined);
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '64kb' }));
@@ -522,6 +536,8 @@ export function createAdminApp(
         primaryRole: validated.account.primaryRole,
         status: validated.account.status,
       },
+      permissions: getPermissionsForRole(validated.account.primaryRole),
+      navGroups: getNavGroupsForRole(validated.account.primaryRole),
       passkeyCount,
       legacyPasskeyCount: Math.max(0, totalPasskeyCount - passkeyCount),
       webauthnRpId: config.webauthnRpId,
@@ -1081,12 +1097,377 @@ export function createAdminApp(
     }
   });
 
+  // ============================================================================
+  // OPERATIONS PORTAL ROUTES (RBAC + Step-Up Enforced)
+  // ============================================================================
+  async function requireOpsAuth(
+    req: Request,
+    res: Response,
+    permission: AdminPermission,
+    requireStepUp = false
+  ) {
+    const token = typeof req.body?.sessionToken === 'string' ? req.body.sessionToken : '';
+    const validated = await validateSessionToken(token, {
+      allowedStates: ['ACTIVE'],
+      store: opts.store,
+      config,
+    });
+    if (!validated) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return null;
+    }
+    if (!hasPermission(validated.account.primaryRole, permission)) {
+      res.status(403).json({ error: 'Forbidden: insufficient role permissions.' });
+      return null;
+    }
+    if (
+      requireStepUp &&
+      (!validated.session.stepUpUntil || validated.session.stepUpUntil.getTime() <= Date.now())
+    ) {
+      res.status(403).json({ errorCode: 'step_up_required', error: 'Fresh passkey step-up required.' });
+      return null;
+    }
+    if (!opsStore) {
+      res.status(503).json({ error: 'Operations store unavailable.' });
+      return null;
+    }
+    return validated;
+  }
+
+  app.post('/internal/ops/dashboard', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'dashboard:read');
+    if (!auth) return;
+    const summary = await opsStore!.getDashboardSummary(auth.account.primaryRole);
+    return res.json(summary);
+  });
+
+  app.post('/internal/ops/search', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'dashboard:read');
+    if (!auth) return;
+    const q = typeof req.body?.q === 'string' ? req.body.q : '';
+    const results = await opsStore!.globalSearch(q, auth.account.primaryRole);
+    return res.json({ results });
+  });
+
+  app.post('/internal/ops/brands', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'brands:read');
+    if (!auth) return;
+    const parsed = z
+      .object({
+        q: z.string().optional(),
+        accountStatus: z.string().optional(),
+        verificationStatus: z.string().optional(),
+        emailVerified: z.string().optional(),
+        onboarding: z.string().optional(),
+        sort: z.string().optional(),
+        page: z.coerce.number().int().min(1).default(1),
+        limit: z.coerce.number().int().min(1).max(50).default(20),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid query parameters.' });
+    return res.json(await opsStore!.listBrands(parsed.data));
+  });
+
+  app.post('/internal/ops/brands/detail', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'brands:read');
+    if (!auth) return;
+    const userId = typeof req.body?.userId === 'string' ? req.body.userId : '';
+    const detail = await opsStore!.getBrandDetail(userId);
+    if (!detail) return res.status(404).json({ error: 'Brand not found.' });
+    return res.json(detail);
+  });
+
+  app.post('/internal/ops/brands/reveal', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 't3:reveal', true);
+    if (!auth) return;
+    const parsed = z
+      .object({
+        userId: z.string().min(1),
+        field: z.enum(['pan', 'gstin', 'cin', 'contactEmail']),
+        reason: z.string().trim().min(5).max(300),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Valid field and reason (min 5 chars) required.' });
+    const value = await opsStore!.revealBrandSensitiveField(parsed.data.userId, parsed.data.field);
+    await opts.store.appendAuditLog({
+      actorStaffId: auth.account.id,
+      action: 'ADMIN_T3_REVEAL',
+      targetType: 'brand_profile',
+      targetId: parsed.data.userId,
+      reason: parsed.data.reason,
+      metadata: { field: parsed.data.field },
+    });
+    return res.json({ field: parsed.data.field, value });
+  });
+
+  app.post('/internal/ops/brands/action', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'brands:write');
+    if (!auth) return;
+    const parsed = z
+      .object({
+        userId: z.string().min(1),
+        action: z.enum([
+          'REQUEST_INFO',
+          'ADD_NOTE',
+          'APPROVE_VERIFICATION',
+          'RESTRICT',
+          'SUSPEND',
+          'REINSTATE',
+        ]),
+        expectedCurrentStatus: z.string().optional(),
+        reason: z.string().trim().min(5).max(500),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Action and reason (min 5 chars) required.' });
+    const result = await opsStore!.applyBrandAction({
+      ...parsed.data,
+      actorStaffId: auth.account.id,
+    });
+    if (!result.ok) {
+      return res.status(result.code === 'STALE_STATE' ? 409 : 404).json({ error: result.detail });
+    }
+    return res.json(result);
+  });
+
+  app.post('/internal/ops/creators', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'creators:read');
+    if (!auth) return;
+    const parsed = z
+      .object({
+        q: z.string().optional(),
+        accountStatus: z.string().optional(),
+        profileStatus: z.string().optional(),
+        category: z.string().optional(),
+        platform: z.string().optional(),
+        sort: z.string().optional(),
+        page: z.coerce.number().int().min(1).default(1),
+        limit: z.coerce.number().int().min(1).max(50).default(20),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid query parameters.' });
+    return res.json(await opsStore!.listCreators(parsed.data));
+  });
+
+  app.post('/internal/ops/creators/detail', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'creators:read');
+    if (!auth) return;
+    const userId = typeof req.body?.userId === 'string' ? req.body.userId : '';
+    const detail = await opsStore!.getCreatorDetail(userId);
+    if (!detail) return res.status(404).json({ error: 'Creator not found.' });
+    return res.json(detail);
+  });
+
+  app.post('/internal/ops/creators/action', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'creators:write');
+    if (!auth) return;
+    const parsed = z
+      .object({
+        userId: z.string().min(1),
+        action: z.enum([
+          'REQUEST_INFO',
+          'ADD_NOTE',
+          'VERIFY_PROFILE',
+          'MODERATE_PROFILE',
+          'RESTRICT',
+          'SUSPEND',
+          'REINSTATE',
+        ]),
+        expectedCurrentStatus: z.string().optional(),
+        reason: z.string().trim().min(5).max(500),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Action and reason (min 5 chars) required.' });
+    const result = await opsStore!.applyCreatorAction({
+      ...parsed.data,
+      actorStaffId: auth.account.id,
+    });
+    if (!result.ok) {
+      return res.status(result.code === 'STALE_STATE' ? 409 : 404).json({ error: result.detail });
+    }
+    return res.json(result);
+  });
+
+  app.post('/internal/ops/staff', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'staff:read');
+    if (!auth) return;
+    const parsed = z
+      .object({
+        q: z.string().optional(),
+        role: z.string().optional(),
+        status: z.string().optional(),
+        invitationState: z.string().optional(),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid query.' });
+    const data = await opsStore!.listPortalStaff(parsed.data);
+    return res.json({
+      ...data,
+      roleCatalog: Object.values(ROLE_CATALOG),
+    });
+  });
+
+  app.post('/internal/ops/staff/detail', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'staff:read');
+    if (!auth) return;
+    const staffId = typeof req.body?.staffId === 'string' ? req.body.staffId : '';
+    const detail = await opsStore!.getPortalStaffDetail(staffId);
+    if (!detail) return res.status(404).json({ error: 'Staff member not found.' });
+    return res.json(detail);
+  });
+
+  app.post('/internal/ops/staff/invite', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'staff:invite', true);
+    if (!auth) return;
+    const parsed = z
+      .object({
+        email: z.string().email(),
+        role: z.string().min(2).max(40),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Valid staff email and role required.' });
+
+    const normalizedEmail = parsed.data.email.trim().toLowerCase();
+    const normalizedRole = parsed.data.role.trim().toUpperCase();
+    if (!ROLE_CATALOG[normalizedRole]) {
+      return res.status(400).json({ error: 'Unknown role in catalog.' });
+    }
+
+    const allowedDomain = config.allowedGoogleDomain.toLowerCase();
+    if (!normalizedEmail.endsWith(`@${allowedDomain}`)) {
+      return res.status(400).json({
+        error: `Staff email must belong to the approved @${allowedDomain} domain.`,
+      });
+    }
+
+    const existingStaff = await opts.store.findAccountByEmail(normalizedEmail);
+    if (existingStaff) {
+      return res.status(409).json({ error: 'An active or existing staff record already uses this email.' });
+    }
+    const duplicateInvite = await opsStore!.findPendingInvitationByEmail(normalizedEmail);
+    if (duplicateInvite) {
+      return res.status(409).json({ error: 'A pending invitation already exists for this email.' });
+    }
+
+    const result = await createStaffInvitation({
+      actor: auth.account,
+      email: normalizedEmail,
+      role: normalizedRole,
+      store: opts.store,
+    });
+
+    return res.status(201).json({
+      ...result,
+      inviteUrl: `${config.adminOrigin}/login?invite=${encodeURIComponent(result.rawToken)}`,
+    });
+  });
+
+  app.post('/internal/ops/staff/invitations/approve', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'staff:approve', true);
+    if (!auth) return;
+    const invitationId = typeof req.body?.invitationId === 'string' ? req.body.invitationId : '';
+    try {
+      await approveStaffInvitation({
+        approver: auth.account,
+        invitationId,
+        store: opts.store,
+      });
+      return res.json({ ok: true });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Approval rejected.';
+      return res.status(msg === 'SELF_APPROVAL_FORBIDDEN' ? 403 : 400).json({ error: msg });
+    }
+  });
+
+  app.post('/internal/ops/staff/invitations/revoke', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'staff:invite', true);
+    if (!auth) return;
+    const invitationId = typeof req.body?.invitationId === 'string' ? req.body.invitationId : '';
+    const ok = await opsStore!.revokeStaffInvitation(invitationId, new Date());
+    if (!ok) return res.status(404).json({ error: 'Invitation not found or already used.' });
+    await opts.store.appendAuditLog({
+      actorStaffId: auth.account.id,
+      action: 'ADMIN_INVITATION_REVOKED',
+      targetType: 'staff_invitation',
+      targetId: invitationId,
+    });
+    return res.json({ ok: true });
+  });
+
+  app.post('/internal/ops/staff/invitations/resend', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'staff:invite', true);
+    if (!auth) return;
+    const invitationId = typeof req.body?.invitationId === 'string' ? req.body.invitationId : '';
+    const rawToken = crypto.randomBytes(32).toString('base64url');
+    const refreshed = await opsStore!.refreshInvitationExpiry(
+      invitationId,
+      hashOpaqueToken(rawToken),
+      new Date(Date.now() + 48 * 60 * 60 * 1000)
+    );
+    if (!refreshed) return res.status(404).json({ error: 'Invitation not found or already accepted.' });
+    await opts.store.appendAuditLog({
+      actorStaffId: auth.account.id,
+      action: 'ADMIN_INVITATION_RESENT',
+      targetType: 'staff_invitation',
+      targetId: invitationId,
+    });
+    return res.json({
+      ok: true,
+      inviteUrl: `${config.adminOrigin}/login?invite=${encodeURIComponent(rawToken)}`,
+    });
+  });
+
+  app.post('/internal/ops/staff/update', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'staff:manage', true);
+    if (!auth) return;
+    const parsed = z
+      .object({
+        staffId: z.string().min(1),
+        newRole: z.string().optional(),
+        newStatus: z.enum(['ACTIVE', 'SUSPENDED']).optional(),
+        reason: z.string().trim().min(5).max(500),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Valid staffId and reason required.' });
+
+    if (parsed.data.staffId === auth.account.id) {
+      return res.status(403).json({ error: 'Self-assignment or self-suspension is forbidden.' });
+    }
+    if (parsed.data.newRole && !ROLE_CATALOG[parsed.data.newRole.toUpperCase()]) {
+      return res.status(400).json({ error: 'Unknown role in catalog.' });
+    }
+
+    const updated = await opsStore!.updateStaffRoleAndStatus({
+      staffId: parsed.data.staffId,
+      newRole: parsed.data.newRole?.toUpperCase(),
+      newStatus: parsed.data.newStatus,
+      now: new Date(),
+    });
+    if (!updated.ok) return res.status(404).json({ error: 'Staff account not found.' });
+
+    await opts.store.appendAuditLog({
+      actorStaffId: auth.account.id,
+      action: 'ADMIN_STAFF_UPDATED',
+      targetType: 'staff_account',
+      targetId: parsed.data.staffId,
+      reason: parsed.data.reason,
+      metadata: {
+        beforeRole: updated.beforeRole,
+        afterRole: parsed.data.newRole?.toUpperCase() ?? updated.beforeRole,
+        beforeStatus: updated.beforeStatus,
+        afterStatus: parsed.data.newStatus ?? updated.beforeStatus,
+      },
+    });
+
+    return res.json({ ok: true });
+  });
+
   return app;
 }
 
 async function bootstrap() {
   const config = loadConfig();
   let store: StaffStore;
+  let opsStore: OpsStore | undefined;
   let dbConnected = true;
 
   if (config.mongodbUri) {
@@ -1095,10 +1476,13 @@ async function bootstrap() {
     const mongoStore = new MongoStaffStore(client.db(config.mongodbDbName));
     await mongoStore.ensureIndexes();
     store = mongoStore;
+    opsStore = new MongoOpsStore(client, { adminDbName: config.mongodbDbName });
   } else if (config.nodeEnv === 'production') {
     throw new Error('MONGODB_URI is required in production for admin-api.');
   } else {
-    store = new MemoryStaffStore();
+    const mem = new MemoryStaffStore();
+    store = mem;
+    opsStore = new MemoryOpsStore(mem);
     dbConnected = false;
     console.warn('[admin-api] Running with in-memory StaffStore (dev only).');
   }
@@ -1109,7 +1493,7 @@ async function bootstrap() {
     activeStaffCount,
   });
 
-  const app = createAdminApp(config, { store, dbConnected });
+  const app = createAdminApp(config, { store, opsStore, dbConnected });
   app.listen(config.port, () => {
     console.log(
       `[admin-api] Listening on port ${config.port} (mode=${config.identityMode}, db=${config.mongodbUri ? config.mongodbDbName : 'memory'})`

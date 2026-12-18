@@ -173,3 +173,28 @@
 - **Rollback Instructions:**
   - If reverting to `https://adzunova-admin.onrender.com`, set `ADMIN_ORIGIN=https://adzunova-admin.onrender.com` on both Render services; any soft-revoked legacy credentials can be restored by clearing `revokedAt: null` on the prior `credentialId` records in `adzunova_admin.staff_webauthn_credentials`.
 - **Verification:** `services/admin-api` tests (**24/24 passed** across 8 files), `admin-api` typecheck/build, `admin` typecheck/build, and `pnpm secret-check` all exited `0`.
+
+## Operations Portal — Phases 1–4 Implementation (2026-12-18)
+
+### What was built
+1. **Phase 1 — Navigation Shell & Dashboard (`apps/admin` + `services/admin-api`)**
+   - Server-derived RBAC (`services/admin-api/src/auth/rbac.ts`) returning `permissions` and `navGroups` via `/internal/auth/session/introspect`.
+   - `AdminPortalShell` (`apps/admin/src/components/admin-portal-shell.tsx`) with collapsible desktop sidebar, mobile drawer, breadcrumbs, `Ctrl+K`/`Cmd+K` Global Search modal (`/api/ops/search`), WebAuthn Step-Up trigger, and account menu.
+   - `AdminDashboardView` (`apps/admin/src/components/admin-dashboard-view.tsx`) and `apps/admin/src/app/page.tsx` displaying live operational queue counts, MongoDB data-source health, and recent `staff_audit_logs` activity.
+
+2. **Phase 2 — Brand Management (`/brands`, `/brands/[id]`)**
+   - URL-backed `BrandsDirectoryView` (`apps/admin/src/components/brands-directory-view.tsx`) and `apps/admin/src/app/brands/page.tsx`.
+   - `BrandDetailView` (`apps/admin/src/components/brand-detail-view.tsx`) and `apps/admin/src/app/brands/[id]/page.tsx` with Overview, Verification & Documents (masked T3 fields + Step-Up Reveal modal via `/api/ops/brands/reveal`), Campaigns & Bookings, Finance Summary, Activity, and concurrency-safe operational actions (`/api/ops/brands/action` with `expectedCurrentStatus`).
+
+3. **Phase 3 — Creator Management (`/creators`, `/creators/[id]`)**
+   - URL-backed `CreatorsDirectoryView` (`apps/admin/src/components/creators-directory-view.tsx`) and `apps/admin/src/app/creators/page.tsx`.
+   - `CreatorDetailView` (`apps/admin/src/components/creator-detail-view.tsx`) and `apps/admin/src/app/creators/[id]/page.tsx` with Overview, Social Accounts & Analytics, Storefront & Rates, Bookings, Verification & Moderation, Activity, and active-booking impact warnings before disruptive actions (`/api/ops/creators/action`).
+
+4. **Phase 4 — Portal Staff & Governance (`/staff`, `/staff/[id]`)**
+   - `StaffDirectoryView` (`apps/admin/src/components/staff-directory-view.tsx`), `StaffInviteWizard` (`apps/admin/src/components/staff-invite-wizard.tsx` — 5-step onboarding wizard), and `StaffDetailView` (`apps/admin/src/components/staff-detail-view.tsx`) enforcing `@adzunova.tech` domain rules, dual-approval for privileged roles, self-approval/self-modification blocks, and resend/revoke/offboarding controls.
+
+### Verification
+- `pnpm --filter @adzunova/admin-api test`: 9 test files passed, 28 tests passed (including `services/admin-api/tests/ops-portal.test.ts`).
+- `pnpm --filter @adzunova/admin-api typecheck` & `build`: passed.
+- `pnpm --filter @adzunova/admin typecheck` & `build`: passed (51/51 pages).
+- `pnpm secret-check`: passed (`0 secret/env leaks detected`).

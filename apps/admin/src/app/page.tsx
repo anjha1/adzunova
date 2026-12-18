@@ -1,80 +1,57 @@
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { AdminConsoleShell } from '@/components/admin-console-shell';
 import { callAdminApi } from '@/lib/admin-api-client';
-import { getAdminCookieName } from '@/lib/cookies';
+import { requireServerAdminContext } from '@/lib/server-auth';
+import { AdminPortalShell } from '@/components/admin-portal-shell';
+import { AdminDashboardView, type DashboardData } from '@/components/admin-dashboard-view';
 
-interface IntrospectPayload {
-  ok?: boolean;
-  session?: {
-    id: string;
-    stepUpActive: boolean;
-    stepUpUntil: string | null;
-    idleExpiresAt: string;
-    expiresAt: string;
-  };
-  staff?: {
-    id: string;
-    email: string;
-    displayName: string;
-    primaryRole: string;
-    status: string;
-  };
-  passkeyCount?: number;
-  activeSessionsCount?: number;
-}
+async function AdminDashboardContent() {
+  const context = await requireServerAdminContext();
+  const dashboardRes = await callAdminApi<DashboardData>('/internal/ops/dashboard', {
+    method: 'POST',
+    body: { sessionToken: context.sessionToken },
+  });
 
-async function AuthenticatedAdminView() {
-  const cookieStore = await cookies();
-  const sessionToken = cookieStore.get(getAdminCookieName('session'))?.value;
-
-  if (!sessionToken) {
-    redirect('/login');
-  }
-
-  let data: IntrospectPayload | null = null;
-
-  try {
-    const res = await callAdminApi<IntrospectPayload>('/internal/auth/session/introspect', {
-      method: 'POST',
-      body: {
-        sessionToken,
-        allowedStates: ['ACTIVE'],
-        touchIdle: true,
-      },
-    });
-    if (res.status === 200 && res.data?.ok) {
-      data = res.data;
-    }
-  } catch {
-    data = null;
-  }
-
-  if (!data?.ok || !data.staff || !data.session) {
-    redirect('/login');
-  }
+  const data: DashboardData =
+    dashboardRes.status === 200 && dashboardRes.data
+      ? dashboardRes.data
+      : {
+          counts: {
+            pendingBrandReviews: null,
+            pendingCreatorVerifications: null,
+            pendingStaffInvitations: null,
+            openApprovalRequests: null,
+            openDisputes: null,
+          },
+          dataSourceStatus: {
+            identityDb: 'UNAVAILABLE',
+            paymentsDb: 'UNAVAILABLE',
+            adminDb: 'UNAVAILABLE',
+          },
+          recentActivity: [],
+        };
 
   return (
-    <AdminConsoleShell
-      staff={data.staff}
-      session={data.session}
-      passkeyCount={data.passkeyCount ?? 0}
-      activeSessionsCount={data.activeSessionsCount ?? 1}
-    />
+    <AdminPortalShell
+      context={context}
+      breadcrumbs={[{ label: 'Dashboard' }]}
+      title="Operations Dashboard"
+      subtitle={`Signed in as ${context.staff.displayName} (${context.staff.primaryRole})`}
+    >
+      <AdminDashboardView context={context} data={data} />
+    </AdminPortalShell>
   );
 }
 
-export default function AdminRootPage() {
+export default function AdminHomePage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center p-6 text-sm">
-          Verifying admin session...
-        </main>
+        <div className="flex min-h-screen items-center justify-center text-sm opacity-70">
+          Loading Adzunova Operations Portal…
+        </div>
       }
     >
-      <AuthenticatedAdminView />
+      <AdminDashboardContent />
     </Suspense>
   );
 }
