@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import type { AuthenticatedAdminContext } from '@/lib/server-auth';
@@ -379,7 +380,14 @@ export function CreatorDetailView({
               <tbody>
                 {detail.bookings.map((b) => (
                   <tr key={b.bookingId} className="border-b last:border-0" style={{ borderColor: 'var(--border-subtle)' }}>
-                    <td className="px-4 py-3 font-mono">{b.bookingId}</td>
+                    <td className="px-4 py-3 font-mono">
+                      <Link
+                        href={`/marketplace/bookings/${encodeURIComponent(b.bookingId)}`}
+                        className="text-violet-300 hover:underline"
+                      >
+                        {b.bookingId}
+                      </Link>
+                    </td>
                     <td className="px-4 py-3">{b.title}</td>
                     <td className="px-4 py-3">{b.status}</td>
                     <td className="px-4 py-3">{formatInr(b.creatorNetPaise)}</td>

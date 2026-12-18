@@ -43,14 +43,14 @@ export function AdminDashboardView({
     {
       label: 'Pending Brand Reviews',
       value: data.counts.pendingBrandReviews,
-      href: '/brands?verificationStatus=PENDING',
+      href: '/verification?entityType=BRAND',
       visible: canReadBrands,
       accent: 'text-amber-300',
     },
     {
       label: 'Pending Creator Verifications',
       value: data.counts.pendingCreatorVerifications,
-      href: '/creators?profileStatus=UNDER_REVIEW',
+      href: '/verification?entityType=CREATOR',
       visible: canReadCreators,
       accent: 'text-sky-300',
     },

@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
-import { checkPaymentsHealth, getActiveFeeConfig, isPaymentFeatureEnabled } from '@adzunova/payments-db';
+import {
+  checkPaymentsHealth,
+  getActiveFeeConfig,
+  hasActiveConfigApproval,
+  isPaymentFeatureEnabled,
+} from '@adzunova/payments-db';
 import { loadPaymentsEnv } from '@/lib/payments/env';
 import { toProblemDetails } from '@adzunova/problem-details';
 
@@ -33,9 +38,10 @@ export async function GET() {
       );
     }
 
-    const [activeConfig, dbFeatureFlag] = await Promise.all([
+    const [activeConfig, dbFeatureFlag, liveMoneyApproved] = await Promise.all([
       getActiveFeeConfig(),
       isPaymentFeatureEnabled('FEATURE_PAYMENTS'),
+      hasActiveConfigApproval('RAZORPAY_LIVE_MONEY').catch(() => false),
     ]);
 
     const effectiveFeaturePayments = env.featurePayments && dbFeatureFlag;
@@ -48,6 +54,11 @@ export async function GET() {
       routeReady &&
       feeConfigActive &&
       env.publicKeyMatchesServerKey;
+    const publicLiveCheckoutReady =
+      checkoutReady &&
+      env.razorpayMode === 'live' &&
+      env.isLiveKey &&
+      liveMoneyApproved;
 
     return NextResponse.json({
       ok: true,
@@ -57,6 +68,21 @@ export async function GET() {
       featurePayments: effectiveFeaturePayments,
       razorpayMode: env.razorpayMode,
       activeFeeConfigVersion: activeConfig?.version ?? null,
+      taxTreatment: activeConfig
+        ? {
+            version: activeConfig.version,
+            gstBps: activeConfig.gstBps,
+            gstTcsBps: activeConfig.gstTcsBps,
+            defaultTdsBps: activeConfig.defaultTdsBps,
+          }
+        : null,
+      liveReadiness: {
+        isLiveKey: env.isLiveKey,
+        liveMoneyApproved,
+        payoutConfigured: env.payoutConfigured,
+        razorpayxWebhookConfigured: env.razorpayxWebhookConfigured,
+        publicLiveCheckoutReady,
+      },
       gates: {
         envFeaturePayments: env.featurePayments,
         dbFeaturePayments: dbFeatureFlag,

@@ -4,11 +4,15 @@ export type AdminPermission =
   | 'brands:write'
   | 'creators:read'
   | 'creators:write'
+  | 'bookings:read'
+  | 'bookings:write'
   | 'staff:read'
   | 'staff:invite'
   | 'staff:approve'
   | 'staff:manage'
   | 'finance:read'
+  | 'finance:reconcile'
+  | 'finance:approve'
   | 'disputes:read'
   | 'audit:read'
   | 't3:reveal'
@@ -39,11 +43,14 @@ export const ROLE_CATALOG: Record<string, RoleDefinition> = {
       'brands:write',
       'creators:read',
       'creators:write',
+      'bookings:read',
+      'bookings:write',
       'staff:read',
       'staff:invite',
       'staff:approve',
       'staff:manage',
       'finance:read',
+      'finance:reconcile',
       'disputes:read',
       'audit:read',
       't3:reveal',
@@ -64,6 +71,8 @@ export const ROLE_CATALOG: Record<string, RoleDefinition> = {
       'brands:write',
       'creators:read',
       'creators:write',
+      'bookings:read',
+      'bookings:write',
       'disputes:read',
       'audit:read',
       'security:read',
@@ -106,7 +115,7 @@ export const ROLE_CATALOG: Record<string, RoleDefinition> = {
     privileged: true,
     requiresHardwareKey: true,
     incompatibleWith: ['FINANCE_APPROVER'],
-    permissions: ['dashboard:read', 'brands:read', 'creators:read', 'finance:read', 'security:read'],
+    permissions: ['dashboard:read', 'brands:read', 'creators:read', 'bookings:read', 'bookings:write', 'finance:read', 'finance:reconcile', 'security:read'],
   },
   FINANCE_APPROVER: {
     role: 'FINANCE_APPROVER',
@@ -116,7 +125,7 @@ export const ROLE_CATALOG: Record<string, RoleDefinition> = {
     privileged: true,
     requiresHardwareKey: true,
     incompatibleWith: ['FINANCE_OPERATOR'],
-    permissions: ['dashboard:read', 'brands:read', 'creators:read', 'finance:read', 'audit:read', 'security:read'],
+    permissions: ['dashboard:read', 'brands:read', 'creators:read', 'bookings:read', 'finance:read', 'finance:approve', 'audit:read', 'security:read'],
   },
   SUPPORT_AGENT: {
     role: 'SUPPORT_AGENT',
@@ -126,7 +135,7 @@ export const ROLE_CATALOG: Record<string, RoleDefinition> = {
     privileged: false,
     requiresHardwareKey: false,
     incompatibleWith: [],
-    permissions: ['dashboard:read', 'brands:read', 'creators:read', 'disputes:read', 'security:read'],
+    permissions: ['dashboard:read', 'brands:read', 'creators:read', 'bookings:read', 'bookings:write', 'disputes:read', 'security:read'],
   },
   BREAK_GLASS: {
     role: 'BREAK_GLASS',
@@ -140,6 +149,7 @@ export const ROLE_CATALOG: Record<string, RoleDefinition> = {
       'dashboard:read',
       'brands:read',
       'creators:read',
+      'bookings:read',
       'staff:read',
       'audit:read',
       'security:read',
@@ -163,7 +173,7 @@ export function getNavGroupsForRole(role: string) {
       group: 'Overview',
       items: [
         { label: 'Dashboard', href: '/', available: true, visible: perms.has('dashboard:read') },
-        { label: 'My Work Queue', href: '/brands?verificationStatus=PENDING', available: true, visible: perms.has('brands:read') || perms.has('creators:read') },
+        { label: 'My Work Queue', href: '/verification?view=assigned', available: true, visible: perms.has('brands:read') || perms.has('creators:read') },
       ],
     },
     {
@@ -171,14 +181,14 @@ export function getNavGroupsForRole(role: string) {
       items: [
         { label: 'Brands', href: '/brands', available: true, visible: perms.has('brands:read') },
         { label: 'Creators', href: '/creators', available: true, visible: perms.has('creators:read') },
-        { label: 'Verification Queue', href: '/brands?verificationStatus=PENDING', available: true, visible: perms.has('brands:read') },
+        { label: 'Verification Queue', href: '/verification', available: true, visible: perms.has('brands:read') || perms.has('creators:read') },
       ],
     },
     {
       group: 'Marketplace',
       items: [
         { label: 'Campaigns', href: '/marketplace/campaigns', available: false, visible: perms.has('brands:read') },
-        { label: 'Offers & Bookings', href: '/marketplace/bookings', available: false, visible: perms.has('brands:read') || perms.has('creators:read') },
+        { label: 'Offers & Bookings', href: '/marketplace/bookings', available: true, visible: perms.has('bookings:read') },
         { label: 'Agreements', href: '/marketplace/agreements', available: false, visible: perms.has('brands:read') },
         { label: 'Deliverables', href: '/marketplace/deliverables', available: false, visible: perms.has('creators:read') },
       ],
@@ -186,11 +196,11 @@ export function getNavGroupsForRole(role: string) {
     {
       group: 'Finance',
       items: [
-        { label: 'Payments', href: '/finance/payments', available: false, visible: perms.has('finance:read') },
-        { label: 'Reconciliation', href: '/finance/reconciliation', available: false, visible: perms.has('finance:read') },
-        { label: 'Ledger', href: '/finance/ledger', available: false, visible: perms.has('finance:read') },
-        { label: 'Receipts & Tax', href: '/finance/receipts', available: false, visible: perms.has('finance:read') },
-        { label: 'Refund & Payout Approvals', href: '/finance/approvals', available: false, visible: perms.has('finance:read') },
+        { label: 'Payments', href: '/finance/payments', available: true, visible: perms.has('finance:read') },
+        { label: 'Reconciliation', href: '/finance/reconciliation', available: true, visible: perms.has('finance:read') },
+        { label: 'Ledger', href: '/finance/ledger', available: true, visible: perms.has('finance:read') },
+        { label: 'Receipts & Tax', href: '/finance/receipts', available: true, visible: perms.has('finance:read') },
+        { label: 'Refund & Payout Approvals', href: '/finance/approvals', available: true, visible: perms.has('finance:read') },
       ],
     },
     {

@@ -8,6 +8,7 @@ export interface ReceiptPdfInput {
   creatorName: string;
   itemTitle: string;
   amountPaise: bigint;
+  gstPaise?: bigint;
   currency: string;
   providerOrderId: string;
   providerPaymentId: string;
@@ -63,6 +64,11 @@ export async function generatePaymentReceiptPdf(input: ReceiptPdfInput): Promise
 
   y -= 8;
   drawLine(`Amount Captured: ${formatInr(input.amountPaise)} (${input.currency})`, 13, true, rgb(0.05, 0.45, 0.25));
+  if (input.gstPaise !== undefined && input.gstPaise > BigInt(0)) {
+    drawLine(`GST Included (Historical Snapshot): ${formatInr(input.gstPaise)}`, 10);
+  } else {
+    drawLine('GST Collected: INR 0.00 (Launch no-GST collection treatment)', 10);
+  }
   drawLine(`Razorpay Order ID: ${input.providerOrderId}`, 10);
   drawLine(`Razorpay Payment ID: ${input.providerPaymentId}`, 10);
   drawLine(`Funds Protection Status: ${input.holdOrSettlementStatus}`, 10);

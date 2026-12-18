@@ -1,14 +1,36 @@
 import { hasPermission } from '../auth/rbac';
 import type {
+  BookingDetailRecord,
+  BookingDirectoryItem,
   BrandDetailRecord,
   BrandDirectoryItem,
   CreatorDetailRecord,
   CreatorDirectoryItem,
   DashboardSummary,
+  FinanceApprovalRecord,
   GlobalSearchResultItem,
+  LedgerEntryRecord,
   OpsStore,
+  PaymentDetailRecord,
+  PaymentDirectoryItem,
+  ReceiptDocumentRecord,
+  ReconciliationItemRecord,
   StaffDirectoryResponse,
+  VerificationCaseDetail,
+  VerificationQueueItem,
+  VerificationQueueView,
+  VerificationReviewState,
 } from '../domain/ops-store';
+import { deriveBookingBlockerSummary, parseQuotePaise } from '../domain/booking-helpers';
+import {
+  buildBrandVerificationSignals,
+  buildCreatorVerificationSignals,
+  computeVerificationTransition,
+  deriveInitialBrandReviewState,
+  deriveInitialCreatorReviewState,
+  deriveNextActionLabel,
+  type VerificationCaseStateRecord,
+} from '../domain/verification-helpers';
 import { maskEmail } from '../notifications/email-otp-service';
 import type { MemoryStaffStore } from './memory-staff-store';
 
@@ -67,9 +89,84 @@ export interface MemoryCreatorSeed {
   createdAt: Date;
 }
 
+export interface MemoryBookingSeed {
+  bookingId: string;
+  brandId: string;
+  brandName: string;
+  creatorId: string;
+  creatorName: string;
+  itemTitle: string;
+  itemKind?: string;
+  quantity?: number;
+  deliveryDate?: string;
+  brief?: string;
+  status: string;
+  isFrozen?: boolean;
+  freezeReason?: string | null;
+  counterRound?: number;
+  revisionsUsed?: number;
+  feeConfigVersion?: string;
+  quoteSnapshot: Record<string, unknown>;
+  agreement?: {
+    agreementId: string;
+    version: number;
+    templateVersion: string;
+    status: string;
+    provider: string;
+    brandSignedAt: string | null;
+    creatorSignedAt: string | null;
+    pdfObjectKey: string | null;
+    signedPdfObjectKey: string | null;
+  } | null;
+  paymentAttempts?: Array<{
+    attemptId: string;
+    status: string;
+    amountPaise: string;
+    currency: string;
+    providerOrderId: string | null;
+    providerPaymentId: string | null;
+    fundsProtectionStatus: string | null;
+    receiptAvailable: boolean;
+    errorMessage: string | null;
+    createdAt: string;
+  }>;
+  reconciliation?: Array<{
+    id: string;
+    status: string;
+    discrepancyReason: string | null;
+    checkedAt: string;
+  }>;
+  deliverables?: Array<{
+    submissionId: string;
+    kind: string;
+    version: number;
+    status: string;
+    notes: string | null;
+    submittedAt: string;
+  }>;
+  events?: Array<{
+    id: string;
+    eventType: string;
+    actorId: string | null;
+    actorRole: string | null;
+    fromStatus: string | null;
+    toStatus: string | null;
+    reason: string | null;
+    createdAt: string;
+  }>;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export class MemoryOpsStore implements OpsStore {
   public brands = new Map<string, MemoryBrandSeed>();
   public creators = new Map<string, MemoryCreatorSeed>();
+  public bookings = new Map<string, MemoryBookingSeed>();
+  public ledgerEntries = new Map<string, LedgerEntryRecord>();
+  public webhookEvents = new Map<string, Array<{ eventId: string; eventType: string; status: string; receivedAt: string }>>();
+  public reconciliationItems = new Map<string, ReconciliationItemRecord>();
+  public financeApprovals = new Map<string, FinanceApprovalRecord>();
+  public verificationCases = new Map<string, VerificationCaseStateRecord>();
   public openDisputesCount = 0;
 
   constructor(private readonly staffStore: MemoryStaffStore) {}
@@ -670,5 +767,913 @@ export class MemoryOpsStore implements OpsStore {
       await this.staffStore.revokeAllSessions(s.id, input.now);
     }
     return { ok: true as const, beforeRole, beforeStatus };
+  }
+
+  private getOrInitBrandCase(b: MemoryBrandSeed): VerificationCaseStateRecord {
+    const caseId = `brand:${b.userId}`;
+    const existing = this.verificationCases.get(caseId);
+    if (existing) return existing;
+    const isHighRisk = b.accountType === 'ENTERPRISE' || !b.emailVerified;
+    const created: VerificationCaseStateRecord = {
+      caseId,
+      entityType: 'BRAND',
+      entityId: b.userId,
+      reviewState: deriveInitialBrandReviewState(b.verificationStatus),
+      riskLevel: isHighRisk ? 'HIGH' : 'STANDARD',
+      requiresSecondReview: isHighRisk,
+      firstReviewerStaffId: null,
+      assignedToStaffId: null,
+      assignedToName: null,
+      version: 1,
+      updatedAt: b.updatedAt,
+      history: [],
+    };
+    this.verificationCases.set(caseId, created);
+    return created;
+  }
+
+  private getOrInitCreatorCase(c: MemoryCreatorSeed): VerificationCaseStateRecord {
+    const caseId = `creator:${c.userId}`;
+    const existing = this.verificationCases.get(caseId);
+    if (existing) return existing;
+    const created: VerificationCaseStateRecord = {
+      caseId,
+      entityType: 'CREATOR',
+      entityId: c.userId,
+      reviewState: deriveInitialCreatorReviewState(c.profileStatus),
+      riskLevel: 'STANDARD',
+      requiresSecondReview: false,
+      firstReviewerStaffId: null,
+      assignedToStaffId: null,
+      assignedToName: null,
+      version: 1,
+      updatedAt: c.createdAt,
+      history: [],
+    };
+    this.verificationCases.set(caseId, created);
+    return created;
+  }
+
+  private buildAllVerificationRows(actorRole: string): Array<{
+    item: VerificationQueueItem;
+    submittedAtMs: number;
+  }> {
+    const canBrands = hasPermission(actorRole, 'brands:read');
+    const canCreators = hasPermission(actorRole, 'creators:read');
+    const rows: Array<{ item: VerificationQueueItem; submittedAtMs: number }> = [];
+
+    if (canBrands) {
+      for (const b of this.brands.values()) {
+        const st = this.getOrInitBrandCase(b);
+        rows.push({
+          submittedAtMs: b.createdAt.getTime(),
+          item: {
+            caseId: st.caseId,
+            entityType: 'BRAND',
+            entityId: b.userId,
+            applicantName: b.companyName,
+            subtitle: b.website || b.industry,
+            submittedAt: b.createdAt.toISOString(),
+            assignedToStaffId: st.assignedToStaffId,
+            assignedToName: st.assignedToName,
+            reviewState: st.reviewState,
+            riskLevel: st.riskLevel,
+            requiresSecondReview: st.requiresSecondReview,
+            nextAction: deriveNextActionLabel(st.reviewState, st.assignedToStaffId),
+            href: `/verification/${encodeURIComponent(st.caseId)}`,
+          },
+        });
+      }
+    }
+
+    if (canCreators) {
+      for (const c of this.creators.values()) {
+        const st = this.getOrInitCreatorCase(c);
+        rows.push({
+          submittedAtMs: c.createdAt.getTime(),
+          item: {
+            caseId: st.caseId,
+            entityType: 'CREATOR',
+            entityId: c.userId,
+            applicantName: c.displayName,
+            subtitle: c.handle ? `@${c.handle} · ${c.category}` : c.category,
+            submittedAt: c.createdAt.toISOString(),
+            assignedToStaffId: st.assignedToStaffId,
+            assignedToName: st.assignedToName,
+            reviewState: st.reviewState,
+            riskLevel: st.riskLevel,
+            requiresSecondReview: st.requiresSecondReview,
+            nextAction: deriveNextActionLabel(st.reviewState, st.assignedToStaffId),
+            href: `/verification/${encodeURIComponent(st.caseId)}`,
+          },
+        });
+      }
+    }
+    return rows;
+  }
+
+  async listVerificationQueue(params: {
+    actorStaffId: string;
+    actorRole: string;
+    view?: VerificationQueueView;
+    q?: string;
+    entityType?: 'BRAND' | 'CREATOR';
+    reviewState?: VerificationReviewState;
+    assignee?: string;
+    submittedFrom?: string;
+    submittedTo?: string;
+    sort?: 'submitted_asc' | 'submitted_desc';
+    page: number;
+    limit: number;
+  }) {
+    const allRows = this.buildAllVerificationRows(params.actorRole);
+
+    const isOpen = (s: VerificationReviewState) => s !== 'APPROVED' && s !== 'REJECTED';
+    const viewCounts = {
+      all: allRows.length,
+      assigned: allRows.filter((r) => isOpen(r.item.reviewState) && r.item.assignedToStaffId === params.actorStaffId).length,
+      unassigned: allRows.filter((r) => isOpen(r.item.reviewState) && !r.item.assignedToStaffId).length,
+      awaiting_evidence: allRows.filter((r) => r.item.reviewState === 'AWAITING_EVIDENCE').length,
+      second_review: allRows.filter((r) => r.item.reviewState === 'NEEDS_SECOND_REVIEW').length,
+    };
+
+    const q = params.q?.trim().toLowerCase() || '';
+    const fromMs = params.submittedFrom ? Date.parse(params.submittedFrom) : NaN;
+    const toMs = params.submittedTo ? Date.parse(params.submittedTo) : NaN;
+
+    let filtered = allRows.filter(({ item, submittedAtMs }) => {
+      if (params.view === 'assigned') {
+        if (!isOpen(item.reviewState) || item.assignedToStaffId !== params.actorStaffId) return false;
+      } else if (params.view === 'unassigned') {
+        if (!isOpen(item.reviewState) || item.assignedToStaffId !== null) return false;
+      } else if (params.view === 'awaiting_evidence') {
+        if (item.reviewState !== 'AWAITING_EVIDENCE') return false;
+      } else if (params.view === 'second_review') {
+        if (item.reviewState !== 'NEEDS_SECOND_REVIEW') return false;
+      }
+
+      if (params.entityType && item.entityType !== params.entityType) return false;
+      if (params.reviewState && item.reviewState !== params.reviewState) return false;
+      if (params.assignee === 'me' && item.assignedToStaffId !== params.actorStaffId) return false;
+      if (params.assignee === 'unassigned' && item.assignedToStaffId !== null) return false;
+      if (params.assignee && params.assignee !== 'me' && params.assignee !== 'unassigned' && item.assignedToStaffId !== params.assignee) return false;
+      if (!Number.isNaN(fromMs) && submittedAtMs < fromMs) return false;
+      if (!Number.isNaN(toMs) && submittedAtMs > toMs) return false;
+
+      if (q) {
+        const hay = `${item.caseId} ${item.entityId} ${item.applicantName} ${item.subtitle}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    filtered = filtered.sort((a, b) =>
+      params.sort === 'submitted_asc'
+        ? a.submittedAtMs - b.submittedAtMs
+        : b.submittedAtMs - a.submittedAtMs
+    );
+
+    const total = filtered.length;
+    const start = (params.page - 1) * params.limit;
+    const items = filtered.slice(start, start + params.limit).map((r) => r.item);
+    return { items, total, page: params.page, limit: params.limit, viewCounts };
+  }
+
+  async getVerificationCaseDetail(
+    caseId: string,
+    actorRole: string
+  ): Promise<VerificationCaseDetail | null> {
+    if (caseId.startsWith('brand:')) {
+      if (!hasPermission(actorRole, 'brands:read')) return null;
+      const userId = caseId.slice('brand:'.length);
+      const b = this.brands.get(userId);
+      if (!b) return null;
+      const st = this.getOrInitBrandCase(b);
+      const maskedEmail = maskEmail(b.email);
+      const maskedPan = maskTaxId(b.pan);
+      const maskedGstin = maskTaxId(b.gstin);
+      const maskedCin = maskTaxId(b.cin);
+      const { signals, evidenceChecklist } = buildBrandVerificationSignals({
+        emailVerified: b.emailVerified,
+        domainVerified: b.emailVerified,
+        website: b.website,
+        pan: b.pan,
+        gstin: b.gstin,
+        cin: b.cin,
+        verificationStatus: b.verificationStatus,
+        businessVerification: b.verificationStatus === 'VERIFIED',
+        maskedEmail,
+        maskedPan,
+        maskedGstin,
+        maskedCin,
+      });
+
+      return {
+        caseId: st.caseId,
+        entityType: 'BRAND',
+        entityId: b.userId,
+        applicantName: b.companyName,
+        subtitle: `${b.industry} · ${b.country}`,
+        reviewState: st.reviewState,
+        riskLevel: st.riskLevel,
+        requiresSecondReview: st.requiresSecondReview,
+        firstReviewerStaffId: st.firstReviewerStaffId,
+        assignedToStaffId: st.assignedToStaffId,
+        assignedToName: st.assignedToName,
+        submittedAt: b.createdAt.toISOString(),
+        updatedAt: st.updatedAt.toISOString(),
+        version: st.version,
+        entityHref: `/brands/${b.userId}`,
+        signals,
+        evidenceChecklist,
+        maskedMetadata: {
+          contactEmail: maskedEmail,
+          pan: maskedPan,
+          gstin: maskedGstin,
+          cin: maskedCin,
+        },
+        history: st.history,
+      };
+    }
+
+    if (caseId.startsWith('creator:')) {
+      if (!hasPermission(actorRole, 'creators:read')) return null;
+      const userId = caseId.slice('creator:'.length);
+      const c = this.creators.get(userId);
+      if (!c) return null;
+      const st = this.getOrInitCreatorCase(c);
+      const maskedEmail = maskEmail(c.email);
+      const { signals, evidenceChecklist } = buildCreatorVerificationSignals({
+        emailVerified: true,
+        onboardingCompleted: c.profileStatus !== 'DRAFT',
+        profileStatus: c.profileStatus,
+        socialCount: c.socialAccounts.length,
+        kycStatus: c.kycStatus,
+        maskedEmail,
+      });
+
+      return {
+        caseId: st.caseId,
+        entityType: 'CREATOR',
+        entityId: c.userId,
+        applicantName: c.displayName,
+        subtitle: `${c.category} · ${c.country}`,
+        reviewState: st.reviewState,
+        riskLevel: st.riskLevel,
+        requiresSecondReview: st.requiresSecondReview,
+        firstReviewerStaffId: st.firstReviewerStaffId,
+        assignedToStaffId: st.assignedToStaffId,
+        assignedToName: st.assignedToName,
+        submittedAt: c.createdAt.toISOString(),
+        updatedAt: st.updatedAt.toISOString(),
+        version: st.version,
+        entityHref: `/creators/${c.userId}`,
+        signals,
+        evidenceChecklist,
+        maskedMetadata: {
+          contactEmail: maskedEmail,
+          pan: null,
+          gstin: null,
+          cin: null,
+        },
+        history: st.history,
+      };
+    }
+
+    return null;
+  }
+
+  async applyVerificationCaseAction(input: {
+    caseId: string;
+    action:
+      | 'CLAIM'
+      | 'ASSIGN'
+      | 'REQUEST_EVIDENCE'
+      | 'APPROVE'
+      | 'REJECT'
+      | 'ESCALATE'
+      | 'ADD_NOTE';
+    actorStaffId: string;
+    actorName: string;
+    actorRole: string;
+    assignToStaffId?: string;
+    reason?: string;
+    note?: string;
+    expectedVersion?: number;
+  }) {
+    const isBrand = input.caseId.startsWith('brand:');
+    const isCreator = input.caseId.startsWith('creator:');
+    if (!isBrand && !isCreator) {
+      return { ok: false as const, code: 'NOT_FOUND' as const, detail: 'Case not found.' };
+    }
+
+    const requiredWritePerm = isBrand ? 'brands:write' : 'creators:write';
+    if (!hasPermission(input.actorRole, requiredWritePerm)) {
+      return { ok: false as const, code: 'FORBIDDEN' as const, detail: 'Insufficient role permissions.' };
+    }
+
+    const currentDetail = await this.getVerificationCaseDetail(input.caseId, input.actorRole);
+    if (!currentDetail) {
+      return { ok: false as const, code: 'NOT_FOUND' as const, detail: 'Case not found.' };
+    }
+    const current = this.verificationCases.get(input.caseId)!;
+
+    if (input.expectedVersion !== undefined && input.expectedVersion !== current.version) {
+      return {
+        ok: false as const,
+        code: 'STALE_STATE' as const,
+        detail: `Case was updated concurrently (current state: ${current.reviewState}, version: ${current.version}).`,
+        latest: currentDetail,
+      };
+    }
+
+    let assignToName: string | null = null;
+    if (input.action === 'ASSIGN' && input.assignToStaffId) {
+      const targetStaff = await this.staffStore.findAccountById(input.assignToStaffId);
+      if (!targetStaff) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Assignee staff account not found.' };
+      }
+      assignToName = targetStaff.displayName;
+    }
+
+    const transition = computeVerificationTransition({
+      current,
+      action: input.action,
+      actorStaffId: input.actorStaffId,
+      actorName: input.actorName,
+      assignToStaffId: input.assignToStaffId,
+      assignToName,
+      reason: input.reason,
+      note: input.note,
+      now: new Date(),
+    });
+
+    if (!transition.ok) {
+      return transition;
+    }
+
+    this.verificationCases.set(input.caseId, transition.next);
+
+    if (transition.domainStatusSync) {
+      if (isBrand) {
+        const b = this.brands.get(current.entityId);
+        if (b) {
+          b.verificationStatus =
+            transition.domainStatusSync === 'VERIFIED'
+              ? 'VERIFIED'
+              : transition.domainStatusSync === 'REJECTED'
+              ? 'RESTRICTED'
+              : 'PENDING';
+          b.updatedAt = new Date();
+        }
+      } else if (isCreator) {
+        const c = this.creators.get(current.entityId);
+        if (c) {
+          c.profileStatus =
+            transition.domainStatusSync === 'VERIFIED'
+              ? 'VERIFIED'
+              : transition.domainStatusSync === 'REJECTED'
+              ? 'RESTRICTED'
+              : 'CHANGES_REQUESTED';
+        }
+      }
+    }
+
+    await this.staffStore.appendAuditLog({
+      actorStaffId: input.actorStaffId,
+      action: `VERIFICATION_${input.action}`,
+      targetType: isBrand ? 'brand_profile' : 'creator_profile',
+      targetId: current.entityId,
+      reason: input.reason ?? input.note ?? null,
+      metadata: {
+        caseId: input.caseId,
+        fromState: current.reviewState,
+        toState: transition.next.reviewState,
+        version: transition.next.version,
+      },
+    });
+
+    const updatedDetail = await this.getVerificationCaseDetail(input.caseId, input.actorRole);
+    return { ok: true as const, detail: updatedDetail! };
+  }
+
+  async listBookings(params: {
+    q?: string;
+    status?: string;
+    brandId?: string;
+    creatorId?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    sort?: 'updated_desc' | 'updated_asc';
+    page: number;
+    limit: number;
+  }) {
+    const q = params.q?.trim().toLowerCase() || '';
+    const fromMs = params.dateFrom ? Date.parse(params.dateFrom) : NaN;
+    const toMs = params.dateTo ? Date.parse(params.dateTo) : NaN;
+
+    let rows = Array.from(this.bookings.values()).filter((b) => {
+      if (params.status && b.status !== params.status) return false;
+      if (params.brandId && b.brandId !== params.brandId) return false;
+      if (params.creatorId && b.creatorId !== params.creatorId) return false;
+      if (!Number.isNaN(fromMs) && b.createdAt.getTime() < fromMs) return false;
+      if (!Number.isNaN(toMs) && b.createdAt.getTime() > toMs) return false;
+      if (q) {
+        const hay = `${b.bookingId} ${b.brandId} ${b.brandName} ${b.creatorId} ${b.creatorName} ${b.itemTitle}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    rows = rows.sort((a, b) =>
+      params.sort === 'updated_asc'
+        ? a.updatedAt.getTime() - b.updatedAt.getTime()
+        : b.updatedAt.getTime() - a.updatedAt.getTime()
+    );
+
+    const total = rows.length;
+    const start = (params.page - 1) * params.limit;
+    const items: BookingDirectoryItem[] = rows.slice(start, start + params.limit).map((b) => {
+      const quote = parseQuotePaise(b.quoteSnapshot);
+      const latestAttempt = b.paymentAttempts?.[0] ?? null;
+      const captured =
+        latestAttempt && (latestAttempt.status === 'CAPTURED' || latestAttempt.status === 'CAPTURED_NO_ROUTE')
+          ? latestAttempt.amountPaise
+          : null;
+      return {
+        bookingId: b.bookingId,
+        brandId: b.brandId,
+        brandName: b.brandName,
+        creatorId: b.creatorId,
+        creatorName: b.creatorName,
+        itemTitle: b.itemTitle,
+        status: b.status,
+        agreementStatus: b.agreement?.status ?? null,
+        paymentStatus: latestAttempt?.status ?? null,
+        fundsProtectionStatus: latestAttempt?.fundsProtectionStatus ?? null,
+        quotedTotalPaise: quote.brandTotalPayablePaise,
+        capturedAmountPaise: captured,
+        creatorNetPaise: quote.creatorNetPaise,
+        currency: quote.currency,
+        lastActivityAt: b.updatedAt.toISOString(),
+        createdAt: b.createdAt.toISOString(),
+      };
+    });
+
+    return { items, total, page: params.page, limit: params.limit };
+  }
+
+  async getBookingDetail(bookingId: string): Promise<BookingDetailRecord | null> {
+    const b = this.bookings.get(bookingId);
+    if (!b) return null;
+
+    const quote = parseQuotePaise(b.quoteSnapshot);
+    const agreement = b.agreement
+      ? {
+          ...b.agreement,
+          hasOriginalPdf: Boolean(b.agreement.pdfObjectKey),
+          hasSignedPdf: Boolean(b.agreement.signedPdfObjectKey),
+        }
+      : null;
+    const paymentAttempts = b.paymentAttempts ?? [];
+    const reconciliation = b.reconciliation ?? [];
+    const deliverables = b.deliverables ?? [];
+
+    const blocker = deriveBookingBlockerSummary({
+      bookingStatus: b.status,
+      isFrozen: b.isFrozen,
+      freezeReason: b.freezeReason,
+      agreement: b.agreement ?? null,
+      latestAttempt: paymentAttempts[0] ?? null,
+      latestDeliverable: deliverables[0] ?? null,
+      latestReconciliation: reconciliation[0] ?? null,
+    });
+
+    const bookingEvents = (b.events ?? []).map((e) => ({
+      ...e,
+      source: 'BOOKING_EVENT' as const,
+    }));
+    const adminEvents = this.staffStore.auditLogs
+      .filter((l) => l.targetType === 'pay_booking' && l.targetId === bookingId)
+      .map((l) => ({
+        id: l.id,
+        source: 'ADMIN_AUDIT' as const,
+        eventType: l.action,
+        actorId: l.actorStaffId ?? null,
+        actorRole: 'STAFF',
+        fromStatus: null,
+        toStatus: null,
+        reason: l.reason ?? null,
+        createdAt: l.createdAt.toISOString(),
+      }));
+
+    const timeline = [...bookingEvents, ...adminEvents].sort((a, z) =>
+      a.createdAt.localeCompare(z.createdAt)
+    );
+
+    return {
+      overview: {
+        bookingId: b.bookingId,
+        brandId: b.brandId,
+        brandName: b.brandName,
+        creatorId: b.creatorId,
+        creatorName: b.creatorName,
+        itemTitle: b.itemTitle,
+        itemKind: b.itemKind ?? 'PACKAGE',
+        quantity: b.quantity ?? 1,
+        deliveryDate: b.deliveryDate ?? b.createdAt.toISOString(),
+        brief: b.brief ?? '',
+        status: b.status,
+        isFrozen: Boolean(b.isFrozen),
+        freezeReason: b.freezeReason ?? null,
+        counterRound: b.counterRound ?? 0,
+        revisionsUsed: b.revisionsUsed ?? 0,
+        feeConfigVersion: b.feeConfigVersion ?? 'default',
+        createdAt: b.createdAt.toISOString(),
+        updatedAt: b.updatedAt.toISOString(),
+      },
+      blocker,
+      quote,
+      agreement,
+      paymentAttempts,
+      reconciliation,
+      deliverables,
+      timeline,
+    };
+  }
+
+  async recordBookingAdminAction(input: {
+    bookingId: string;
+    action: 'ADD_NOTE' | 'ESCALATE_SUPPORT' | 'ESCALATE_FINANCE';
+    reason: string;
+    actorStaffId: string;
+  }) {
+    const b = this.bookings.get(input.bookingId);
+    if (!b) return { ok: false as const, code: 'NOT_FOUND' as const };
+    await this.staffStore.appendAuditLog({
+      actorStaffId: input.actorStaffId,
+      action: `BOOKING_${input.action}`,
+      targetType: 'pay_booking',
+      targetId: input.bookingId,
+      reason: input.reason,
+      metadata: { bookingStatus: b.status },
+    });
+    return { ok: true as const };
+  }
+
+  async listPayments(params: {
+    q?: string;
+    status?: string;
+    fundsProtectionStatus?: string;
+    mode?: 'test' | 'live';
+    dateFrom?: string;
+    dateTo?: string;
+    page: number;
+    limit: number;
+  }) {
+    const q = params.q?.trim().toLowerCase() || '';
+    const fromMs = params.dateFrom ? Date.parse(params.dateFrom) : NaN;
+    const toMs = params.dateTo ? Date.parse(params.dateTo) : NaN;
+
+    const rows: PaymentDirectoryItem[] = [];
+    for (const b of this.bookings.values()) {
+      const quote = parseQuotePaise(b.quoteSnapshot);
+      for (const att of b.paymentAttempts ?? []) {
+        const mode: 'test' | 'live' =
+          att.providerOrderId?.startsWith('order_live_') ? 'live' : 'test';
+        if (params.status && att.status !== params.status) continue;
+        if (
+          params.fundsProtectionStatus &&
+          (att.fundsProtectionStatus ?? 'NONE') !== params.fundsProtectionStatus
+        ) {
+          continue;
+        }
+        if (params.mode && mode !== params.mode) continue;
+        const attMs = Date.parse(att.createdAt);
+        if (!Number.isNaN(fromMs) && attMs < fromMs) continue;
+        if (!Number.isNaN(toMs) && attMs > toMs) continue;
+        if (q) {
+          const hay = `${att.attemptId} ${b.bookingId} ${b.brandName} ${b.creatorName} ${att.providerOrderId ?? ''} ${att.providerPaymentId ?? ''}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        rows.push({
+          attemptId: att.attemptId,
+          bookingId: b.bookingId,
+          brandId: b.brandId,
+          brandName: b.brandName,
+          creatorId: b.creatorId,
+          creatorName: b.creatorName,
+          quotedTotalPaise: quote.brandTotalPayablePaise,
+          amountPaise: att.amountPaise,
+          currency: att.currency,
+          mode,
+          status: att.status,
+          fundsProtectionStatus: att.fundsProtectionStatus,
+          deliveryEligible:
+            att.fundsProtectionStatus === 'HELD' ||
+            ['FUNDS_SECURED', 'IN_PROGRESS', 'COMPLETED', 'RELEASED', 'SETTLED'].includes(b.status),
+          settlementStatus: ['SETTLED', 'RELEASED'].includes(b.status) ? b.status : null,
+          providerOrderId: att.providerOrderId,
+          providerPaymentId: att.providerPaymentId,
+          receiptNumber: att.receiptAvailable ? `RCPT-${att.attemptId}` : null,
+          createdAt: att.createdAt,
+        });
+      }
+    }
+
+    rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const total = rows.length;
+    const start = (params.page - 1) * params.limit;
+    return { items: rows.slice(start, start + params.limit), total, page: params.page, limit: params.limit };
+  }
+
+  async getPaymentDetail(paymentId: string): Promise<PaymentDetailRecord | null> {
+    for (const b of this.bookings.values()) {
+      const attempts = b.paymentAttempts ?? [];
+      const target = attempts.find(
+        (a) => a.attemptId === paymentId || a.providerPaymentId === paymentId || a.providerOrderId === paymentId
+      );
+      if (!target) continue;
+
+      const quote = parseQuotePaise(b.quoteSnapshot);
+      const mode: 'test' | 'live' =
+        target.providerOrderId?.startsWith('order_live_') ? 'live' : 'test';
+      const blocker = deriveBookingBlockerSummary({
+        bookingStatus: b.status,
+        isFrozen: b.isFrozen,
+        freezeReason: b.freezeReason,
+        agreement: b.agreement ?? null,
+        latestAttempt: target,
+        latestDeliverable: b.deliverables?.[0] ?? null,
+        latestReconciliation: b.reconciliation?.[0] ?? null,
+      });
+
+      const ledgerEntries = Array.from(this.ledgerEntries.values()).filter(
+        (e) => e.bookingId === b.bookingId
+      );
+      const reconciliation = Array.from(this.reconciliationItems.values())
+        .filter((r) => r.bookingId === b.bookingId || r.attemptId === target.attemptId)
+        .map((r) => ({
+          itemId: r.itemId,
+          status: r.status,
+          expectedState: r.expectedState,
+          observedState: r.observedState,
+          discrepancyReason: r.discrepancyReason,
+          checkedAt: r.lastCheckedAt,
+        }));
+
+      return {
+        payment: {
+          attemptId: target.attemptId,
+          bookingId: b.bookingId,
+          brandId: b.brandId,
+          brandName: b.brandName,
+          creatorId: b.creatorId,
+          creatorName: b.creatorName,
+          quotedTotalPaise: quote.brandTotalPayablePaise,
+          amountPaise: target.amountPaise,
+          currency: target.currency,
+          mode,
+          status: target.status,
+          fundsProtectionStatus: target.fundsProtectionStatus,
+          deliveryEligible: blocker.deliveryEligible,
+          settlementStatus: ['SETTLED', 'RELEASED'].includes(b.status) ? b.status : null,
+          providerOrderId: target.providerOrderId,
+          providerPaymentId: target.providerPaymentId,
+          receiptNumber: target.receiptAvailable ? `RCPT-${target.attemptId}` : null,
+          createdAt: target.createdAt,
+        },
+        bookingStatus: b.status,
+        blocker,
+        attempts,
+        webhookEvents: this.webhookEvents.get(b.bookingId) ?? [],
+        reconciliation,
+        ledgerEntries,
+        receipt: {
+          receiptNumber: target.receiptAvailable ? `RCPT-${target.attemptId}` : null,
+          artifactAvailable: target.receiptAvailable,
+          taxInvoiceStatus: 'NOT_CONFIGURED',
+          taxInvoiceReason:
+            'Tax invoice unavailable: pending CA-approved GST/SAC tax configuration and invoice numbering.',
+        },
+      };
+    }
+    return null;
+  }
+
+  async listLedgerEntries(params: {
+    q?: string;
+    bookingId?: string;
+    accountCode?: string;
+    page: number;
+    limit: number;
+  }) {
+    const q = params.q?.trim().toLowerCase() || '';
+    let rows = Array.from(this.ledgerEntries.values()).filter((e) => {
+      if (params.bookingId && e.bookingId !== params.bookingId) return false;
+      if (params.accountCode && !e.lines.some((l) => l.accountCode === params.accountCode)) return false;
+      if (q) {
+        const hay = `${e.entryId} ${e.bookingId ?? ''} ${e.eventType} ${e.reason}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    rows = rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const total = rows.length;
+    const start = (params.page - 1) * params.limit;
+    return { items: rows.slice(start, start + params.limit), total, page: params.page, limit: params.limit };
+  }
+
+  async listReconciliationItems(params: {
+    status?: string;
+    exceptionType?: string;
+    page: number;
+    limit: number;
+  }) {
+    let rows = Array.from(this.reconciliationItems.values()).filter((r) => {
+      if (params.status && r.status !== params.status) return false;
+      if (params.exceptionType && r.exceptionType !== params.exceptionType) return false;
+      return true;
+    });
+    rows = rows.sort((a, b) => b.lastCheckedAt.localeCompare(a.lastCheckedAt));
+    const total = rows.length;
+    const start = (params.page - 1) * params.limit;
+    return { items: rows.slice(start, start + params.limit), total, page: params.page, limit: params.limit };
+  }
+
+  async applyReconciliationAction(input: {
+    itemId: string;
+    action: 'RECHECK' | 'ACKNOWLEDGE' | 'RESOLVE';
+    reason: string;
+    actorStaffId: string;
+  }) {
+    const item = this.reconciliationItems.get(input.itemId);
+    if (!item) return { ok: false as const, code: 'NOT_FOUND' as const };
+    const nowIso = new Date().toISOString();
+    const nextStatus: ReconciliationItemRecord['status'] =
+      input.action === 'ACKNOWLEDGE'
+        ? 'ACKNOWLEDGED'
+        : input.action === 'RESOLVE'
+        ? 'RESOLVED'
+        : item.status;
+
+    const updated: ReconciliationItemRecord = {
+      ...item,
+      status: nextStatus,
+      lastCheckedAt: nowIso,
+      history: [
+        {
+          id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          action: input.action,
+          actorStaffId: input.actorStaffId,
+          reason: input.reason,
+          createdAt: nowIso,
+        },
+        ...item.history,
+      ],
+    };
+    this.reconciliationItems.set(input.itemId, updated);
+    await this.staffStore.appendAuditLog({
+      actorStaffId: input.actorStaffId,
+      action: `RECONCILIATION_${input.action}`,
+      targetType: 'pay_reconciliation_item',
+      targetId: input.itemId,
+      reason: input.reason,
+    });
+    return { ok: true as const, item: updated };
+  }
+
+  async listReceipts(params: {
+    q?: string;
+    mode?: 'test' | 'live';
+    page: number;
+    limit: number;
+  }) {
+    const q = params.q?.trim().toLowerCase() || '';
+    const rows: ReceiptDocumentRecord[] = [];
+    for (const b of this.bookings.values()) {
+      for (const att of b.paymentAttempts ?? []) {
+        if (att.status !== 'CAPTURED' && att.status !== 'CAPTURED_NO_ROUTE' && !att.receiptAvailable) {
+          continue;
+        }
+        const mode: 'test' | 'live' =
+          att.providerOrderId?.startsWith('order_live_') ? 'live' : 'test';
+        if (params.mode && mode !== params.mode) continue;
+        const receiptNumber = att.receiptAvailable ? `RCPT-${att.attemptId}` : null;
+        if (q) {
+          const hay = `${receiptNumber ?? ''} ${att.attemptId} ${b.bookingId}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        rows.push({
+          receiptNumber,
+          attemptId: att.attemptId,
+          bookingId: b.bookingId,
+          amountPaise: att.amountPaise,
+          currency: att.currency,
+          mode,
+          issuedAt: att.createdAt,
+          artifactAvailable: att.receiptAvailable,
+          taxInvoiceStatus: 'NOT_CONFIGURED',
+          taxInvoiceReason:
+            'Tax invoice unavailable: pending CA-approved GST/SAC tax configuration and invoice numbering.',
+        });
+      }
+    }
+    rows.sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
+    const total = rows.length;
+    const start = (params.page - 1) * params.limit;
+    return { items: rows.slice(start, start + params.limit), total, page: params.page, limit: params.limit };
+  }
+
+  async listFinanceApprovals(params: {
+    status?: string;
+    actionType?: string;
+    page: number;
+    limit: number;
+  }) {
+    let rows = Array.from(this.financeApprovals.values()).filter((r) => {
+      if (params.status && r.status !== params.status) return false;
+      if (params.actionType && r.actionType !== params.actionType) return false;
+      return true;
+    });
+    rows = rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const total = rows.length;
+    const start = (params.page - 1) * params.limit;
+    return { items: rows.slice(start, start + params.limit), total, page: params.page, limit: params.limit };
+  }
+
+  async applyFinanceApprovalDecision(input: {
+    requestId: string;
+    decision: 'APPROVE' | 'REJECT';
+    reason: string;
+    expectedVersion: number;
+    expectedAmountPaise: string;
+    actorStaffId: string;
+  }) {
+    const req = this.financeApprovals.get(input.requestId);
+    if (!req) {
+      return { ok: false as const, code: 'NOT_FOUND' as const, detail: 'Approval request not found.' };
+    }
+    if (req.requestedByStaffId === input.actorStaffId) {
+      return {
+        ok: false as const,
+        code: 'MAKER_CHECKER_VIOLATION' as const,
+        detail: 'Maker-checker violation: requester cannot approve or reject their own financial request.',
+      };
+    }
+    if (req.version !== input.expectedVersion || req.amountPaise !== input.expectedAmountPaise) {
+      return {
+        ok: false as const,
+        code: 'STALE_STATE' as const,
+        detail: 'Approval request changed or was already decided concurrently.',
+        latest: req,
+      };
+    }
+    if (req.status !== 'PENDING') {
+      return {
+        ok: false as const,
+        code: 'STALE_STATE' as const,
+        detail: `Request is already in ${req.status} state.`,
+        latest: req,
+      };
+    }
+    if (input.decision === 'APPROVE' && req.capabilityStatus !== 'AVAILABLE') {
+      return {
+        ok: false as const,
+        code: 'CAPABILITY_BLOCKED' as const,
+        detail: req.capabilityDetail,
+        latest: req,
+      };
+    }
+
+    const updated: FinanceApprovalRecord = {
+      ...req,
+      status: input.decision === 'APPROVE' ? 'APPROVED' : 'REJECTED',
+      version: req.version + 1,
+      history: [
+        {
+          id: `fa_${Date.now()}`,
+          decision: input.decision,
+          actorStaffId: input.actorStaffId,
+          reason: input.reason,
+          createdAt: new Date().toISOString(),
+        },
+        ...req.history,
+      ],
+    };
+    this.financeApprovals.set(input.requestId, updated);
+    await this.staffStore.appendAuditLog({
+      actorStaffId: input.actorStaffId,
+      action: `FINANCE_APPROVAL_${input.decision}`,
+      targetType: 'finance_approval_request',
+      targetId: input.requestId,
+      reason: input.reason,
+      metadata: {
+        actionType: req.actionType,
+        amountPaise: req.amountPaise,
+        bookingId: req.bookingId,
+      },
+    });
+    return { ok: true as const, request: updated };
   }
 }

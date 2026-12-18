@@ -15,12 +15,64 @@ export interface BookingQuoteInput {
 }
 
 export const DEFAULT_FEE_CONFIG = {
-  version: 'cfg_2026_q4',
+  version: 'cfg_2026_launch_no_gst',
+  effectiveFrom: '2026-12-18T00:00:00.000Z',
   brandFeeBps: 500, // 5.00%
   creatorFeeBps: 500, // 5.00%
-  gstBps: 1800, // 18.00%
-  tdsBps: 0,
+  gstBps: 0, // 0.00% — CA-approved launch no-GST collection treatment
+  gstTcsBps: 0, // Separately configured GST TCS treatment
+  tdsBps: 0, // Separately configured income-tax TDS treatment
 } as const;
+
+export const DEFAULT_FY_TURNOVER_ALERT_THRESHOLD_PAISE = BigInt(200_000_000); // ₹20,00,000
+
+export interface FyTurnoverRecord {
+  grossCollectionPaise: bigint;
+  creatorSharePaise: bigint;
+  platformRevenuePaise: bigint;
+}
+
+export interface FyTurnoverSummary {
+  grossCollectionsPaise: bigint;
+  creatorSharesPaise: bigint;
+  platformRevenuePaise: bigint;
+  thresholdPaise: bigint;
+  alertTriggered: boolean;
+  utilizationPercent: number;
+}
+
+/**
+ * Tracks gross booking collections, creator shares, and platform revenue separately
+ * and evaluates the CA-approved financial-year turnover threshold alert.
+ */
+export function computeFyTurnoverSummary(
+  records: readonly FyTurnoverRecord[],
+  thresholdPaise: bigint = DEFAULT_FY_TURNOVER_ALERT_THRESHOLD_PAISE
+): FyTurnoverSummary {
+  let grossCollectionsPaise = BigInt(0);
+  let creatorSharesPaise = BigInt(0);
+  let platformRevenuePaise = BigInt(0);
+
+  for (const r of records) {
+    grossCollectionsPaise += r.grossCollectionPaise;
+    creatorSharesPaise += r.creatorSharePaise;
+    platformRevenuePaise += r.platformRevenuePaise;
+  }
+
+  const utilizationPercent =
+    thresholdPaise > BigInt(0)
+      ? Number((platformRevenuePaise * BigInt(10000)) / thresholdPaise) / 100
+      : 0;
+
+  return {
+    grossCollectionsPaise,
+    creatorSharesPaise,
+    platformRevenuePaise,
+    thresholdPaise,
+    alertTriggered: platformRevenuePaise >= thresholdPaise,
+    utilizationPercent,
+  };
+}
 
 export interface BookingQuote {
   basePricePaise: bigint;

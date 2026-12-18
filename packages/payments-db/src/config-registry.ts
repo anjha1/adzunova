@@ -3,9 +3,11 @@ import { appendPaymentAuditEvent } from './audit';
 
 export interface FeeConfigSnapshot {
   version: string;
+  effectiveFrom: string;
   brandFeeBps: number;
   creatorFeeBps: number;
   gstBps: number;
+  gstTcsBps: number;
   defaultTdsBps: number;
   offerExpiryHours: number;
   signWindowHours: number;
@@ -20,13 +22,15 @@ export async function getActiveFeeConfig(): Promise<FeeConfigSnapshot | null> {
   const db = await getPaymentsMongoDb();
   const doc = await db
     .collection('pay_config_versions')
-    .findOne({ isActive: true }, { sort: { createdAt: -1 } });
+    .findOne({ isActive: true }, { sort: { effectiveFrom: -1, createdAt: -1 } });
   if (!doc) return null;
   return {
     version: String(doc.version),
+    effectiveFrom: String(doc.effectiveFrom ?? doc.createdAt ?? new Date().toISOString()),
     brandFeeBps: Number(doc.brandFeeBps),
     creatorFeeBps: Number(doc.creatorFeeBps),
     gstBps: Number(doc.gstBps),
+    gstTcsBps: Number(doc.gstTcsBps ?? 0),
     defaultTdsBps: Number(doc.defaultTdsBps ?? 0),
     offerExpiryHours: Number(doc.offerExpiryHours ?? 72),
     signWindowHours: Number(doc.signWindowHours ?? 120),

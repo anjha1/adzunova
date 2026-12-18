@@ -19,6 +19,9 @@ describe('Operations Portal RBAC, Brand, Creator & Staff Governance', () => {
   const superAdminToken1 = 'tok_super_admin_1';
   const superAdminToken2 = 'tok_super_admin_2';
   const supportAgentToken = 'tok_support_agent_1';
+  const verifierToken = 'tok_verifier_1';
+  const financeOpToken = 'tok_finance_op_1';
+  const financeAppToken = 'tok_finance_app_1';
 
   async function postInternal(path: string, body: Record<string, unknown>) {
     const res = await fetch(`${baseUrl}${path}`, {
@@ -64,6 +67,27 @@ describe('Operations Portal RBAC, Brand, Creator & Staff Governance', () => {
       primaryRole: 'SUPPORT_AGENT',
       status: 'ACTIVE',
     });
+    const verifier = await store.createStaffAccount({
+      id: 'ver_ops_1',
+      email: 'verifier1@adzunova.tech',
+      displayName: 'Verification Reviewer One',
+      primaryRole: 'VERIFICATION_REVIEWER',
+      status: 'ACTIVE',
+    });
+    const financeOp = await store.createStaffAccount({
+      id: 'fin_op_1',
+      email: 'finop1@adzunova.tech',
+      displayName: 'Finance Operator One',
+      primaryRole: 'FINANCE_OPERATOR',
+      status: 'ACTIVE',
+    });
+    const financeApp = await store.createStaffAccount({
+      id: 'fin_app_1',
+      email: 'finapp1@adzunova.tech',
+      displayName: 'Finance Approver One',
+      primaryRole: 'FINANCE_APPROVER',
+      status: 'ACTIVE',
+    });
 
     const now = new Date();
     const exp = new Date(now.getTime() + 60 * 60 * 1000);
@@ -103,6 +127,42 @@ describe('Operations Portal RBAC, Brand, Creator & Staff Governance', () => {
       expiresAt: exp,
       ipHash: 'ip_3',
       userAgentHash: 'ua_3',
+      createdAt: now,
+    });
+    await store.createSession({
+      id: 'sess_ver_1',
+      staffId: verifier.id,
+      tokenHash: hashOpaqueToken(verifierToken),
+      state: 'ACTIVE',
+      stepUpUntil: null,
+      idleExpiresAt: exp,
+      expiresAt: exp,
+      ipHash: 'ip_4',
+      userAgentHash: 'ua_4',
+      createdAt: now,
+    });
+    await store.createSession({
+      id: 'sess_fin_op_1',
+      staffId: financeOp.id,
+      tokenHash: hashOpaqueToken(financeOpToken),
+      state: 'ACTIVE',
+      stepUpUntil: stepUp,
+      idleExpiresAt: exp,
+      expiresAt: exp,
+      ipHash: 'ip_5',
+      userAgentHash: 'ua_5',
+      createdAt: now,
+    });
+    await store.createSession({
+      id: 'sess_fin_app_1',
+      staffId: financeApp.id,
+      tokenHash: hashOpaqueToken(financeAppToken),
+      state: 'ACTIVE',
+      stepUpUntil: stepUp,
+      idleExpiresAt: exp,
+      expiresAt: exp,
+      ipHash: 'ip_6',
+      userAgentHash: 'ua_6',
       createdAt: now,
     });
 
@@ -161,6 +221,178 @@ describe('Operations Portal RBAC, Brand, Creator & Staff Governance', () => {
       ],
       activeBookingsCount: 2,
       createdAt: now,
+    });
+
+    opsStore.bookings.set('bkg_captured_no_route', {
+      bookingId: 'bkg_captured_no_route',
+      brandId: 'brand_1',
+      brandName: 'Acme Studio Pvt Ltd',
+      creatorId: 'creator_1',
+      creatorName: 'Ananya Verma',
+      itemTitle: '60s Dedicated Instagram Reel',
+      status: 'PAYMENT_PENDING',
+      quoteSnapshot: {
+        basePricePaise: '200000',
+        addonsTotalPaise: '0',
+        deliverableTotalPaise: '200000',
+        brandFeePaise: '10000',
+        taxableValuePaise: '210000',
+        gstPaise: '37800',
+        brandTotalPayablePaise: '247800',
+        creatorFeePaise: '10000',
+        creatorNetPaise: '190000',
+        currency: 'INR',
+      },
+      agreement: {
+        agreementId: 'agr_1',
+        version: 2,
+        templateVersion: 'tpl_v4_2026_11',
+        status: 'SIGNED',
+        provider: 'ADZUNOVA_FIRST_PARTY',
+        brandSignedAt: now.toISOString(),
+        creatorSignedAt: now.toISOString(),
+        pdfObjectKey: 'agreements/agr_1.pdf',
+        signedPdfObjectKey: 'agreements/agr_1_signed.pdf',
+      },
+      paymentAttempts: [
+        {
+          attemptId: 'att_1',
+          status: 'CAPTURED_NO_ROUTE',
+          amountPaise: '247800',
+          currency: 'INR',
+          providerOrderId: 'order_test_1',
+          providerPaymentId: 'pay_test_1',
+          fundsProtectionStatus: 'PENDING_ROUTE',
+          receiptAvailable: true,
+          errorMessage: null,
+          createdAt: now.toISOString(),
+        },
+      ],
+      events: [
+        {
+          id: 'ev_1',
+          eventType: 'BOOKING_CREATED',
+          actorId: 'brand_1',
+          actorRole: 'BRAND',
+          fromStatus: null,
+          toStatus: 'REQUESTED',
+          reason: null,
+          createdAt: new Date(now.getTime() - 60_000).toISOString(),
+        },
+        {
+          id: 'ev_2',
+          eventType: 'PAYMENT_CAPTURED_NO_ROUTE',
+          actorId: 'system',
+          actorRole: 'SYSTEM',
+          fromStatus: 'PAYMENT_PENDING',
+          toStatus: 'PAYMENT_PENDING',
+          reason: 'Captured without Route hold',
+          createdAt: now.toISOString(),
+        },
+      ],
+      createdAt: new Date(now.getTime() - 60_000),
+      updatedAt: now,
+    });
+
+    opsStore.bookings.set('bkg_historical_missing', {
+      bookingId: 'bkg_historical_missing',
+      brandId: 'brand_1',
+      brandName: 'Acme Studio Pvt Ltd',
+      creatorId: 'creator_1',
+      creatorName: 'Ananya Verma',
+      itemTitle: 'Legacy Story Package',
+      status: 'PAYMENT_PENDING',
+      quoteSnapshot: {
+        brandTotalPayablePaise: '118000',
+        creatorNetPaise: '95000',
+        currency: 'INR',
+      },
+      agreement: null,
+      paymentAttempts: [],
+      events: [],
+      createdAt: new Date(now.getTime() - 120_000),
+      updatedAt: new Date(now.getTime() - 120_000),
+    });
+
+    opsStore.ledgerEntries.set('led_1', {
+      entryId: 'led_1',
+      bookingId: 'bkg_captured_no_route',
+      eventType: 'PAYMENT_CAPTURED',
+      reason: 'Brand payment captured via Razorpay',
+      currency: 'INR',
+      totalDebitPaise: '247800',
+      totalCreditPaise: '247800',
+      balanced: true,
+      createdAt: now.toISOString(),
+      lines: [
+        {
+          accountCode: 'BRAND_PAYMENT_CLEARING',
+          ownerType: 'PLATFORM',
+          ownerId: 'platform',
+          direction: 'DEBIT',
+          amountPaise: '247800',
+        },
+        {
+          accountCode: 'ESCROW_HELD',
+          ownerType: 'PLATFORM',
+          ownerId: 'platform',
+          direction: 'CREDIT',
+          amountPaise: '247800',
+        },
+      ],
+    });
+
+    opsStore.reconciliationItems.set('rec_1', {
+      itemId: 'rec_1',
+      bookingId: 'bkg_captured_no_route',
+      attemptId: 'att_1',
+      exceptionType: 'ROUTE_HOLD_MISSING',
+      status: 'OPEN',
+      expectedState: 'CAPTURED_AND_HELD',
+      observedState: 'CAPTURED_NO_ROUTE',
+      discrepancyReason: 'Payment captured but Route transfer hold pending',
+      assignedToStaffId: null,
+      assignedToName: null,
+      lastCheckedAt: now.toISOString(),
+      history: [],
+    });
+
+    opsStore.financeApprovals.set('req_refund_ok', {
+      requestId: 'req_refund_ok',
+      actionType: 'REFUND',
+      bookingId: 'bkg_captured_no_route',
+      paymentId: 'att_1',
+      amountPaise: '247800',
+      currency: 'INR',
+      requestedByStaffId: 'sa_ops_1',
+      requestedByName: 'Super Admin One',
+      status: 'PENDING',
+      version: 1,
+      reason: 'Mutual cancellation refund',
+      maskedDestination: 'Original Brand Payment Method',
+      capabilityStatus: 'AVAILABLE',
+      capabilityDetail: 'Razorpay refund API available',
+      createdAt: now.toISOString(),
+      history: [],
+    });
+
+    opsStore.financeApprovals.set('req_payout_blocked', {
+      requestId: 'req_payout_blocked',
+      actionType: 'PAYOUT',
+      bookingId: 'bkg_captured_no_route',
+      paymentId: 'att_1',
+      amountPaise: '190000',
+      currency: 'INR',
+      requestedByStaffId: 'sa_ops_1',
+      requestedByName: 'Super Admin One',
+      status: 'PENDING',
+      version: 1,
+      reason: 'Creator payout test',
+      maskedDestination: 'XXXX1234',
+      capabilityStatus: 'CAPABILITY_PENDING',
+      capabilityDetail: 'RazorpayX live payout capability is not active in test mode.',
+      createdAt: now.toISOString(),
+      history: [],
     });
 
     const app = createAdminApp(config, { store, opsStore });
@@ -369,5 +601,288 @@ describe('Operations Portal RBAC, Brand, Creator & Staff Governance', () => {
       reason: 'Attempting self modification',
     });
     expect(selfUpdate.status).toBe(403);
+  });
+
+  it('supports Verification Queue views, case signals, claim/evidence/second-review workflow, RBAC denial, and 409 stale-state', async () => {
+    const queueRes = await postInternal('/internal/ops/verification', {
+      sessionToken: superAdminToken1,
+      view: 'all',
+      page: 1,
+      limit: 20,
+    });
+    expect(queueRes.status).toBe(200);
+    expect(queueRes.json.items.length).toBeGreaterThanOrEqual(2);
+    expect(queueRes.json.viewCounts.unassigned).toBeGreaterThanOrEqual(2);
+
+    const brandCaseId = 'brand:brand_1';
+    const detailRes = await postInternal('/internal/ops/verification/detail', {
+      sessionToken: superAdminToken1,
+      caseId: brandCaseId,
+    });
+    expect(detailRes.status).toBe(200);
+    expect(detailRes.json.signals.length).toBe(4);
+    expect(detailRes.json.evidenceChecklist.length).toBe(4);
+
+    // SUPPORT_AGENT cannot claim or decide a verification case
+    const supportClaim = await postInternal('/internal/ops/verification/action', {
+      sessionToken: supportAgentToken,
+      caseId: brandCaseId,
+      action: 'CLAIM',
+    });
+    expect(supportClaim.status).toBe(403);
+
+    // Reviewer 1 claims the case
+    const claimRes = await postInternal('/internal/ops/verification/action', {
+      sessionToken: superAdminToken1,
+      caseId: brandCaseId,
+      action: 'CLAIM',
+      expectedVersion: detailRes.json.version,
+    });
+    expect(claimRes.status).toBe(200);
+    expect(claimRes.json.reviewState).toBe('IN_REVIEW');
+    expect(claimRes.json.assignedToStaffId).toBe('sa_ops_1');
+
+    // Stale version triggers 409
+    const staleRes = await postInternal('/internal/ops/verification/action', {
+      sessionToken: superAdminToken1,
+      caseId: brandCaseId,
+      action: 'REQUEST_EVIDENCE',
+      reason: 'Need clearer GST certificate',
+      expectedVersion: detailRes.json.version,
+    });
+    expect(staleRes.status).toBe(409);
+    expect(staleRes.json.latest.version).toBe(claimRes.json.version);
+
+    // Request evidence with valid version
+    const reqEvRes = await postInternal('/internal/ops/verification/action', {
+      sessionToken: superAdminToken1,
+      caseId: brandCaseId,
+      action: 'REQUEST_EVIDENCE',
+      reason: 'Need clearer GST certificate',
+      expectedVersion: claimRes.json.version,
+    });
+    expect(reqEvRes.status).toBe(200);
+    expect(reqEvRes.json.reviewState).toBe('AWAITING_EVIDENCE');
+
+    // Escalate to high-risk second review
+    const escalateRes = await postInternal('/internal/ops/verification/action', {
+      sessionToken: superAdminToken1,
+      caseId: brandCaseId,
+      action: 'ESCALATE',
+      reason: 'High-value enterprise domain check',
+      expectedVersion: reqEvRes.json.version,
+    });
+    expect(escalateRes.status).toBe(200);
+    expect(escalateRes.json.reviewState).toBe('NEEDS_SECOND_REVIEW');
+
+    // Same reviewer cannot perform second-review approval (403)
+    const sameActorApprove = await postInternal('/internal/ops/verification/action', {
+      sessionToken: superAdminToken1,
+      caseId: brandCaseId,
+      action: 'APPROVE',
+      reason: 'Trying self second review',
+      expectedVersion: escalateRes.json.version,
+    });
+    expect(sameActorApprove.status).toBe(403);
+
+    // Second distinct reviewer approves
+    const secondApprove = await postInternal('/internal/ops/verification/action', {
+      sessionToken: superAdminToken2,
+      caseId: brandCaseId,
+      action: 'APPROVE',
+      reason: 'Second review verified PAN, GSTIN, and domain',
+      expectedVersion: escalateRes.json.version,
+    });
+    expect(secondApprove.status).toBe(200);
+    expect(secondApprove.json.reviewState).toBe('APPROVED');
+    expect(secondApprove.json.history.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('supports Booking Explorer search/filter, RBAC denial, historical missing records, CAPTURED_NO_ROUTE blocker, and chronological timeline', async () => {
+    // Role without bookings:read is denied (403)
+    const deniedList = await postInternal('/internal/ops/bookings', {
+      sessionToken: verifierToken,
+      page: 1,
+      limit: 10,
+    });
+    expect(deniedList.status).toBe(403);
+
+    const deniedDetail = await postInternal('/internal/ops/bookings/detail', {
+      sessionToken: verifierToken,
+      bookingId: 'bkg_captured_no_route',
+    });
+    expect(deniedDetail.status).toBe(403);
+
+    // Authorized search + filter
+    const listRes = await postInternal('/internal/ops/bookings', {
+      sessionToken: superAdminToken1,
+      q: 'bkg_captured_no_route',
+      page: 1,
+      limit: 10,
+    });
+    expect(listRes.status).toBe(200);
+    expect(listRes.json.items.length).toBe(1);
+    expect(listRes.json.items[0].quotedTotalPaise).toBe('247800');
+    expect(listRes.json.items[0].capturedAmountPaise).toBe('247800');
+
+    // CAPTURED_NO_ROUTE detail shows funds protection pending & delivery locked
+    const capturedDetail = await postInternal('/internal/ops/bookings/detail', {
+      sessionToken: superAdminToken1,
+      bookingId: 'bkg_captured_no_route',
+    });
+    expect(capturedDetail.status).toBe(200);
+    expect(capturedDetail.json.blocker.code).toBe('CAPTURED_NO_ROUTE');
+    expect(capturedDetail.json.blocker.headline).toContain('Funds protection pending');
+    expect(capturedDetail.json.blocker.deliveryEligible).toBe(false);
+    expect(capturedDetail.json.quote.brandTotalPayablePaise).toBe('247800');
+    expect(capturedDetail.json.quote.creatorNetPaise).toBe('190000');
+    expect(capturedDetail.json.timeline.length).toBe(2);
+    expect(capturedDetail.json.timeline[0].eventType).toBe('BOOKING_CREATED');
+    expect(capturedDetail.json.timeline[1].eventType).toBe('PAYMENT_CAPTURED_NO_ROUTE');
+
+    // Historical booking with missing agreement & payment remains readable
+    const histDetail = await postInternal('/internal/ops/bookings/detail', {
+      sessionToken: superAdminToken1,
+      bookingId: 'bkg_historical_missing',
+    });
+    expect(histDetail.status).toBe(200);
+    expect(histDetail.json.agreement).toBeNull();
+    expect(histDetail.json.blocker.inconsistencies.length).toBeGreaterThan(0);
+
+    // Admin note is recorded into timeline
+    const noteRes = await postInternal('/internal/ops/bookings/action', {
+      sessionToken: superAdminToken1,
+      bookingId: 'bkg_captured_no_route',
+      action: 'ESCALATE_FINANCE',
+      reason: 'Escalating Route hold check to Finance',
+    });
+    expect(noteRes.status).toBe(200);
+  });
+
+  it('supports Finance Payments, Ledger, Reconciliation, Receipts, RBAC denial, and Maker-Checker Approvals', async () => {
+    // Non-finance role denied (403)
+    const deniedPayments = await postInternal('/internal/ops/finance/payments', {
+      sessionToken: supportAgentToken,
+      page: 1,
+      limit: 10,
+    });
+    expect(deniedPayments.status).toBe(403);
+
+    // Trace booking -> payment -> ledger -> reconciliation -> receipt
+    const payDetail = await postInternal('/internal/ops/finance/payments/detail', {
+      sessionToken: superAdminToken1,
+      paymentId: 'att_1',
+    });
+    expect(payDetail.status).toBe(200);
+    expect(payDetail.json.payment.status).toBe('CAPTURED_NO_ROUTE');
+    expect(payDetail.json.blocker.headline).toContain('Funds protection pending');
+    expect(payDetail.json.payment.deliveryEligible).toBe(false);
+    expect(payDetail.json.ledgerEntries.length).toBe(1);
+    expect(payDetail.json.ledgerEntries[0].balanced).toBe(true);
+    expect(payDetail.json.receipt.taxInvoiceStatus).toBe('NOT_CONFIGURED');
+
+    // Duplicate-safe reconciliation recheck preserves single ledger entry
+    const rec1 = await postInternal('/internal/ops/finance/reconciliation/action', {
+      sessionToken: financeOpToken,
+      itemId: 'rec_1',
+      action: 'RECHECK',
+      reason: 'Re-checking Route transfer state',
+    });
+    expect(rec1.status).toBe(200);
+
+    const ledgerAfter = await postInternal('/internal/ops/finance/ledger', {
+      sessionToken: superAdminToken1,
+      bookingId: 'bkg_captured_no_route',
+      page: 1,
+      limit: 10,
+    });
+    expect(ledgerAfter.status).toBe(200);
+    expect(ledgerAfter.json.items.length).toBe(1);
+
+    // FINANCE_OPERATOR cannot approve (403)
+    const opApprove = await postInternal('/internal/ops/finance/approvals/decide', {
+      sessionToken: financeOpToken,
+      requestId: 'req_refund_ok',
+      decision: 'APPROVE',
+      reason: 'Operator trying to approve',
+      expectedVersion: 1,
+      expectedAmountPaise: '247800',
+    });
+    expect(opApprove.status).toBe(403);
+
+    // SUPER_ADMIN cannot approve money movement (403 — reserved for FINANCE_APPROVER)
+    const superAdminApprove = await postInternal('/internal/ops/finance/approvals/decide', {
+      sessionToken: superAdminToken2,
+      requestId: 'req_refund_ok',
+      decision: 'APPROVE',
+      reason: 'Super admin trying to approve money movement',
+      expectedVersion: 1,
+      expectedAmountPaise: '247800',
+    });
+    expect(superAdminApprove.status).toBe(403);
+
+    // Maker cannot approve own request (403) — even if maker were a FINANCE_APPROVER
+    opsStore.financeApprovals.set('req_self_maker', {
+      requestId: 'req_self_maker',
+      actionType: 'REFUND',
+      bookingId: 'bkg_captured_no_route',
+      paymentId: 'att_1',
+      amountPaise: '247800',
+      currency: 'INR',
+      requestedByStaffId: 'fin_app_1',
+      requestedByName: 'Finance Approver One',
+      status: 'PENDING',
+      version: 1,
+      reason: 'Self maker test',
+      maskedDestination: 'Original Brand Payment Method',
+      capabilityStatus: 'AVAILABLE',
+      capabilityDetail: 'Razorpay refund API available',
+      createdAt: new Date().toISOString(),
+      history: [],
+    });
+    const selfApprove = await postInternal('/internal/ops/finance/approvals/decide', {
+      sessionToken: financeAppToken,
+      requestId: 'req_self_maker',
+      decision: 'APPROVE',
+      reason: 'Maker trying to self-approve',
+      expectedVersion: 1,
+      expectedAmountPaise: '247800',
+    });
+    expect(selfApprove.status).toBe(403);
+
+    // Stale amount/version rejected (409)
+    const staleApprove = await postInternal('/internal/ops/finance/approvals/decide', {
+      sessionToken: financeAppToken,
+      requestId: 'req_refund_ok',
+      decision: 'APPROVE',
+      reason: 'Wrong amount test',
+      expectedVersion: 1,
+      expectedAmountPaise: '999999',
+    });
+    expect(staleApprove.status).toBe(409);
+
+    // Unavailable provider capability blocked (422)
+    const capBlocked = await postInternal('/internal/ops/finance/approvals/decide', {
+      sessionToken: financeAppToken,
+      requestId: 'req_payout_blocked',
+      decision: 'APPROVE',
+      reason: 'Attempting payout without capability',
+      expectedVersion: 1,
+      expectedAmountPaise: '190000',
+    });
+    expect(capBlocked.status).toBe(422);
+
+    // Valid FINANCE_APPROVER succeeds (200)
+    const validApprove = await postInternal('/internal/ops/finance/approvals/decide', {
+      sessionToken: financeAppToken,
+      requestId: 'req_refund_ok',
+      decision: 'APPROVE',
+      reason: 'Verified mutual cancellation and refund eligibility',
+      expectedVersion: 1,
+      expectedAmountPaise: '247800',
+    });
+    expect(validApprove.status).toBe(200);
+    expect(validApprove.json.status).toBe('APPROVED');
+    expect(validApprove.json.version).toBe(2);
   });
 });

@@ -8,9 +8,11 @@ import {
   cancelOrFailPaymentAttempt,
   claimOrderCreationLock,
   getPaymentAttemptById,
+  hasActiveConfigApproval,
   isPaymentFeatureEnabled,
 } from '@adzunova/payments-db';
 import { loadPaymentsEnv } from '@/lib/payments/env';
+import { assertCheckoutAllowed } from '@/lib/payments/checkout-gate';
 import { RazorpayGatewayAdapter } from '@/lib/payments/razorpay-adapter';
 
 export async function POST(
@@ -23,35 +25,21 @@ export async function POST(
   }
 
   try {
-    const enabled = await isPaymentFeatureEnabled('FEATURE_PAYMENTS');
-    if (!enabled) {
-      throw new AppProblemError({
-        status: 503,
-        code: 'FEATURE_PAYMENTS_DISABLED',
-        title: 'Payments Disabled',
-        detail: 'Payment checkout is not enabled yet (FEATURE_PAYMENTS=false).',
-      });
-    }
-
-    const env = loadPaymentsEnv();
-    if (!env.razorpayWebhookConfigured) {
-      throw new AppProblemError({
-        status: 503,
-        code: 'RAZORPAY_WEBHOOK_NOT_CONFIGURED',
-        title: 'Webhook Secret Not Configured',
-        detail: 'RAZORPAY_WEBHOOK_SECRET is required before starting Razorpay checkout.',
-      });
-    }
-    if (!env.publicKeyMatchesServerKey) {
-      throw new AppProblemError({
-        status: 500,
-        code: 'RAZORPAY_PUBLIC_KEY_MISMATCH',
-        title: 'Razorpay Key Configuration Mismatch',
-        detail: 'NEXT_PUBLIC_RAZORPAY_KEY_ID does not match the server Razorpay key ID.',
-      });
-    }
-
     const { id } = await context.params;
+    const [dbEnabled, liveMoneyApproved] = await Promise.all([
+      isPaymentFeatureEnabled('FEATURE_PAYMENTS'),
+      hasActiveConfigApproval('RAZORPAY_LIVE_MONEY').catch(() => false),
+    ]);
+    const env = loadPaymentsEnv(process.env, {
+      hasLiveMoneyApprovalRecord: liveMoneyApproved,
+    });
+    assertCheckoutAllowed({
+      env,
+      dbFeatureEnabled: dbEnabled,
+      liveMoneyApproved,
+      bookingId: id,
+      brandId: session.user.id,
+    });
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const idempotencyKey =
       req.headers.get('idempotency-key') ||

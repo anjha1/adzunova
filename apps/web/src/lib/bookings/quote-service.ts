@@ -1,8 +1,8 @@
 import {
   computeBookingQuote,
-  DEFAULT_FEE_CONFIG,
   serializeBookingQuote,
 } from '@adzunova/money';
+import { resolveEffectiveFeeConfigForQuote } from '@/lib/payments/fee-config-resolver';
 import { AppProblemError } from '@adzunova/problem-details';
 import { getRateCardItemById } from '@/lib/rate-card/rate-card-repository';
 import { calculateRateCardQuote } from '@/lib/rate-card/quote-calculator';
@@ -32,6 +32,13 @@ export async function resolveServerBookingQuote(params: {
   overrideBasePriceInr?: number;
 }): Promise<ResolvedBookingQuote> {
   const quantity = Math.max(1, Math.min(100, Math.trunc(params.quantity ?? 1)));
+  const resolved = await resolveEffectiveFeeConfigForQuote();
+  const effectiveVersion = resolved.version;
+  const effectiveBrandFeeBps = resolved.brandFeeBps;
+  const effectiveCreatorFeeBps = resolved.creatorFeeBps;
+  const effectiveGstBps = resolved.gstBps;
+  const effectiveGstTcsBps = resolved.gstTcsBps;
+  const effectiveTdsBps = resolved.tdsBps;
 
   if (params.packageId) {
     const pkg = await getPublicActivePackageById(params.creatorId, params.packageId);
@@ -53,10 +60,10 @@ export async function resolveServerBookingQuote(params: {
       basePricePaise,
       addonsPaise: [],
       quantity,
-      brandFeeBps: DEFAULT_FEE_CONFIG.brandFeeBps,
-      creatorFeeBps: DEFAULT_FEE_CONFIG.creatorFeeBps,
-      gstBps: DEFAULT_FEE_CONFIG.gstBps,
-      tdsBps: DEFAULT_FEE_CONFIG.tdsBps,
+      brandFeeBps: effectiveBrandFeeBps,
+      creatorFeeBps: effectiveCreatorFeeBps,
+      gstBps: effectiveGstBps,
+      tdsBps: effectiveTdsBps,
     });
 
     const exactPaise = serializeBookingQuote(quote);
@@ -70,9 +77,9 @@ export async function resolveServerBookingQuote(params: {
       itemVersion: pkg.version,
       selectedAddons: [],
       quantity,
-      feeConfigVersion: DEFAULT_FEE_CONFIG.version,
+      feeConfigVersion: effectiveVersion,
       breakdown: {
-        configVersion: DEFAULT_FEE_CONFIG.version,
+        configVersion: effectiveVersion,
         currency: 'INR',
         basePrice: Number(quote.basePricePaise) / 100,
         addonsTotal: 0,
@@ -81,7 +88,11 @@ export async function resolveServerBookingQuote(params: {
         taxableValue: Number(quote.taxableValuePaise) / 100,
         commissionAmount: Number(quote.creatorFeePaise) / 100,
         creatorNetPayout: Number(quote.creatorNetPayoutPaise) / 100,
+        gstRatePercent: effectiveGstBps / 100,
         gstAmount: Number(quote.gstPaise) / 100,
+        gstTcsBps: effectiveGstTcsBps,
+        tdsBps: effectiveTdsBps,
+        platformRevenue: Number(quote.platformRevenuePaise) / 100,
         totalBrandPayable: Number(quote.brandTotalPayablePaise) / 100,
         exactPaise,
         deliverableType: 'PACKAGE_DELIVERABLE',
@@ -127,7 +138,12 @@ export async function resolveServerBookingQuote(params: {
   const breakdown = calculateRateCardQuote(
     effectiveItem,
     selectedAddons,
-    undefined,
+    {
+      version: effectiveVersion,
+      commissionPercent: (effectiveBrandFeeBps + effectiveCreatorFeeBps) / 100,
+      commissionBps: effectiveBrandFeeBps + effectiveCreatorFeeBps,
+      effectiveFrom: resolved.effectiveFrom,
+    },
     quantity
   );
 

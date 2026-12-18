@@ -85,6 +85,15 @@ export async function GET(
     }
 
     const env = loadPaymentsEnv();
+    const qs = (booking.quoteSnapshot ?? {}) as Record<string, unknown>;
+    const exact = (qs.exactPaise ?? {}) as Record<string, unknown>;
+    const rawGstPaise =
+      exact.gstPaise !== undefined && exact.gstPaise !== null
+        ? BigInt(String(exact.gstPaise))
+        : typeof qs.gstAmount === 'number'
+        ? BigInt(Math.round(qs.gstAmount * 100))
+        : BigInt(0);
+
     const { pdfBuffer, sha256 } = await generatePaymentReceiptPdf({
       receiptNumber,
       bookingId: id,
@@ -92,12 +101,13 @@ export async function GET(
       creatorName: String(booking.creatorName || 'Creator'),
       itemTitle: String(booking.itemTitle || 'Collaboration'),
       amountPaise: BigInt(String(attempt.amountPaise)),
+      gstPaise: rawGstPaise,
       currency: String(attempt.currency || 'INR'),
       providerOrderId: String(attempt.providerOrderId || ''),
       providerPaymentId: String(attempt.providerPaymentId || ''),
       holdOrSettlementStatus: String(attempt.holdOrSettlementStatus || 'NONE'),
       capturedAtIso: new Date((attempt.capturedAt || attempt.updatedAt || new Date()) as Date | string).toISOString(),
-      isTestMode: env.razorpayMode !== 'live' && attempt.providerMode !== 'live',
+      isTestMode: attempt.providerMode ? attempt.providerMode !== 'live' : env.razorpayMode !== 'live',
     });
 
     if (storage.ok) {

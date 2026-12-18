@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { callAdminApi } from '@/lib/admin-api-client';
 import { requireServerAdminContext } from '@/lib/server-auth';
@@ -70,6 +71,15 @@ async function CreatorsPageContent({ searchParams }: CreatorsPageProps) {
       breadcrumbs={[{ label: 'Creators' }]}
       title="Creator Management"
       subtitle="Searchable directory of creators, connected social accounts, storefront status, and active bookings."
+      headerActions={
+        <Link
+          href="/verification?entityType=CREATOR"
+          className="rounded-lg border px-3 py-1.5 text-xs font-medium hover:bg-white/5"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          Open Verification Queue →
+        </Link>
+      }
     >
       {!ok && (
         <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">

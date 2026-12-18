@@ -198,3 +198,149 @@
 - `pnpm --filter @adzunova/admin-api typecheck` & `build`: passed.
 - `pnpm --filter @adzunova/admin typecheck` & `build`: passed (51/51 pages).
 - `pnpm secret-check`: passed (`0 secret/env leaks detected`).
+
+---
+
+## Operations Portal — Phase 5: Verification Queue & Case Workspace (2026-12-18)
+
+### What was built
+1. **Backend (`services/admin-api`):**
+   - Updated [rbac.ts](file:///d:/Adzunova/services/admin-api/src/auth/rbac.ts) so **Verification Queue** links to `/verification` and **My Work Queue** links to `/verification?view=assigned`.
+   - Added verification DTOs (`VerificationReviewState`, `VerificationQueueView`, `VerificationQueueItem`, `VerificationCaseDetail`, `VerificationSignal`, `VerificationEvidenceItem`) to [ops-store.ts](file:///d:/Adzunova/services/admin-api/src/domain/ops-store.ts) and shared state-machine/signal helpers in [verification-helpers.ts](file:///d:/Adzunova/services/admin-api/src/domain/verification-helpers.ts).
+   - Implemented `listVerificationQueue`, `getVerificationCaseDetail`, and `applyVerificationCaseAction` in both [memory-ops-store.ts](file:///d:/Adzunova/services/admin-api/src/infrastructure/memory-ops-store.ts) and [mongo-ops-store.ts](file:///d:/Adzunova/services/admin-api/src/infrastructure/mongo-ops-store.ts) (persisted in `adzunova_admin.verification_cases` with atomic `version` optimistic concurrency `409 STALE_STATE`, second-reviewer `403 SECOND_REVIEW_SAME_ACTOR` enforcement, domain sync to `brand_profiles`/`creator_profiles`, and `staff_audit_logs` recording).
+   - Exposed `POST /internal/ops/verification`, `/internal/ops/verification/detail`, and `/internal/ops/verification/action` in [main.ts](file:///d:/Adzunova/services/admin-api/src/main.ts).
+
+2. **Frontend (`apps/admin`):**
+   - Added BFF routes `/api/ops/verification` and `/api/ops/verification/action`.
+   - Added [verification/page.tsx](file:///d:/Adzunova/apps/admin/src/app/verification/page.tsx) and [verification-queue-view.tsx](file:///d:/Adzunova/apps/admin/src/components/verification-queue-view.tsx) with **All Cases**, **Assigned to Me**, **Unassigned**, **Awaiting Evidence**, and **Needs Second Review** views, URL-backed search/filters/sorting/pagination, and consistent server-side view counts.
+   - Added [verification/[caseId]/page.tsx](file:///d:/Adzunova/apps/admin/src/app/verification/%5BcaseId%5D/page.tsx) and [verification-case-view.tsx](file:///d:/Adzunova/apps/admin/src/components/verification-case-view.tsx) displaying distinct verification signals (company email, domain ownership, PAN/GSTIN validation, CIN registry), evidence checklist with audited Step-Up T3 Reveal, `CLAIM`/`ASSIGN`/`REQUEST_EVIDENCE`/`ESCALATE`/`APPROVE`/`REJECT`/`ADD_NOTE` actions, and decision history.
+   - Linked `/verification` from Dashboard cards, Brand Management, Creator Management, and the sidebar.
+
+### Verification & Deployment Status
+- **Local Verification:**
+  - `pnpm --filter @adzunova/admin-api test`: **Passed** (9 test files, 29/29 tests passed, including Phase 5 RBAC/queue/second-review/stale-state tests in [ops-portal.test.ts](file:///d:/Adzunova/services/admin-api/tests/ops-portal.test.ts)).
+  - `pnpm --filter @adzunova/admin-api typecheck` & `build`: **Passed**.
+  - `pnpm --filter @adzunova/admin typecheck` & `build`: **Passed** (55/55 pages).
+  - `pnpm secret-check`: **Passed** (`0 secret/env leaks detected`).
+- **Live Deployment:** Pending commit and push to `master` (not yet deployed to Render).
+
+### Next Implementation Point
+- **Phase 6 — Marketplace Operations & Booking Explorer:** Implement `/marketplace/bookings` and `/marketplace/bookings/[bookingId]` backed by `adzunova_payments.pay_bookings`, `pay_payment_attempts`, and `adzunova_identity` brand/creator records.
+
+---
+
+## Operations Portal — Phase 6: Marketplace Operations & Booking Explorer (2026-12-18)
+
+### What was built
+1. **RBAC & Data Sources (`services/admin-api`):**
+   - Added `bookings:read` and `bookings:write` permissions in [rbac.ts](file:///d:/Adzunova/services/admin-api/src/auth/rbac.ts) and enabled **Marketplace → Offers & Bookings** (`/marketplace/bookings`).
+   - Added booking read-model DTOs (`BookingDirectoryItem`, `BookingBlockerSummary`, `BookingDetailRecord`) to [ops-store.ts](file:///d:/Adzunova/services/admin-api/src/domain/ops-store.ts) and quote/blocker derivation helpers in [booking-helpers.ts](file:///d:/Adzunova/services/admin-api/src/domain/booking-helpers.ts).
+   - Implemented `listBookings`, `getBookingDetail`, and `recordBookingAdminAction` in [memory-ops-store.ts](file:///d:/Adzunova/services/admin-api/src/infrastructure/memory-ops-store.ts) and [mongo-ops-store.ts](file:///d:/Adzunova/services/admin-api/src/infrastructure/mongo-ops-store.ts), querying `adzunova_payments` (`pay_bookings`, `pay_agreements`, `pay_payment_attempts`, `pay_booking_events`, `pay_reconciliation_items`, `pay_deliverable_submissions`) and `adzunova_admin.staff_audit_logs`.
+   - Exposed `POST /internal/ops/bookings`, `/internal/ops/bookings/detail`, and `/internal/ops/bookings/action` in [main.ts](file:///d:/Adzunova/services/admin-api/src/main.ts).
+
+2. **Frontend (`apps/admin`):**
+   - Added BFF routes [bookings/route.ts](file:///d:/Adzunova/apps/admin/src/app/api/ops/bookings/route.ts) and [bookings/action/route.ts](file:///d:/Adzunova/apps/admin/src/app/api/ops/bookings/action/route.ts).
+   - Built `/marketplace/bookings` ([page.tsx](file:///d:/Adzunova/apps/admin/src/app/marketplace/bookings/page.tsx), [bookings-directory-view.tsx](file:///d:/Adzunova/apps/admin/src/components/bookings-directory-view.tsx)) with URL-backed search, stage/date/participant filters, pagination, and labeled Quoted Total / Captured / Creator Earnings amounts.
+   - Built `/marketplace/bookings/[bookingId]` ([page.tsx](file:///d:/Adzunova/apps/admin/src/app/marketplace/bookings/%5BbookingId%5D/page.tsx), [booking-detail-view.tsx](file:///d:/Adzunova/apps/admin/src/components/booking-detail-view.tsx)) showing Overview & Brief, Accepted Quote Snapshot, Agreement & Signature Readiness, Payment Attempts & Reconciliation, Deliverables, Chronological Activity Timeline, Inferred Blocker / Next Action summary (`CAPTURED_NO_ROUTE` -> `Payment captured · Funds protection pending`), and internal note / escalation actions.
+   - Added booking cross-links from [brand-detail-view.tsx](file:///d:/Adzunova/apps/admin/src/components/brand-detail-view.tsx) and [creator-detail-view.tsx](file:///d:/Adzunova/apps/admin/src/components/creator-detail-view.tsx).
+
+### Verification & Deployment Status
+- **Local Verification:**
+  - `pnpm --filter @adzunova/admin-api test`: **Passed** (9 test files, 30/30 tests passed, including Phase 6 RBAC denial, `CAPTURED_NO_ROUTE` blocker, historical missing records, quote snapshot, and timeline ordering tests in [ops-portal.test.ts](file:///d:/Adzunova/services/admin-api/tests/ops-portal.test.ts)).
+  - `pnpm --filter @adzunova/admin-api typecheck` & `build`: **Passed**.
+  - `pnpm --filter @adzunova/admin typecheck` & `build`: **Passed** (59/59 pages).
+  - `pnpm secret-check`: **Passed** (`0 secret/env leaks detected`).
+- **Live Deployment:** Pending commit and push to `master` (Phases 5 & 6 not yet deployed to Render).
+
+### Next Implementation Point
+- **Phase 7 — Finance Operations & Reconciliation:** Implement `/finance/payments`, `/finance/reconciliation`, `/finance/ledger`, `/finance/receipts`, and `/finance/approvals` backed by `adzunova_payments`.
+
+---
+
+## Operations Portal — Phase 7: Finance Operations & Reconciliation (2026-12-18)
+
+### What was built
+1. **RBAC & Finance Data Layer (`services/admin-api`):**
+   - Added `finance:reconcile` (`SUPER_ADMIN`, `FINANCE_OPERATOR`) and `finance:approve` (`SUPER_ADMIN`, `FINANCE_APPROVER`) in [rbac.ts](file:///d:/Adzunova/services/admin-api/src/auth/rbac.ts), and enabled **Finance → Payments, Reconciliation, Ledger, Receipts & Tax, Refund & Payout Approvals**.
+   - Added Finance DTOs (`PaymentDirectoryItem`, `PaymentDetailRecord`, `LedgerEntryRecord`, `ReconciliationItemRecord`, `ReceiptDocumentRecord`, `FinanceApprovalRecord`) to [ops-store.ts](file:///d:/Adzunova/services/admin-api/src/domain/ops-store.ts).
+   - Implemented all 8 finance methods in [memory-ops-store.ts](file:///d:/Adzunova/services/admin-api/src/infrastructure/memory-ops-store.ts) and [mongo-ops-store.ts](file:///d:/Adzunova/services/admin-api/src/infrastructure/mongo-ops-store.ts), querying `adzunova_payments` (`pay_payment_attempts`, `pay_bookings`, `pay_agreements`, `pay_webhook_events`, `pay_ledger_entries`, `pay_ledger_lines`, `pay_reconciliation_items`) and `adzunova_admin` (`finance_approval_requests`, `staff_audit_logs`).
+   - Exposed `/internal/ops/finance/{payments,payments/detail,ledger,reconciliation,reconciliation/action,receipts,approvals,approvals/decide}` in [main.ts](file:///d:/Adzunova/services/admin-api/src/main.ts), enforcing WebAuthn Step-Up (`requireStepUp = true`), maker-checker (`403 MAKER_CHECKER_VIOLATION`), version/amount binding (`409 STALE_STATE`), and provider capability checks (`422 CAPABILITY_BLOCKED`) on `/approvals/decide`.
+
+2. **Finance UI (`apps/admin`):**
+   - `/finance/payments` ([page.tsx](file:///d:/Adzunova/apps/admin/src/app/finance/payments/page.tsx), [finance-payments-view.tsx](file:///d:/Adzunova/apps/admin/src/components/finance-payments-view.tsx)) & `/finance/payments/[paymentId]` ([page.tsx](file:///d:/Adzunova/apps/admin/src/app/finance/payments/%5BpaymentId%5D/page.tsx), [finance-payment-detail-view.tsx](file:///d:/Adzunova/apps/admin/src/components/finance-payment-detail-view.tsx)) with cross-links from [booking-detail-view.tsx](file:///d:/Adzunova/apps/admin/src/components/booking-detail-view.tsx).
+   - `/finance/ledger` ([page.tsx](file:///d:/Adzunova/apps/admin/src/app/finance/ledger/page.tsx), [finance-ledger-view.tsx](file:///d:/Adzunova/apps/admin/src/components/finance-ledger-view.tsx)) showing immutable journals and per-currency debit/credit balance validation.
+   - `/finance/reconciliation` ([page.tsx](file:///d:/Adzunova/apps/admin/src/app/finance/reconciliation/page.tsx), [finance-reconciliation-view.tsx](file:///d:/Adzunova/apps/admin/src/components/finance-reconciliation-view.tsx)) & `/api/ops/finance/reconciliation/action`.
+   - `/finance/receipts` ([page.tsx](file:///d:/Adzunova/apps/admin/src/app/finance/receipts/page.tsx), [finance-receipts-view.tsx](file:///d:/Adzunova/apps/admin/src/components/finance-receipts-view.tsx)) distinguishing payment receipts from tax invoices (`taxInvoiceStatus: NOT_CONFIGURED`).
+   - `/finance/approvals` ([page.tsx](file:///d:/Adzunova/apps/admin/src/app/finance/approvals/page.tsx), [finance-approvals-view.tsx](file:///d:/Adzunova/apps/admin/src/components/finance-approvals-view.tsx)) & `/api/ops/finance/approvals/decide`.
+
+### Verification, Blockers & Deployment Status
+- **Local Verification:**
+  - `pnpm --filter @adzunova/admin-api test`: **Passed** (9 test files, 31/31 tests passed, including Phase 7 tests in [ops-portal.test.ts](file:///d:/Adzunova/services/admin-api/tests/ops-portal.test.ts)).
+  - `pnpm --filter @adzunova/admin-api typecheck` & `build`: **Passed**.
+  - `pnpm --filter @adzunova/admin typecheck` & `build`: **Passed** (67/67 pages).
+  - `pnpm secret-check`: **Passed** (`0 secret/env leaks detected`).
+- **Environment-Specific Blockers:** Tax invoicing remains `NOT_CONFIGURED` pending CA-approved GST/SAC tax configuration; live payouts remain gated on RazorpayX live capability and `RAZORPAY_MODE=live`.
+- **Live Deployment:** Pending commit and push to `master` (Phases 5, 6, and 7 not yet deployed to Render).
+
+### Next Implementation Point
+- **Phase 8 — Disputes, Support, Audit Log & System Health:** `/trust/disputes`, `/audit`, and `/system/health`.
+
+---
+
+## Checkout Tax Fix (CA-Approved No-GST Launch Config), Razorpay Go-Live Gates & Finance Role Tightening (2026-12-18)
+
+### 1. CA-Approved Launch Tax Treatment
+- Updated `DEFAULT_FEE_CONFIG` in [packages/money/src/index.ts](file:///d:/Adzunova/packages/money/src/index.ts) to `cfg_2026_launch_no_gst` (`effectiveFrom: '2026-12-18T00:00:00.000Z'`, `brandFeeBps: 500`, `creatorFeeBps: 500`, `gstBps: 0`, `gstTcsBps: 0`, `tdsBps: 0`).
+- Added `computeFyTurnoverSummary` (`DEFAULT_FY_TURNOVER_ALERT_THRESHOLD_PAISE = ₹20,00,000`) to [packages/money/src/index.ts](file:///d:/Adzunova/packages/money/src/index.ts) tracking `grossCollectionsPaise`, `creatorSharesPaise`, and `platformRevenuePaise` separately.
+- Updated [packages/payments-db/src/config-registry.ts](file:///d:/Adzunova/packages/payments-db/src/config-registry.ts) (`FeeConfigSnapshot` with `effectiveFrom` and `gstTcsBps`) and [apps/web/src/lib/bookings/quote-service.ts](file:///d:/Adzunova/apps/web/src/lib/bookings/quote-service.ts) to resolve active effective-dated config from `pay_config_versions` (falling back to `DEFAULT_FEE_CONFIG`).
+- Updated [apps/web/src/lib/payments/receipt-pdf.ts](file:///d:/Adzunova/apps/web/src/lib/payments/receipt-pdf.ts) to print `GST Collected: INR 0.00 (Launch no-GST collection treatment)`.
+- Added idempotent, dry-run-by-default bootstrap script [scripts/bootstrap-launch-fee-config.mjs](file:///d:/Adzunova/scripts/bootstrap-launch-fee-config.mjs) (`--apply` to write `cfg_2026_launch_no_gst` to `adzunova_payments.pay_config_versions` without modifying historical bookings, agreements, ledger entries, or receipts).
+
+### 2. Razorpay Live Mode Readiness & Gates
+- Extended [apps/web/src/app/api/payments/health/route.ts](file:///d:/Adzunova/apps/web/src/app/api/payments/health/route.ts) to expose `taxTreatment` and `liveReadiness` (`isLiveKey`, `liveMoneyApproved`, `payoutConfigured`, `razorpayxWebhookConfigured`, `publicLiveCheckoutReady`) booleans without secrets.
+- **Pending Owner / Provider Actions for Live Mode:**
+  1. Run `node scripts/bootstrap-launch-fee-config.mjs --apply` against production `MONGODB_URI` to activate `cfg_2026_launch_no_gst`.
+  2. Confirm Razorpay live merchant activation, Route capability, and RazorpayX payout capability in the Razorpay Dashboard.
+  3. Set live credentials (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_WEBHOOK_SECRET`), record `RAZORPAY_LIVE_MONEY` in `pay_config_approvals`, switch `RAZORPAY_MODE=live`, and verify one low-value live booking from capture + receipt through settlement before opening public live checkout.
+
+### 3. Finance Permission Tightening
+- Removed `finance:approve` from `SUPER_ADMIN` in [services/admin-api/src/auth/rbac.ts](file:///d:/Adzunova/services/admin-api/src/auth/rbac.ts); only `FINANCE_APPROVER` holds `finance:approve`, while `SUPER_ADMIN` and `FINANCE_OPERATOR` are denied `403` on `/internal/ops/finance/approvals/decide`.
+
+### 4. Verification & Deployment Status
+- `tests/unit/launch-tax-and-live-gates.test.mjs`: **4/4 passed**.
+- `pnpm --filter @adzunova/web test`: **29/29 passed**.
+- `pnpm --filter @adzunova/web typecheck`: **Passed**.
+- `pnpm --filter @adzunova/admin-api test`: **9 files, 31/31 passed**.
+- `pnpm --filter @adzunova/admin-api typecheck` & `pnpm --filter @adzunova/admin typecheck`: **Passed**.
+- `pnpm secret-check`: **Passed** (`0 secret/env leaks detected`).
+- **Deployment Status:** Phases 5–7 and the launch no-GST / Razorpay Live gate updates are verified locally and pending commit + push to `master` (not yet deployed to Render).
+
+### Next Continuation Point
+- Commit and push Phases 5–7 + launch tax/gate changes to `master`, run `node scripts/bootstrap-launch-fee-config.mjs --apply` against production, and proceed to **Phase 8 (Disputes, Support, Audit Log & System Health)** or live low-value booking verification once Razorpay Live keys and Route capability are ready.
+
+---
+
+## Production Release & Razorpay Live Pilot Readiness (2026-12-18)
+
+### 1. Historical Receipt Snapshot, Fail-Closed Config DB & Live Pilot Gate
+- Updated [apps/web/src/lib/payments/receipt-pdf.ts](file:///d:/Adzunova/apps/web/src/lib/payments/receipt-pdf.ts) and [apps/web/src/app/api/bookings/[id]/receipt/pdf/route.ts](file:///d:/Adzunova/apps/web/src/app/api/bookings/%5Bid%5D/receipt/pdf/route.ts) to pass the original booking's `gstPaise` snapshot so historical GST-bearing payments preserve `GST Included (Historical Snapshot)` while launch payments show `GST Collected: INR 0.00 (Launch no-GST collection treatment)`, and `isTestMode` respects `attempt.providerMode`.
+- Added [apps/web/src/lib/payments/fee-config-resolver.ts](file:///d:/Adzunova/apps/web/src/lib/payments/fee-config-resolver.ts) (`resolveEffectiveFeeConfigForQuote`): in `NODE_ENV=production` or `RAZORPAY_MODE=live`, an unavailable or empty `pay_config_versions` DB fails closed with `503 FEE_CONFIG_UNAVAILABLE` (never silently falling back).
+- Added [apps/web/src/lib/payments/checkout-gate.ts](file:///d:/Adzunova/apps/web/src/lib/payments/checkout-gate.ts) (`assertCheckoutAllowed`) wired into [apps/web/src/app/api/bookings/[id]/checkout/route.ts](file:///d:/Adzunova/apps/web/src/app/api/bookings/%5Bid%5D/checkout/route.ts):
+  - Rejects public checkout (`503 FEATURE_PAYMENTS_DISABLED`) when `FEATURE_PAYMENTS=false`.
+  - Allows only an explicitly authorized internal pilot (`PAYMENTS_LIVE_PILOT_BOOKING_ID` / `PAYMENTS_LIVE_PILOT_BRAND_ID`) when `RAZORPAY_MODE=live` and `RAZORPAY_LIVE_MONEY` approval is active in `pay_config_approvals`, keeping public checkout closed while webhooks remain active.
+
+### 2. Verification & Dry-Run Results
+- **Local Revision:** `d145329` + uncommitted Phases 5–7 & launch-tax/live-gate changes.
+- `tests/unit/launch-tax-and-live-gates.test.mjs`: **6/6 passed** (launch no-GST quote, FY turnover alert, historical GST vs launch PDF receipt, fail-closed unavailable config DB, `assertCheckoutAllowed` public block + pilot allow, `rzp_live_` approval guard).
+- `pnpm --filter @adzunova/web test` (**29/29 passed**), `typecheck`, & `build`: **Passed**.
+- `pnpm --filter @adzunova/admin-api test` (**31/31 passed**), `typecheck`, & `build`: **Passed**.
+- `pnpm --filter @adzunova/admin typecheck` & `build` (**67/67 pages**): **Passed**.
+- `pnpm secret-check`: **Passed** (`0 secret/env leaks detected`).
+- `node --env-file=.env scripts/bootstrap-launch-fee-config.mjs` (dry-run against `adzunova_payments`):
+  - `currentActiveVersion`: `cfg_2026_q4`
+  - `targetVersion`: `cfg_2026_launch_no_gst` (`alreadyExists: false`, `gstBps: 0`, `gstTcsBps: 0`, `defaultTdsBps: 0`, `brandFeeBps: 500`, `creatorFeeBps: 500`).
+
+### 3. Remaining Owner Actions (Live Pilot & Deployment)
+1. Commit and push to `master` to deploy `@adzunova/web`, `@adzunova/admin`, and `@adzunova/admin-api` to Render.
+2. Apply the launch fee config in production: `node --env-file=.env scripts/bootstrap-launch-fee-config.mjs --apply`.
+3. Once Razorpay Live merchant activation, Route capability, and live keys/webhook secret are confirmed, record `RAZORPAY_LIVE_MONEY`, set `PAYMENTS_LIVE_PILOT_BOOKING_ID` with `FEATURE_PAYMENTS=false` and `RAZORPAY_MODE=live`, and execute one low-value live booking through capture, ledger posting, receipt issuance, funds protection, and settlement before opening `FEATURE_PAYMENTS=true`.

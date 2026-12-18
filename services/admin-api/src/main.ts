@@ -1461,6 +1461,384 @@ export function createAdminApp(
     return res.json({ ok: true });
   });
 
+  app.post('/internal/ops/verification', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'dashboard:read');
+    if (!auth) return;
+    if (
+      !hasPermission(auth.account.primaryRole, 'brands:read') &&
+      !hasPermission(auth.account.primaryRole, 'creators:read')
+    ) {
+      return res.status(403).json({ error: 'Forbidden: verification queue access denied.' });
+    }
+
+    const parsed = z
+      .object({
+        view: z.enum(['all', 'assigned', 'unassigned', 'awaiting_evidence', 'second_review']).optional(),
+        q: z.string().max(120).optional(),
+        entityType: z.enum(['BRAND', 'CREATOR']).optional(),
+        reviewState: z
+          .enum(['PENDING', 'IN_REVIEW', 'AWAITING_EVIDENCE', 'NEEDS_SECOND_REVIEW', 'APPROVED', 'REJECTED'])
+          .optional(),
+        assignee: z.string().max(80).optional(),
+        submittedFrom: z.string().max(40).optional(),
+        submittedTo: z.string().max(40).optional(),
+        sort: z.enum(['submitted_asc', 'submitted_desc']).optional(),
+        page: z.number().int().min(1).default(1),
+        limit: z.number().int().min(1).max(50).default(20),
+      })
+      .safeParse(req.body ?? {});
+
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid verification queue query.' });
+    }
+
+    if (
+      parsed.data.entityType === 'BRAND' &&
+      !hasPermission(auth.account.primaryRole, 'brands:read')
+    ) {
+      return res.status(403).json({ error: 'Forbidden: brands:read required.' });
+    }
+    if (
+      parsed.data.entityType === 'CREATOR' &&
+      !hasPermission(auth.account.primaryRole, 'creators:read')
+    ) {
+      return res.status(403).json({ error: 'Forbidden: creators:read required.' });
+    }
+
+    const result = await opsStore!.listVerificationQueue({
+      actorStaffId: auth.account.id,
+      actorRole: auth.account.primaryRole,
+      ...parsed.data,
+    });
+    return res.json(result);
+  });
+
+  app.post('/internal/ops/verification/detail', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'dashboard:read');
+    if (!auth) return;
+
+    const parsed = z.object({ caseId: z.string().min(1).max(160) }).safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'caseId is required.' });
+    }
+
+    const caseId = parsed.data.caseId;
+    if (caseId.startsWith('brand:') && !hasPermission(auth.account.primaryRole, 'brands:read')) {
+      return res.status(403).json({ error: 'Forbidden: brands:read required.' });
+    }
+    if (caseId.startsWith('creator:') && !hasPermission(auth.account.primaryRole, 'creators:read')) {
+      return res.status(403).json({ error: 'Forbidden: creators:read required.' });
+    }
+
+    const detail = await opsStore!.getVerificationCaseDetail(caseId, auth.account.primaryRole);
+    if (!detail) {
+      return res.status(404).json({ error: 'Verification case not found.' });
+    }
+    return res.json(detail);
+  });
+
+  app.post('/internal/ops/verification/action', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'dashboard:read');
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        caseId: z.string().min(1).max(160),
+        action: z.enum([
+          'CLAIM',
+          'ASSIGN',
+          'REQUEST_EVIDENCE',
+          'APPROVE',
+          'REJECT',
+          'ESCALATE',
+          'ADD_NOTE',
+        ]),
+        assignToStaffId: z.string().min(1).max(120).optional(),
+        reason: z.string().max(1000).optional(),
+        note: z.string().max(2000).optional(),
+        expectedVersion: z.number().int().min(1).optional(),
+      })
+      .safeParse(req.body ?? {});
+
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid verification action payload.' });
+    }
+
+    if (
+      parsed.data.action === 'ASSIGN' &&
+      !['SUPER_ADMIN', 'PLATFORM_ADMIN', 'VERIFICATION_LEAD'].includes(auth.account.primaryRole)
+    ) {
+      return res.status(403).json({ error: 'Forbidden: only leads/admins may assign cases to others.' });
+    }
+
+    const result = await opsStore!.applyVerificationCaseAction({
+      ...parsed.data,
+      actorStaffId: auth.account.id,
+      actorName: auth.account.displayName,
+      actorRole: auth.account.primaryRole,
+    });
+
+    if (!result.ok) {
+      const statusCode =
+        result.code === 'NOT_FOUND'
+          ? 404
+          : result.code === 'STALE_STATE'
+          ? 409
+          : result.code === 'FORBIDDEN' || result.code === 'SECOND_REVIEW_SAME_ACTOR'
+          ? 403
+          : 400;
+      return res.status(statusCode).json({
+        errorCode: result.code.toLowerCase(),
+        error: result.detail,
+        latest: 'latest' in result ? result.latest : undefined,
+      });
+    }
+
+    return res.json(result.detail);
+  });
+
+  app.post('/internal/ops/bookings', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'bookings:read');
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        q: z.string().max(120).optional(),
+        status: z.string().max(60).optional(),
+        brandId: z.string().max(120).optional(),
+        creatorId: z.string().max(120).optional(),
+        dateFrom: z.string().max(40).optional(),
+        dateTo: z.string().max(40).optional(),
+        sort: z.enum(['updated_desc', 'updated_asc']).optional(),
+        page: z.number().int().min(1).default(1),
+        limit: z.number().int().min(1).max(50).default(20),
+      })
+      .safeParse(req.body ?? {});
+
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid bookings query.' });
+    }
+
+    const result = await opsStore!.listBookings(parsed.data);
+    return res.json(result);
+  });
+
+  app.post('/internal/ops/bookings/detail', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'bookings:read');
+    if (!auth) return;
+
+    const parsed = z.object({ bookingId: z.string().min(1).max(160) }).safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'bookingId is required.' });
+    }
+
+    const detail = await opsStore!.getBookingDetail(parsed.data.bookingId);
+    if (!detail) {
+      return res.status(404).json({ error: 'Booking not found.' });
+    }
+    return res.json(detail);
+  });
+
+  app.post('/internal/ops/bookings/action', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'bookings:write');
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        bookingId: z.string().min(1).max(160),
+        action: z.enum(['ADD_NOTE', 'ESCALATE_SUPPORT', 'ESCALATE_FINANCE']),
+        reason: z.string().min(5).max(1000),
+      })
+      .safeParse(req.body ?? {});
+
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Valid bookingId, action, and reason (min 5 chars) are required.' });
+    }
+
+    const result = await opsStore!.recordBookingAdminAction({
+      ...parsed.data,
+      actorStaffId: auth.account.id,
+    });
+    if (!result.ok) {
+      return res.status(404).json({ error: 'Booking not found.' });
+    }
+    return res.json({ ok: true });
+  });
+
+  app.post('/internal/ops/finance/payments', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'finance:read');
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        q: z.string().max(120).optional(),
+        status: z.string().max(60).optional(),
+        fundsProtectionStatus: z.string().max(60).optional(),
+        mode: z.enum(['test', 'live']).optional(),
+        dateFrom: z.string().max(40).optional(),
+        dateTo: z.string().max(40).optional(),
+        page: z.number().int().min(1).default(1),
+        limit: z.number().int().min(1).max(50).default(20),
+      })
+      .safeParse(req.body ?? {});
+
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid payments query.' });
+    }
+    return res.json(await opsStore!.listPayments(parsed.data));
+  });
+
+  app.post('/internal/ops/finance/payments/detail', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'finance:read');
+    if (!auth) return;
+
+    const parsed = z.object({ paymentId: z.string().min(1).max(160) }).safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'paymentId is required.' });
+    }
+    const detail = await opsStore!.getPaymentDetail(parsed.data.paymentId);
+    if (!detail) {
+      return res.status(404).json({ error: 'Payment record not found.' });
+    }
+    return res.json(detail);
+  });
+
+  app.post('/internal/ops/finance/ledger', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'finance:read');
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        q: z.string().max(120).optional(),
+        bookingId: z.string().max(160).optional(),
+        accountCode: z.string().max(60).optional(),
+        page: z.number().int().min(1).default(1),
+        limit: z.number().int().min(1).max(50).default(20),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid ledger query.' });
+    }
+    return res.json(await opsStore!.listLedgerEntries(parsed.data));
+  });
+
+  app.post('/internal/ops/finance/reconciliation', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'finance:read');
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        status: z.string().max(40).optional(),
+        exceptionType: z.string().max(80).optional(),
+        page: z.number().int().min(1).default(1),
+        limit: z.number().int().min(1).max(50).default(20),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid reconciliation query.' });
+    }
+    return res.json(await opsStore!.listReconciliationItems(parsed.data));
+  });
+
+  app.post('/internal/ops/finance/reconciliation/action', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'finance:reconcile');
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        itemId: z.string().min(1).max(160),
+        action: z.enum(['RECHECK', 'ACKNOWLEDGE', 'RESOLVE']),
+        reason: z.string().min(5).max(1000),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Valid itemId, action, and reason (min 5 chars) required.' });
+    }
+    const result = await opsStore!.applyReconciliationAction({
+      ...parsed.data,
+      actorStaffId: auth.account.id,
+    });
+    if (!result.ok) {
+      return res.status(404).json({ error: 'Reconciliation item not found.' });
+    }
+    return res.json(result.item);
+  });
+
+  app.post('/internal/ops/finance/receipts', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'finance:read');
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        q: z.string().max(120).optional(),
+        mode: z.enum(['test', 'live']).optional(),
+        page: z.number().int().min(1).default(1),
+        limit: z.number().int().min(1).max(50).default(20),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid receipts query.' });
+    }
+    return res.json(await opsStore!.listReceipts(parsed.data));
+  });
+
+  app.post('/internal/ops/finance/approvals', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'finance:read');
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        status: z.string().max(40).optional(),
+        actionType: z.string().max(40).optional(),
+        page: z.number().int().min(1).default(1),
+        limit: z.number().int().min(1).max(50).default(20),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid approvals query.' });
+    }
+    return res.json(await opsStore!.listFinanceApprovals(parsed.data));
+  });
+
+  app.post('/internal/ops/finance/approvals/decide', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'finance:approve', true);
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        requestId: z.string().min(1).max(160),
+        decision: z.enum(['APPROVE', 'REJECT']),
+        reason: z.string().min(5).max(1000),
+        expectedVersion: z.number().int().min(1),
+        expectedAmountPaise: z.string().min(1).max(40),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Valid decision payload required.' });
+    }
+
+    const result = await opsStore!.applyFinanceApprovalDecision({
+      ...parsed.data,
+      actorStaffId: auth.account.id,
+    });
+    if (!result.ok) {
+      const statusCode =
+        result.code === 'NOT_FOUND'
+          ? 404
+          : result.code === 'MAKER_CHECKER_VIOLATION'
+          ? 403
+          : result.code === 'STALE_STATE'
+          ? 409
+          : 422;
+      return res.status(statusCode).json({
+        errorCode: result.code.toLowerCase(),
+        error: result.detail,
+        latest: result.latest,
+      });
+    }
+    return res.json(result.request);
+  });
+
   return app;
 }
 
