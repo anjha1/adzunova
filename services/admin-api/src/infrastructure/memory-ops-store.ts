@@ -2117,13 +2117,23 @@ export class MemoryOpsStore implements OpsStore {
 
   async applySupportTicketAction(input: {
     ticketId: string;
-    action: 'CLAIM' | 'ASSIGN' | 'ADD_NOTE' | 'REPLY' | 'ESCALATE' | 'RESOLVE' | 'REOPEN';
+    action: 'CLAIM' | 'ASSIGN' | 'ADD_NOTE' | 'REPLY' | 'RETRY_REPLY' | 'ESCALATE' | 'RESOLVE' | 'REOPEN';
     actorStaffId: string;
     actorName: string;
     assignToStaffId?: string;
     reason?: string;
     note?: string;
     replyText?: string;
+    clientReplyId?: string;
+    replyId?: string;
+    emailSender?: {
+      sendSupportReply?: (input: {
+        toEmail: string;
+        ticketId: string;
+        subject: string;
+        bodyText: string;
+      }) => Promise<{ ok: boolean; transport: string; messageId?: string; errorClass?: string }>;
+    };
   }) {
     const t = this.supportTickets.get(input.ticketId);
     if (!t) return { ok: false as const, code: 'NOT_FOUND' as const, detail: 'Ticket not found.' };
@@ -2160,17 +2170,91 @@ export class MemoryOpsStore implements OpsStore {
       if (!input.replyText?.trim()) {
         return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Reply text required.' };
       }
+      if (input.clientReplyId) {
+        const existing = updated.replies.find((r) => r.clientReplyId === input.clientReplyId);
+        if (existing) {
+          return { ok: true as const, ticket: t };
+        }
+      }
+      const participantId = t.linkedBrandId || t.linkedCreatorId;
+      const brandRec = t.linkedBrandId ? this.brands.get(t.linkedBrandId) : undefined;
+      const recipientEmail = brandRec?.email ?? (participantId ? `${participantId}@participant.local` : null);
+      let deliveryStatus: SupportTicketDetail['replies'][number]['deliveryStatus'] = 'DELIVERY_UNAVAILABLE';
+      let providerMessageId: string | null = null;
+      let transport: string | null = null;
+      let errorDetail: string | null = null;
+
+      if (recipientEmail && input.emailSender?.sendSupportReply) {
+        const res = await input.emailSender.sendSupportReply({
+          toEmail: recipientEmail,
+          ticketId: t.ticketId,
+          subject: t.subject,
+          bodyText: input.replyText.trim(),
+        });
+        transport = res.transport;
+        providerMessageId = res.messageId ?? null;
+        if (res.transport === 'none' || res.transport === 'dev_console') {
+          deliveryStatus = 'DELIVERY_UNAVAILABLE';
+          errorDetail = 'No outbound email transport configured.';
+        } else if (res.ok) {
+          deliveryStatus = 'ACCEPTED_BY_PROVIDER';
+        } else {
+          deliveryStatus = 'FAILED';
+          errorDetail = res.errorClass ?? 'Provider rejected message.';
+        }
+      }
+
       updated.replies = [
         {
           id: `tr_${Date.now()}`,
+          clientReplyId: input.clientReplyId,
           actorStaffId: input.actorStaffId,
           actorName: input.actorName,
           body: input.replyText.trim(),
-          deliveryStatus: 'DELIVERY_UNAVAILABLE',
+          deliveryStatus,
+          recipientMasked: recipientEmail ? maskEmail(recipientEmail) : null,
+          providerMessageId,
+          transport,
+          errorDetail,
           createdAt: nowIso,
         },
         ...updated.replies,
       ];
+    } else if (input.action === 'RETRY_REPLY') {
+      const idx = updated.replies.findIndex((r) => r.id === input.replyId);
+      if (idx < 0) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Reply not found for retry.' };
+      }
+      const existing = updated.replies[idx];
+      if (existing.deliveryStatus === 'ACCEPTED_BY_PROVIDER' || existing.deliveryStatus === 'DELIVERED') {
+        return { ok: true as const, ticket: t };
+      }
+      const participantId = t.linkedBrandId || t.linkedCreatorId;
+      const brandRec = t.linkedBrandId ? this.brands.get(t.linkedBrandId) : undefined;
+      const recipientEmail = brandRec?.email ?? (participantId ? `${participantId}@participant.local` : null);
+      if (recipientEmail && input.emailSender?.sendSupportReply) {
+        const res = await input.emailSender.sendSupportReply({
+          toEmail: recipientEmail,
+          ticketId: t.ticketId,
+          subject: t.subject,
+          bodyText: existing.body,
+        });
+        const nextStatus: SupportTicketDetail['replies'][number]['deliveryStatus'] =
+          res.transport === 'none' || res.transport === 'dev_console'
+            ? 'DELIVERY_UNAVAILABLE'
+            : res.ok
+            ? 'ACCEPTED_BY_PROVIDER'
+            : 'FAILED';
+        const copy = [...updated.replies];
+        copy[idx] = {
+          ...existing,
+          deliveryStatus: nextStatus,
+          providerMessageId: res.messageId ?? existing.providerMessageId ?? null,
+          transport: res.transport,
+          errorDetail: res.ok ? null : res.errorClass ?? 'Retry failed.',
+        };
+        updated.replies = copy;
+      }
     } else if (input.action === 'ESCALATE') {
       updated.status = 'ESCALATED';
     } else if (input.action === 'RESOLVE') {

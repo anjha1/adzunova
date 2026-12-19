@@ -16,10 +16,20 @@ export interface SupportTicketDetail extends SupportTicketItem {
   }>;
   replies: Array<{
     id: string;
+    clientReplyId?: string;
     actorStaffId: string;
     actorName: string;
     body: string;
-    deliveryStatus: 'SENT' | 'DELIVERY_UNAVAILABLE';
+    deliveryStatus:
+      | 'QUEUED'
+      | 'ACCEPTED_BY_PROVIDER'
+      | 'DELIVERED'
+      | 'FAILED'
+      | 'DELIVERY_UNAVAILABLE';
+    recipientMasked?: string | null;
+    providerMessageId?: string | null;
+    transport?: string | null;
+    errorDetail?: string | null;
     createdAt: string;
   }>;
   history: Array<{
@@ -79,7 +89,11 @@ export function SupportTicketDetailView({
 
   function onReply(e: FormEvent) {
     e.preventDefault();
-    runAction({ action: 'REPLY', replyText }, 'Reply recorded (customer delivery marked unavailable until outbound relay is wired).').then(() =>
+    const clientReplyId =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `cr_${Date.now()}`;
+    runAction({ action: 'REPLY', replyText, clientReplyId }, 'Participant reply processed.').then(() =>
       setReplyText('')
     );
   }
@@ -235,12 +249,39 @@ export function SupportTicketDetailView({
               <li style={{ color: 'var(--text-secondary)' }}>No replies recorded yet.</li>
             ) : (
               ticket.replies.map((r) => (
-                <li key={r.id} className="rounded-lg border p-2.5" style={{ borderColor: 'var(--border-subtle)' }}>
-                  <div className="flex justify-between font-medium">
-                    <span>{r.actorName}</span>
-                    <span className="text-[11px] text-amber-700 dark:text-amber-300">{r.deliveryStatus}</span>
+                <li key={r.id} className="rounded-lg border p-2.5 space-y-1" style={{ borderColor: 'var(--border-subtle)' }}>
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-medium">
+                    <span>
+                      {r.actorName}
+                      {r.recipientMasked ? ` → ${r.recipientMasked}` : ''}
+                    </span>
+                    <span
+                      className={`text-[11px] font-semibold ${
+                        r.deliveryStatus === 'DELIVERED' || r.deliveryStatus === 'ACCEPTED_BY_PROVIDER'
+                          ? 'text-emerald-700 dark:text-emerald-300'
+                          : r.deliveryStatus === 'FAILED'
+                          ? 'text-rose-700 dark:text-rose-300'
+                          : 'text-amber-700 dark:text-amber-300'
+                      }`}
+                    >
+                      {r.deliveryStatus.replace(/_/g, ' ')}
+                    </span>
                   </div>
-                  <p className="mt-1">{r.body}</p>
+                  <p>{r.body}</p>
+                  {r.errorDetail && (
+                    <p className="text-[11px] text-rose-600 dark:text-rose-300">{r.errorDetail}</p>
+                  )}
+                  {canWrite && (r.deliveryStatus === 'FAILED' || r.deliveryStatus === 'DELIVERY_UNAVAILABLE') && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => runAction({ action: 'RETRY_REPLY', replyId: r.id }, 'Delivery retry attempted.')}
+                      className="mt-1 rounded border px-2 py-0.5 text-[11px] font-medium"
+                      style={{ borderColor: 'var(--border-subtle)' }}
+                    >
+                      Retry Delivery
+                    </button>
+                  )}
                 </li>
               ))
             )}

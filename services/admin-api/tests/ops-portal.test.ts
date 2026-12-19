@@ -1018,4 +1018,75 @@ describe('Operations Portal RBAC, Brand, Creator & Staff Governance', () => {
     expect(Array.isArray(healthRes.json.probes)).toBe(true);
     expect(healthRes.json.probes.length).toBeGreaterThanOrEqual(4);
   });
+
+  it('Phase 10B: support reply delivers via configured emailSender, deduplicates retries, and excludes internal notes', async () => {
+    const sentMessages: Array<{ toEmail: string; subject: string; bodyText: string }> = [];
+    let shouldFail = false;
+    const mockEmailSender = {
+      async sendSupportReply(input: { toEmail: string; ticketId: string; subject: string; bodyText: string }) {
+        if (shouldFail) {
+          return { ok: false, transport: 'brevo_api', errorClass: 'HTTP_502' };
+        }
+        sentMessages.push({ toEmail: input.toEmail, subject: input.subject, bodyText: input.bodyText });
+        return { ok: true, transport: 'brevo_api', messageId: `msg_${sentMessages.length}` };
+      },
+    };
+
+    const { ticket } = await opsStore.createOrGetSupportTicket({
+      brandId: 'brand_1',
+      subject: 'Payout Hold Inquiry',
+      category: 'FINANCE',
+      reason: 'INTERNAL_ONLY_SECRET_NOTE: Do not share with participant',
+      actorStaffId: 'sa_ops_1',
+      actorName: 'Super Admin One',
+    });
+
+    // 1. Failed delivery -> FAILED
+    shouldFail = true;
+    const failedRes = await opsStore.applySupportTicketAction({
+      ticketId: ticket.ticketId,
+      action: 'REPLY',
+      actorStaffId: 'sup_ops_1',
+      actorName: 'Support Agent One',
+      replyText: 'We are checking your hold.',
+      clientReplyId: 'cid_1',
+      emailSender: mockEmailSender,
+    });
+    expect(failedRes.ok).toBe(true);
+    if (failedRes.ok) {
+      expect(failedRes.ticket.replies[0].deliveryStatus).toBe('FAILED');
+    }
+
+    // 2. Retry failed reply -> ACCEPTED_BY_PROVIDER, exactly 1 email sent, internal note excluded
+    shouldFail = false;
+    const replyId = failedRes.ok ? failedRes.ticket.replies[0].id : '';
+    const retriedRes = await opsStore.applySupportTicketAction({
+      ticketId: ticket.ticketId,
+      action: 'RETRY_REPLY',
+      actorStaffId: 'sup_ops_1',
+      actorName: 'Support Agent One',
+      replyId,
+      emailSender: mockEmailSender,
+    });
+    expect(retriedRes.ok).toBe(true);
+    if (retriedRes.ok) {
+      expect(retriedRes.ticket.replies[0].deliveryStatus).toBe('ACCEPTED_BY_PROVIDER');
+    }
+    expect(sentMessages.length).toBe(1);
+    expect(sentMessages[0].bodyText).toBe('We are checking your hold.');
+    expect(sentMessages[0].bodyText).not.toContain('INTERNAL_ONLY_SECRET_NOTE');
+
+    // 3. Duplicate clientReplyId or retry on already accepted reply does not send a second email
+    const dupRes = await opsStore.applySupportTicketAction({
+      ticketId: ticket.ticketId,
+      action: 'REPLY',
+      actorStaffId: 'sup_ops_1',
+      actorName: 'Support Agent One',
+      replyText: 'We are checking your hold.',
+      clientReplyId: 'cid_1',
+      emailSender: mockEmailSender,
+    });
+    expect(dupRes.ok).toBe(true);
+    expect(sentMessages.length).toBe(1);
+  });
 });

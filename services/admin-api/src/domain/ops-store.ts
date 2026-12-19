@@ -102,20 +102,34 @@ export interface CreatorDetailRecord {
     location: string | null;
     kycStatus: string | null;
   };
+  socialAccountsStatus?: 'OK' | 'UNAVAILABLE';
+  storefrontStatus?: 'OK' | 'UNAVAILABLE';
   socialAccounts: Array<{
     platform: string;
     handle: string | null;
+    channelName?: string | null;
+    avatarUrl?: string | null;
     connectionStatus: string;
+    verificationStatus?: string;
     followersCount: number | null;
+    mediaCount?: number | null;
+    viewsCount?: number | null;
     engagementRate: number | null;
     lastSyncedAt: string | null;
+    syncTier?: string | null;
+    isStale?: boolean;
   }>;
   storefront: {
     slug: string | null;
     headline: string | null;
+    visibility?: string | null;
+    profileUrl?: string | null;
+    availabilityConfigured?: boolean;
     packagesCount: number;
     packages: Array<{
       id: string;
+      kind?: 'RATE_CARD' | 'PACKAGE';
+      platform?: string | null;
       title: string;
       pricePaise: string;
       status: string;
@@ -601,10 +615,20 @@ export interface SupportTicketDetail extends SupportTicketItem {
   }>;
   replies: Array<{
     id: string;
+    clientReplyId?: string;
     actorStaffId: string;
     actorName: string;
     body: string;
-    deliveryStatus: 'SENT' | 'DELIVERY_UNAVAILABLE';
+    deliveryStatus:
+      | 'QUEUED'
+      | 'ACCEPTED_BY_PROVIDER'
+      | 'DELIVERED'
+      | 'FAILED'
+      | 'DELIVERY_UNAVAILABLE';
+    recipientMasked?: string | null;
+    providerMessageId?: string | null;
+    transport?: string | null;
+    errorDetail?: string | null;
     createdAt: string;
   }>;
   history: Array<{
@@ -958,13 +982,23 @@ export interface OpsStore {
 
   applySupportTicketAction(input: {
     ticketId: string;
-    action: 'CLAIM' | 'ASSIGN' | 'ADD_NOTE' | 'REPLY' | 'ESCALATE' | 'RESOLVE' | 'REOPEN';
+    action: 'CLAIM' | 'ASSIGN' | 'ADD_NOTE' | 'REPLY' | 'RETRY_REPLY' | 'ESCALATE' | 'RESOLVE' | 'REOPEN';
     actorStaffId: string;
     actorName: string;
     assignToStaffId?: string;
     reason?: string;
     note?: string;
     replyText?: string;
+    clientReplyId?: string;
+    replyId?: string;
+    emailSender?: {
+      sendSupportReply?: (input: {
+        toEmail: string;
+        ticketId: string;
+        subject: string;
+        bodyText: string;
+      }) => Promise<{ ok: boolean; transport: string; messageId?: string; errorClass?: string }>;
+    };
   }): Promise<{ ok: true; ticket: SupportTicketDetail } | { ok: false; code: 'NOT_FOUND' | 'VALIDATION_ERROR'; detail: string }>;
 
   listAuditLogs(params: {

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import type { AuthenticatedAdminContext } from '@/lib/server-auth';
+import { PortalRetryBanner } from './portal-state-views';
 
 export interface CreatorDetailRecord {
   overview: {
@@ -24,20 +25,34 @@ export interface CreatorDetailRecord {
     location: string | null;
     kycStatus: string | null;
   };
+  socialAccountsStatus?: 'OK' | 'UNAVAILABLE';
+  storefrontStatus?: 'OK' | 'UNAVAILABLE';
   socialAccounts: Array<{
     platform: string;
     handle: string | null;
+    channelName?: string | null;
+    avatarUrl?: string | null;
     connectionStatus: string;
+    verificationStatus?: string;
     followersCount: number | null;
+    mediaCount?: number | null;
+    viewsCount?: number | null;
     engagementRate: number | null;
     lastSyncedAt: string | null;
+    syncTier?: string | null;
+    isStale?: boolean;
   }>;
   storefront: {
     slug: string | null;
     headline: string | null;
+    visibility?: string | null;
+    profileUrl?: string | null;
+    availabilityConfigured?: boolean;
     packagesCount: number;
     packages: Array<{
       id: string;
+      kind?: 'RATE_CARD' | 'PACKAGE';
+      platform?: string | null;
       title: string;
       pricePaise: string;
       status: string;
@@ -281,36 +296,112 @@ export function CreatorDetailView({
 
       {tab === 'social' && (
         <div
-          className="rounded-2xl border p-5"
+          className="rounded-2xl border p-5 space-y-4"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
         >
-          {detail.socialAccounts.length === 0 ? (
+          {detail.socialAccountsStatus === 'UNAVAILABLE' ? (
+            <PortalRetryBanner
+              title="Social accounts unavailable"
+              detail="Unable to load connected social accounts from the creator database."
+            />
+          ) : detail.socialAccounts.length === 0 ? (
             <p className="text-center text-xs" style={{ color: 'var(--text-secondary)' }}>
               No social accounts connected.
             </p>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
-              {detail.socialAccounts.map((sa, idx) => (
-                <div
-                  key={`${sa.platform}-${idx}`}
-                  className="rounded-xl border p-4"
-                  style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-subtle)' }}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold">{sa.platform}</span>
-                    <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                      {sa.connectionStatus}
-                    </span>
+              {detail.socialAccounts.map((sa, idx) => {
+                const isYouTube = sa.platform.toUpperCase() === 'YOUTUBE';
+                const followerLabel = isYouTube ? 'Subscribers' : 'Followers';
+                const mediaLabel = isYouTube ? 'Videos' : 'Posts';
+                return (
+                  <div
+                    key={`${sa.platform}-${sa.handle ?? idx}`}
+                    className="rounded-xl border p-4 space-y-3"
+                    style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-subtle)' }}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="rounded-lg bg-violet-500/15 px-2 py-1 text-[10px] font-bold tracking-wider text-violet-700 dark:text-violet-300">
+                          {sa.platform}
+                        </span>
+                        {sa.avatarUrl && (
+                          <img
+                            src={sa.avatarUrl}
+                            alt={sa.handle ? `@${sa.handle}` : sa.platform}
+                            className="h-7 w-7 rounded-full object-cover border"
+                            style={{ borderColor: 'var(--border-subtle)' }}
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-semibold">
+                            {sa.handle ? `@${sa.handle}` : 'Handle unavailable'}
+                          </div>
+                          {sa.channelName && (
+                            <div className="truncate text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                              {sa.channelName}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-1 justify-end">
+                        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                          {sa.connectionStatus}
+                        </span>
+                        {sa.verificationStatus && sa.verificationStatus !== sa.connectionStatus && (
+                          <span className="rounded-full border px-2 py-0.5 text-[10px]" style={{ borderColor: 'var(--border-subtle)' }}>
+                            {sa.verificationStatus}
+                          </span>
+                        )}
+                        {sa.isStale && (
+                          <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                            STALE
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <span style={{ color: 'var(--text-secondary)' }}>{followerLabel}: </span>
+                        <span className="font-semibold">
+                          {sa.followersCount !== null && sa.followersCount !== undefined
+                            ? sa.followersCount.toLocaleString()
+                            : 'Unavailable'}
+                        </span>
+                      </div>
+                      <div>
+                        <span style={{ color: 'var(--text-secondary)' }}>{mediaLabel}: </span>
+                        <span className="font-semibold">
+                          {sa.mediaCount !== null && sa.mediaCount !== undefined
+                            ? sa.mediaCount.toLocaleString()
+                            : 'Unavailable'}
+                        </span>
+                      </div>
+                      {sa.viewsCount !== null && sa.viewsCount !== undefined && (
+                        <div>
+                          <span style={{ color: 'var(--text-secondary)' }}>Views: </span>
+                          <span className="font-semibold">{sa.viewsCount.toLocaleString()}</span>
+                        </div>
+                      )}
+                      {sa.engagementRate !== null && sa.engagementRate !== undefined && (
+                        <div>
+                          <span style={{ color: 'var(--text-secondary)' }}>ER: </span>
+                          <span className="font-semibold">{sa.engagementRate}%</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap justify-between gap-2 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                      <span>
+                        Last synced:{' '}
+                        {sa.lastSyncedAt ? new Date(sa.lastSyncedAt).toLocaleString() : 'Never'}
+                      </span>
+                      {sa.syncTier && <span>Tier: {sa.syncTier}</span>}
+                    </div>
                   </div>
-                  <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                    {sa.handle ? `@${sa.handle}` : 'Handle unavailable'}
-                  </p>
-                  <div className="mt-3 flex gap-4 text-xs">
-                    <span>Followers: {sa.followersCount?.toLocaleString() ?? '—'}</span>
-                    <span>ER: {sa.engagementRate !== null ? `${sa.engagementRate}%` : '—'}</span>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -321,38 +412,83 @@ export function CreatorDetailView({
           className="space-y-4 rounded-2xl border p-5"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
         >
-          <div className="flex flex-wrap gap-6 text-xs">
-            <div>
-              <span style={{ color: 'var(--text-secondary)' }}>Slug: </span>
-              <span className="font-mono">{detail.storefront.slug ?? '—'}</span>
-            </div>
-            <div>
-              <span style={{ color: 'var(--text-secondary)' }}>Headline: </span>
-              <span>{detail.storefront.headline ?? '—'}</span>
-            </div>
-          </div>
-          {detail.storefront.packages.length === 0 ? (
-            <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-              No rate packages configured.
-            </p>
+          {detail.storefrontStatus === 'UNAVAILABLE' ? (
+            <PortalRetryBanner
+              title="Storefront & rates unavailable"
+              detail="Unable to load storefront profile or rate cards from the creator database."
+            />
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {detail.storefront.packages.map((pkg) => (
-                <div
-                  key={pkg.id}
-                  className="rounded-xl border p-3.5"
-                  style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-subtle)' }}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">{pkg.title}</span>
-                    <span className="text-xs font-semibold text-emerald-300">{formatInr(pkg.pricePaise)}</span>
-                  </div>
-                  <p className="mt-1 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                    Status: {pkg.status}
-                  </p>
+            <>
+              <div className="flex flex-wrap gap-6 text-xs">
+                <div>
+                  <span style={{ color: 'var(--text-secondary)' }}>Slug: </span>
+                  <span className="font-mono">{detail.storefront.slug ?? '—'}</span>
                 </div>
-              ))}
-            </div>
+                <div>
+                  <span style={{ color: 'var(--text-secondary)' }}>Visibility: </span>
+                  <span>{detail.storefront.visibility ?? detail.overview.storefrontVisibility ?? '—'}</span>
+                </div>
+                <div>
+                  <span style={{ color: 'var(--text-secondary)' }}>Availability: </span>
+                  <span>{detail.storefront.availabilityConfigured ? 'Configured' : 'Not configured'}</span>
+                </div>
+                <div>
+                  <span style={{ color: 'var(--text-secondary)' }}>Headline: </span>
+                  <span>{detail.storefront.headline ?? '—'}</span>
+                </div>
+                {detail.storefront.profileUrl && (
+                  <div>
+                    <a
+                      href={detail.storefront.profileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-violet-700 hover:underline dark:text-violet-300"
+                    >
+                      Open Public Storefront ↗
+                    </a>
+                  </div>
+                )}
+              </div>
+              {detail.storefront.packages.length === 0 ? (
+                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  No rate cards or packages configured.
+                </p>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {detail.storefront.packages.map((pkg) => (
+                    <div
+                      key={pkg.id}
+                      className="rounded-xl border p-3.5"
+                      style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-subtle)' }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            {pkg.kind && (
+                              <span className="rounded bg-violet-500/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-violet-700 dark:text-violet-300">
+                                {pkg.kind === 'RATE_CARD' ? 'Rate Card' : 'Package'}
+                              </span>
+                            )}
+                            {pkg.platform && (
+                              <span className="rounded border px-1.5 py-0.5 text-[9px] uppercase" style={{ borderColor: 'var(--border-subtle)' }}>
+                                {pkg.platform}
+                              </span>
+                            )}
+                          </div>
+                          <span className="mt-1 block truncate text-sm font-medium">{pkg.title}</span>
+                        </div>
+                        <span className="shrink-0 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                          {formatInr(pkg.pricePaise)}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                        Status: {pkg.status}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
       )}

@@ -23,6 +23,12 @@ export interface AdminEmailSender {
     purpose: AdminOtpPurpose;
   }): Promise<EmailDeliveryResult>;
   sendDiagnosticEmail?(input: { toEmail: string }): Promise<EmailDeliveryResult>;
+  sendSupportReply?(input: {
+    toEmail: string;
+    ticketId: string;
+    subject: string;
+    bodyText: string;
+  }): Promise<EmailDeliveryResult>;
 }
 
 export function maskEmail(email: string): string {
@@ -235,6 +241,25 @@ export class BrevoAdminEmailSender implements AdminEmailSender {
       htmlContent:
         '<p>This is an automated diagnostic email from Adzunova Admin Gateway confirming delivery routing works.</p>',
       tag: 'DIAGNOSTIC',
+    });
+  }
+
+  async sendSupportReply(input: {
+    toEmail: string;
+    ticketId: string;
+    subject: string;
+    bodyText: string;
+  }): Promise<EmailDeliveryResult> {
+    const escapedBody = input.bodyText
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\n/g, '<br/>');
+    return this.sendHtml({
+      toEmail: input.toEmail,
+      subject: `[Adzunova Support] Re: ${input.subject} (${input.ticketId})`,
+      htmlContent: `<div style="font-family:sans-serif;line-height:1.5;"><p>${escapedBody}</p><hr/><p style="font-size:12px;color:#666;">Ticket Reference: ${input.ticketId}</p></div>`,
+      tag: 'SUPPORT_REPLY',
     });
   }
 }

@@ -532,12 +532,13 @@ export class MongoOpsStore implements OpsStore {
       .toArray();
 
     const userIds = creatorDocs.map((c) => String(c.userId));
-    const [users, publicProfiles, bookings] = await Promise.all([
+    const [users, publicProfiles, socialDocs, bookings] = await Promise.all([
       this.identityDb
         .collection('users')
         .find({ $or: [{ _id: { $in: userIds as never[] } }, { id: { $in: userIds } }] })
         .toArray(),
       this.creatorDb.collection('public_profiles').find({ creatorId: { $in: userIds } }).toArray(),
+      this.creatorDb.collection('social_accounts').find({ creator_id: { $in: userIds } }).toArray(),
       this.paymentsDb
         .collection('pay_bookings')
         .find({ creatorId: { $in: userIds }, status: { $nin: ['COMPLETED', 'CANCELLED', 'REFUNDED', 'EXPIRED'] } })
@@ -548,6 +549,14 @@ export class MongoOpsStore implements OpsStore {
     for (const u of users) userMap.set(String(u._id || u.id), u);
     const pubMap = new Map<string, Record<string, unknown>>();
     for (const p of publicProfiles) pubMap.set(String(p.creatorId), p);
+    const socialMap = new Map<string, Array<Record<string, unknown>>>();
+    for (const s of socialDocs) {
+      const cid = String(s.creator_id || '');
+      if (!cid) continue;
+      const list = socialMap.get(cid) ?? [];
+      list.push(s as Record<string, unknown>);
+      socialMap.set(cid, list);
+    }
     const activeBookingCounts = new Map<string, number>();
     for (const b of bookings) {
       const cid = String(b.creatorId);
@@ -562,13 +571,28 @@ export class MongoOpsStore implements OpsStore {
       const accountStatus = String(u?.status || 'ACTIVE');
       if (params.accountStatus && accountStatus !== params.accountStatus) continue;
 
-      const platforms = Object.keys((c.socialLinks as Record<string, string>) || {});
+      const linkedSocials = socialMap.get(cid) ?? [];
+      const legacyPlatforms = Object.keys((c.socialLinks as Record<string, string>) || {});
+      const platforms =
+        linkedSocials.length > 0
+          ? [...new Set(linkedSocials.map((s) => String(s.provider || '').toUpperCase()).filter(Boolean))]
+          : legacyPlatforms;
       if (
         params.platform &&
         !platforms.some((p) => p.toLowerCase() === params.platform?.toLowerCase())
       ) {
         continue;
       }
+
+      const latestSocialSync = linkedSocials
+        .map((s) => (s.last_synced_at ? new Date(String(s.last_synced_at)).getTime() : 0))
+        .reduce((max, t) => (t > max ? t : max), 0);
+      const lastSyncAt =
+        latestSocialSync > 0
+          ? new Date(latestSocialSync).toISOString()
+          : pub?.updatedAt
+          ? new Date(String(pub.updatedAt)).toISOString()
+          : null;
 
       mapped.push({
         userId: cid,
@@ -580,7 +604,7 @@ export class MongoOpsStore implements OpsStore {
         profileStatus: String(c.profileStatus || 'DRAFT'),
         storefrontVisibility: pub ? String(pub.visibility || 'PUBLIC') : null,
         connectedPlatforms: platforms,
-        lastSyncAt: pub?.updatedAt ? new Date(String(pub.updatedAt)).toISOString() : null,
+        lastSyncAt,
         activeBookingsCount: activeBookingCounts.get(cid) ?? 0,
         createdAt: c.createdAt ? new Date(String(c.createdAt)).toISOString() : new Date().toISOString(),
       });
@@ -595,51 +619,186 @@ export class MongoOpsStore implements OpsStore {
     const c = await this.identityDb.collection('creator_profiles').findOne({ userId });
     if (!c) return null;
 
-    const [u, pub, pkgs, bookings, kyc, auditLogs] = await Promise.all([
-      this.identityDb.collection('users').findOne({ $or: [{ _id: userId as never }, { id: userId }] }),
-      this.creatorDb.collection('public_profiles').findOne({ creatorId: userId }),
-      this.creatorDb.collection('creator_packages').find({ creatorId: userId }).toArray(),
+    const u = await this.identityDb
+      .collection('users')
+      .findOne({ $or: [{ _id: userId as never }, { id: userId }] });
+
+    const ownershipIds = [
+      ...new Set(
+        [
+          userId,
+          u?._id ? String(u._id) : null,
+          u?.id ? String(u.id) : null,
+          c.legacyUserId ? String(c.legacyUserId) : null,
+        ].filter(Boolean) as string[]
+      ),
+    ];
+
+    let socialAccountsStatus: 'OK' | 'UNAVAILABLE' = 'OK';
+    let storefrontStatus: 'OK' | 'UNAVAILABLE' = 'OK';
+
+    const [socialResult, storefrontResult, bookings, kyc, auditLogs] = await Promise.all([
+      (async () => {
+        try {
+          let docs = await this.creatorDb
+            .collection('social_accounts')
+            .find({ creator_id: { $in: ownershipIds } })
+            .toArray();
+          if (docs.length === 0 && u?.email) {
+            const legacyEmail = String(u.email).trim().toLowerCase();
+            if (legacyEmail) {
+              docs = await this.creatorDb
+                .collection('social_accounts')
+                .find({
+                  creator_email: legacyEmail,
+                  $or: [{ creator_id: { $exists: false } }, { creator_id: null }, { creator_id: { $in: ownershipIds } }],
+                })
+                .toArray();
+            }
+          }
+          return docs;
+        } catch {
+          socialAccountsStatus = 'UNAVAILABLE';
+          return [];
+        }
+      })(),
+      (async () => {
+        try {
+          const [pub, pkgs, rateCards, availCount] = await Promise.all([
+            this.creatorDb.collection('public_profiles').findOne({ creatorId: { $in: ownershipIds } }),
+            this.creatorDb
+              .collection('creator_packages')
+              .find({ creatorId: { $in: ownershipIds }, deletedAt: null })
+              .toArray(),
+            this.creatorDb
+              .collection('rate_card_items')
+              .find({ creatorId: { $in: ownershipIds }, deletedAt: null })
+              .sort({ sortOrder: 1, createdAt: -1 })
+              .toArray(),
+            this.creatorDb
+              .collection('creator_availability')
+              .countDocuments({ creatorId: { $in: ownershipIds } }),
+          ]);
+          return { pub, pkgs, rateCards, availCount };
+        } catch {
+          storefrontStatus = 'UNAVAILABLE';
+          return { pub: null, pkgs: [], rateCards: [], availCount: 0 };
+        }
+      })(),
       this.paymentsDb
         .collection('pay_bookings')
-        .find({ creatorId: userId })
+        .find({ creatorId: { $in: ownershipIds } })
         .sort({ createdAt: -1 })
         .limit(20)
         .toArray(),
-      this.paymentsDb.collection('pay_creator_kyc').findOne({ creatorId: userId }),
+      this.paymentsDb.collection('pay_creator_kyc').findOne({ creatorId: { $in: ownershipIds } }),
       this.adminDb
         .collection<StaffAuditLogRecord>('staff_audit_logs')
-        .find({ targetId: userId })
+        .find({ targetId: { $in: ownershipIds } })
         .sort({ seq: -1 })
         .limit(20)
         .toArray(),
     ]);
 
+    const { pub, pkgs, rateCards, availCount } = storefrontResult;
     const socialLinks = (c.socialLinks as Record<string, string>) || {};
-    const socialAccounts = Object.entries(socialLinks).map(([platform, handle]) => ({
-      platform,
-      handle: handle || null,
-      connectionStatus: handle ? 'LINKED' : 'NOT_CONNECTED',
-      followersCount: null,
-      engagementRate: null,
-      lastSyncedAt: pub?.updatedAt ? new Date(String(pub.updatedAt)).toISOString() : null,
-    }));
+
+    const socialAccounts: CreatorDetailRecord['socialAccounts'] =
+      socialResult.length > 0
+        ? socialResult.map((a) => {
+            const caps = (a.capabilities as Record<string, unknown> | undefined) ?? {};
+            const lastSyncedAt = a.last_synced_at
+              ? new Date(String(a.last_synced_at)).toISOString()
+              : null;
+            const isStale = lastSyncedAt
+              ? Date.now() - Date.parse(lastSyncedAt) > 7 * 24 * 60 * 60 * 1000
+              : false;
+            const status = String(a.status || 'ACTIVE');
+            return {
+              platform: String(a.provider || 'UNKNOWN').toUpperCase(),
+              handle: a.username ? String(a.username).replace(/^@/, '') : null,
+              channelName: a.account_type ? String(a.account_type) : null,
+              avatarUrl: a.profile_picture_url ? String(a.profile_picture_url) : null,
+              connectionStatus: status,
+              verificationStatus: status === 'ACTIVE' ? 'VERIFIED' : status,
+              followersCount: typeof a.followers_count === 'number' ? a.followers_count : null,
+              mediaCount: typeof a.media_count === 'number' ? a.media_count : null,
+              viewsCount:
+                typeof a.views_count === 'number'
+                  ? a.views_count
+                  : typeof caps.channelViews === 'number'
+                  ? caps.channelViews
+                  : null,
+              engagementRate: typeof a.engagement_rate === 'number' ? a.engagement_rate : null,
+              lastSyncedAt,
+              syncTier: a.sync_tier ? String(a.sync_tier) : null,
+              isStale,
+            };
+          })
+        : socialAccountsStatus === 'OK'
+        ? Object.entries(socialLinks).map(([platform, handle]) => ({
+            platform: platform.toUpperCase(),
+            handle: handle || null,
+            channelName: null,
+            avatarUrl: null,
+            connectionStatus: handle ? 'LINKED' : 'NOT_CONNECTED',
+            verificationStatus: handle ? 'UNVERIFIED' : 'NOT_CONNECTED',
+            followersCount: null,
+            mediaCount: null,
+            viewsCount: null,
+            engagementRate: null,
+            lastSyncedAt: pub?.updatedAt ? new Date(String(pub.updatedAt)).toISOString() : null,
+            syncTier: null,
+            isStale: false,
+          }))
+        : [];
+
+    const mappedPackages: CreatorDetailRecord['storefront']['packages'] = [
+      ...rateCards.map((r) => ({
+        id: String(r.id || r._id),
+        kind: 'RATE_CARD' as const,
+        platform: r.platform ? String(r.platform) : null,
+        title: String(r.title || 'Rate Card Item'),
+        pricePaise: String(Math.round(Number(r.price ?? 0) * 100)),
+        status: String(r.status || 'ACTIVE'),
+      })),
+      ...pkgs.map((p) => ({
+        id: String(p.id || p._id),
+        kind: 'PACKAGE' as const,
+        platform: null,
+        title: String(p.name || p.title || 'Package'),
+        pricePaise: String(p.discountedPricePaise ?? p.originalPricePaise ?? p.pricePaise ?? '0'),
+        status: p.isActive === false ? 'PAUSED' : String(p.status || 'ACTIVE'),
+      })),
+    ];
+
+    const latestSyncMs = socialAccounts
+      .map((s) => (s.lastSyncedAt ? Date.parse(s.lastSyncedAt) : 0))
+      .reduce((max, t) => (t > max ? t : max), 0);
 
     const activeBookingsCount = bookings.filter(
       (b) => !['COMPLETED', 'CANCELLED', 'REFUNDED', 'EXPIRED'].includes(String(b.status))
     ).length;
 
+    const slug = pub?.slug ? String(pub.slug) : null;
+
     return {
       overview: {
         userId,
         displayName: String(c.displayName || 'Creator'),
-        handle: pub?.slug ? String(pub.slug) : null,
+        handle: slug,
         category: String(c.category || 'Creator'),
         country: String(c.country || 'Not provided'),
         accountStatus: String(u?.status || 'ACTIVE'),
         profileStatus: String(c.profileStatus || 'DRAFT'),
         storefrontVisibility: pub ? String(pub.visibility || 'PUBLIC') : null,
-        connectedPlatforms: Object.keys(socialLinks),
-        lastSyncAt: pub?.updatedAt ? new Date(String(pub.updatedAt)).toISOString() : null,
+        connectedPlatforms: [...new Set(socialAccounts.map((s) => s.platform))],
+        lastSyncAt:
+          latestSyncMs > 0
+            ? new Date(latestSyncMs).toISOString()
+            : pub?.updatedAt
+            ? new Date(String(pub.updatedAt)).toISOString()
+            : null,
         activeBookingsCount,
         createdAt: c.createdAt ? new Date(String(c.createdAt)).toISOString() : new Date().toISOString(),
         maskedEmail: maskEmail(String(u?.email || 'unknown@unknown')),
@@ -647,17 +806,17 @@ export class MongoOpsStore implements OpsStore {
         location: c.location ? String(c.location) : null,
         kycStatus: kyc?.status ? String(kyc.status) : null,
       },
+      socialAccountsStatus,
+      storefrontStatus,
       socialAccounts,
       storefront: {
-        slug: pub?.slug ? String(pub.slug) : null,
+        slug,
         headline: pub?.headline ? String(pub.headline) : null,
-        packagesCount: pkgs.length,
-        packages: pkgs.map((p) => ({
-          id: String(p.id || p._id),
-          title: String(p.title || 'Package'),
-          pricePaise: String(p.pricePaise ?? '0'),
-          status: String(p.status || 'ACTIVE'),
-        })),
+        visibility: pub ? String(pub.visibility || 'PUBLIC') : null,
+        profileUrl: slug ? `https://adzunova.tech/c/${encodeURIComponent(slug)}` : null,
+        availabilityConfigured: availCount > 0,
+        packagesCount: mappedPackages.length,
+        packages: mappedPackages,
       },
       bookings: bookings.map((bk) => ({
         bookingId: String(bk.bookingId || bk._id),
@@ -2969,13 +3128,23 @@ export class MongoOpsStore implements OpsStore {
 
   async applySupportTicketAction(input: {
     ticketId: string;
-    action: 'CLAIM' | 'ASSIGN' | 'ADD_NOTE' | 'REPLY' | 'ESCALATE' | 'RESOLVE' | 'REOPEN';
+    action: 'CLAIM' | 'ASSIGN' | 'ADD_NOTE' | 'REPLY' | 'RETRY_REPLY' | 'ESCALATE' | 'RESOLVE' | 'REOPEN';
     actorStaffId: string;
     actorName: string;
     assignToStaffId?: string;
     reason?: string;
     note?: string;
     replyText?: string;
+    clientReplyId?: string;
+    replyId?: string;
+    emailSender?: {
+      sendSupportReply?: (input: {
+        toEmail: string;
+        ticketId: string;
+        subject: string;
+        bodyText: string;
+      }) => Promise<{ ok: boolean; transport: string; messageId?: string; errorClass?: string }>;
+    };
   }) {
     const col = this.adminDb.collection<SupportTicketDetail>('support_tickets');
     const ticket = await col.findOne({ ticketId: input.ticketId });
@@ -3019,16 +3188,95 @@ export class MongoOpsStore implements OpsStore {
       if (!input.replyText?.trim()) {
         return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Reply body is required.' };
       }
+      if (input.clientReplyId && nextReplies.some((r) => r.clientReplyId === input.clientReplyId)) {
+        return { ok: true as const, ticket };
+      }
+
+      const participantId = ticket.linkedBrandId || ticket.linkedCreatorId;
+      const participantUser = participantId
+        ? await this.identityDb
+            .collection('users')
+            .findOne({ $or: [{ _id: participantId as never }, { id: participantId }] })
+        : null;
+      const recipientEmail = participantUser?.email ? String(participantUser.email).trim() : null;
+
+      let deliveryStatus: SupportTicketDetail['replies'][number]['deliveryStatus'] = 'DELIVERY_UNAVAILABLE';
+      let providerMessageId: string | null = null;
+      let transport: string | null = null;
+      let errorDetail: string | null = recipientEmail ? null : 'No participant email on linked record.';
+
+      if (recipientEmail && input.emailSender?.sendSupportReply) {
+        const res = await input.emailSender.sendSupportReply({
+          toEmail: recipientEmail,
+          ticketId: ticket.ticketId,
+          subject: ticket.subject,
+          bodyText: input.replyText.trim(),
+        });
+        transport = res.transport;
+        providerMessageId = res.messageId ?? null;
+        if (res.transport === 'none' || res.transport === 'dev_console') {
+          deliveryStatus = 'DELIVERY_UNAVAILABLE';
+          errorDetail = 'No outbound email transport configured.';
+        } else if (res.ok) {
+          deliveryStatus = 'ACCEPTED_BY_PROVIDER';
+        } else {
+          deliveryStatus = 'FAILED';
+          errorDetail = res.errorClass ?? 'Provider rejected reply.';
+        }
+      }
+
       nextReplies.push({
         id: `trep_${crypto.randomUUID().slice(0, 8)}`,
+        clientReplyId: input.clientReplyId,
         actorStaffId: input.actorStaffId,
         actorName: input.actorName,
         body: input.replyText.trim(),
-        deliveryStatus: 'DELIVERY_UNAVAILABLE',
+        deliveryStatus,
+        recipientMasked: recipientEmail ? maskEmail(recipientEmail) : null,
+        providerMessageId,
+        transport,
+        errorDetail,
         createdAt: now,
       });
       updates.replies = nextReplies;
       if (ticket.status === 'OPEN') updates.status = 'IN_PROGRESS';
+    } else if (input.action === 'RETRY_REPLY') {
+      const idx = nextReplies.findIndex((r) => r.id === input.replyId);
+      if (idx < 0) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Reply not found for retry.' };
+      }
+      const existing = nextReplies[idx];
+      if (existing.deliveryStatus === 'ACCEPTED_BY_PROVIDER' || existing.deliveryStatus === 'DELIVERED') {
+        return { ok: true as const, ticket };
+      }
+      const participantId = ticket.linkedBrandId || ticket.linkedCreatorId;
+      const participantUser = participantId
+        ? await this.identityDb
+            .collection('users')
+            .findOne({ $or: [{ _id: participantId as never }, { id: participantId }] })
+        : null;
+      const recipientEmail = participantUser?.email ? String(participantUser.email).trim() : null;
+      if (recipientEmail && input.emailSender?.sendSupportReply) {
+        const res = await input.emailSender.sendSupportReply({
+          toEmail: recipientEmail,
+          ticketId: ticket.ticketId,
+          subject: ticket.subject,
+          bodyText: existing.body,
+        });
+        nextReplies[idx] = {
+          ...existing,
+          deliveryStatus:
+            res.transport === 'none' || res.transport === 'dev_console'
+              ? 'DELIVERY_UNAVAILABLE'
+              : res.ok
+              ? 'ACCEPTED_BY_PROVIDER'
+              : 'FAILED',
+          providerMessageId: res.messageId ?? existing.providerMessageId ?? null,
+          transport: res.transport,
+          errorDetail: res.ok ? null : res.errorClass ?? 'Retry failed.',
+        };
+        updates.replies = nextReplies;
+      }
     } else if (input.action === 'ESCALATE') {
       if (!input.reason?.trim()) {
         return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Escalation reason is required.' };

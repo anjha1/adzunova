@@ -2009,11 +2009,13 @@ export function createAdminApp(
     const parsed = z
       .object({
         ticketId: z.string().min(1).max(120),
-        action: z.enum(['CLAIM', 'ASSIGN', 'ADD_NOTE', 'REPLY', 'ESCALATE', 'RESOLVE', 'REOPEN']),
+        action: z.enum(['CLAIM', 'ASSIGN', 'ADD_NOTE', 'REPLY', 'RETRY_REPLY', 'ESCALATE', 'RESOLVE', 'REOPEN']),
         assignToStaffId: z.string().max(120).optional(),
         reason: z.string().max(1000).optional(),
         note: z.string().max(1000).optional(),
         replyText: z.string().max(2000).optional(),
+        clientReplyId: z.string().max(120).optional(),
+        replyId: z.string().max(120).optional(),
       })
       .safeParse(req.body ?? {});
     if (!parsed.success) {
@@ -2024,6 +2026,7 @@ export function createAdminApp(
       ...parsed.data,
       actorStaffId: auth.account.id,
       actorName: auth.account.displayName,
+      emailSender,
     });
     if (!result.ok) {
       const statusCode = result.code === 'NOT_FOUND' ? 404 : 400;

@@ -396,3 +396,27 @@
 - **Deployment status:** Changes are verified in the local working tree and ready to commit and push to `master` to trigger Render builds for `@adzunova/admin-api` and `@adzunova/admin`.
 - **Post-deploy smoke test:** Once Render finishes deploying `master`, sign in to `https://admin.adzunova.tech` and verify sidebar navigation, booking → dispute drill-down, Support Tickets (`DELIVERY_UNAVAILABLE` on replies until outbound delivery is wired), Audit Log, and System Health.
 - **Razorpay Live Pilot:** Tracked separately until live merchant activation, Route capability, and settlement of one low-value live booking are verified.
+
+---
+
+## Phase 10 — Creator Data Parity & Support Reply Delivery (2026-12-19)
+
+### 1. 10A — Confirmed Creator Lookup Bug & Fix
+- **Root Cause:** `MongoOpsStore.getCreatorDetail` and `listCreators` in [services/admin-api/src/infrastructure/mongo-ops-store.ts](file:///d:/Adzunova/services/admin-api/src/infrastructure/mongo-ops-store.ts) never queried `adzunova.social_accounts` (keyed by `creator_id`) or `adzunova.rate_card_items` (keyed by `creatorId`), and mapped `creator_packages` using `title`/`pricePaise` instead of `name`/`discountedPricePaise`. Instead, it only read `creator_profiles.socialLinks`, which is empty for OAuth-connected creators.
+- **Read Model & UI Fix:**
+  - Updated [ops-store.ts](file:///d:/Adzunova/services/admin-api/src/domain/ops-store.ts) and [mongo-ops-store.ts](file:///d:/Adzunova/services/admin-api/src/infrastructure/mongo-ops-store.ts) to resolve canonical ownership IDs (`userId`, `users._id`, `users.id`, `legacyUserId`) without displayName or handle matching, and load `adzunova.social_accounts`, `adzunova.public_profiles`, `adzunova.rate_card_items`, `adzunova.creator_packages`, and `adzunova.creator_availability` while stripping all OAuth credentials/tokens.
+  - Added `socialAccountsStatus` and `storefrontStatus` (`'OK' | 'UNAVAILABLE'`) so DB failures render an in-content `<PortalRetryBanner>` instead of `0` accounts.
+  - Updated [creator-detail-view.tsx](file:///d:/Adzunova/apps/admin/src/components/creator-detail-view.tsx) and [next.config.ts](file:///d:/Adzunova/apps/admin/next.config.ts) (`img-src 'self' data: https:`) to show platform badges separately from stored R2/CDN avatars, platform-specific labels (`Subscribers`/`Videos` vs `Followers`/`Posts`), sync tier, stale indicator, and rate cards alongside packages.
+- **Read-only Production Verification (`@anjha1` / `d4dc7a3863c3030b5c840255`):** `MongoOpsStore.getCreatorDetail` returned `socialCount: 2` (`INSTAGRAM` `@a_n_jha1` 1,591 followers / 5 posts; `YOUTUBE` `@theanjha` 8 subscribers / 7 videos, both `VERIFIED` with R2 avatars), `packagesCount: 2`, and `bookingsCount: 6`.
+
+### 2. 10B — Support Reply Delivery
+- Added `sendSupportReply` to `BrevoAdminEmailSender` in [email-otp-service.ts](file:///d:/Adzunova/services/admin-api/src/notifications/email-otp-service.ts) reusing the Brevo API / SMTP fallback transport with HTML escaping.
+- Updated `applySupportTicketAction` in [memory-ops-store.ts](file:///d:/Adzunova/services/admin-api/src/infrastructure/memory-ops-store.ts), [mongo-ops-store.ts](file:///d:/Adzunova/services/admin-api/src/infrastructure/mongo-ops-store.ts), and [main.ts](file:///d:/Adzunova/services/admin-api/src/main.ts) to resolve the linked participant email from `adzunova_identity.users`, support duplicate-safe `clientReplyId` + `RETRY_REPLY`, keep `internalNotes` strictly excluded from outbound messages, and record `ACCEPTED_BY_PROVIDER` / `FAILED` / `DELIVERY_UNAVAILABLE`.
+- Updated [support-ticket-detail-view.tsx](file:///d:/Adzunova/apps/admin/src/components/support-ticket-detail-view.tsx) with delivery status badges, masked recipient, stable `clientReplyId`, and **Retry Delivery**.
+
+### 3. Verification Results
+- `pnpm --filter @adzunova/admin-api test`: **38/38 passed** across 10 test files (including `tests/creator-parity.test.ts` and Phase 10B support reply delivery tests).
+- `pnpm --filter @adzunova/admin-api typecheck` & `build`: **Passed**.
+- `pnpm --filter @adzunova/admin typecheck` & `build`: **Passed** (77/77 routes).
+- `pnpm secret-check`: **Passed** (`0 secret/env leaks detected`).
+- **Deployment Status:** Verified locally in the working tree; pending `git push origin master` for Render deployment.
