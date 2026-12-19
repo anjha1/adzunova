@@ -43,6 +43,8 @@ export function buildCspHeader(
     'data:',
     'blob:',
     'https://lh3.googleusercontent.com',
+    'https://yt3.ggpht.com',
+    'https://yt3.googleusercontent.com',
     'https://*.cdninstagram.com',
     'https://*.fbcdn.net',
     cdnOrigin,

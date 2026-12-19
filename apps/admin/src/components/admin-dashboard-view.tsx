@@ -45,35 +45,35 @@ export function AdminDashboardView({
       value: data.counts.pendingBrandReviews,
       href: '/verification?entityType=BRAND',
       visible: canReadBrands,
-      accent: 'text-amber-300',
+      accent: 'text-amber-600 dark:text-amber-300',
     },
     {
       label: 'Pending Creator Verifications',
       value: data.counts.pendingCreatorVerifications,
       href: '/verification?entityType=CREATOR',
       visible: canReadCreators,
-      accent: 'text-sky-300',
+      accent: 'text-sky-600 dark:text-sky-300',
     },
     {
       label: 'Pending Staff Invitations',
       value: data.counts.pendingStaffInvitations,
       href: '/staff?tab=invitations',
       visible: canReadStaff,
-      accent: 'text-violet-300',
+      accent: 'text-violet-600 dark:text-violet-300',
     },
     {
       label: 'Open Dual-Approval Requests',
       value: data.counts.openApprovalRequests,
       href: '/staff?tab=approvals',
       visible: canReadStaff,
-      accent: 'text-emerald-300',
+      accent: 'text-emerald-600 dark:text-emerald-300',
     },
     {
       label: 'Open Disputes',
       value: data.counts.openDisputes,
       href: '#disputes',
       visible: context.permissions.includes('disputes:read'),
-      accent: 'text-rose-300',
+      accent: 'text-rose-600 dark:text-rose-300',
     },
   ].filter((c) => c.visible);
 
@@ -177,8 +177,8 @@ export function AdminDashboardView({
                 <span
                   className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
                     src.status === 'OK'
-                      ? 'bg-emerald-500/15 text-emerald-300'
-                      : 'bg-rose-500/15 text-rose-300'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                   }`}
                 >
                   {src.status}
@@ -224,7 +224,7 @@ export function AdminDashboardView({
                     <td className="py-2.5 pr-4 font-medium">{ev.action}</td>
                     <td className="py-2.5 pr-4 font-mono text-[11px]">
                       {ev.href ? (
-                        <Link href={ev.href} className="text-violet-300 hover:underline">
+                        <Link href={ev.href} className="text-violet-700 hover:underline dark:text-violet-300">
                           {ev.targetType}:{ev.targetId}
                         </Link>
                       ) : (

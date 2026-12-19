@@ -1,5 +1,6 @@
-export const ADMIN_API_URL =
-  process.env.ADMIN_API_URL?.trim() || 'http://127.0.0.1:4102';
+export const ADMIN_API_URL = (
+  process.env.ADMIN_API_URL?.trim() || 'http://127.0.0.1:4102'
+).replace(/\/+$/, '');
 
 export const ADMIN_INTERNAL_API_SECRET =
   process.env.ADMIN_INTERNAL_API_SECRET?.trim() ||

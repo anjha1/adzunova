@@ -193,7 +193,7 @@ export function AdminPortalShell({
             type="button"
             onClick={toggleCollapsed}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="rounded-md p-1.5 text-xs transition hover:bg-white/5"
+            className="rounded-md p-1.5 text-xs transition hover:bg-slate-200/70 dark:hover:bg-white/5"
             style={{ color: 'var(--text-secondary)' }}
           >
             {collapsed ? '»' : '«'}
@@ -235,7 +235,7 @@ export function AdminPortalShell({
                       >
                         <span className="truncate">{collapsed && !isMobile ? item.label.slice(0, 2) : item.label}</span>
                         {(!collapsed || isMobile) && (
-                          <span className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] font-medium uppercase">
+                          <span className="rounded bg-slate-200/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-slate-700 dark:bg-white/10 dark:text-slate-300">
                             Planned
                           </span>
                         )}
@@ -250,7 +250,9 @@ export function AdminPortalShell({
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
                       className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-sm font-medium transition ${
-                        active ? 'bg-violet-600/20 text-violet-300 ring-1 ring-violet-500/40' : 'hover:bg-white/5'
+                        active
+                          ? 'bg-violet-600/15 text-violet-700 ring-1 ring-violet-500/40 dark:bg-violet-600/20 dark:text-violet-300'
+                          : 'hover:bg-slate-100 dark:hover:bg-white/5'
                       }`}
                       style={!active ? { color: 'var(--text-primary)' } : undefined}
                       title={item.label}
@@ -290,7 +292,7 @@ export function AdminPortalShell({
   );
 
   return (
-    <div className="flex min-h-screen" style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}>
+    <div className="flex min-h-screen" style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}>
       {/* Desktop Sidebar */}
       <aside
         className={`hidden shrink-0 border-r transition-all duration-200 md:block ${
@@ -356,11 +358,11 @@ export function AdminPortalShell({
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs sm:text-sm transition hover:bg-white/5"
+              className="flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs sm:text-sm transition hover:bg-slate-100 dark:hover:bg-white/5"
               style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
             >
               <span>Search…</span>
-              <kbd className="hidden rounded border border-white/15 px-1.5 py-0.5 text-[10px] sm:inline">Ctrl K</kbd>
+              <kbd className="hidden rounded border border-slate-300 px-1.5 py-0.5 text-[10px] dark:border-white/15 sm:inline">Ctrl K</kbd>
             </button>
 
             <button
@@ -374,8 +376,8 @@ export function AdminPortalShell({
               }
               className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                 stepUpActive
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                  : 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  : 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300'
               }`}
             >
               {stepUpBusy ? 'Verifying…' : stepUpActive ? 'Step-Up Active' : 'Step-Up'}
@@ -410,21 +412,21 @@ export function AdminPortalShell({
                   <Link
                     href="/security"
                     onClick={() => setAccountMenuOpen(false)}
-                    className="block rounded-lg px-3 py-2 text-xs hover:bg-white/5"
+                    className="block rounded-lg px-3 py-2 text-xs hover:bg-slate-100 dark:hover:bg-white/5"
                   >
                     Security Center ({context.passkeyCount} passkeys)
                   </Link>
                   <button
                     type="button"
                     onClick={() => handleLogout(false)}
-                    className="block w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-white/5"
+                    className="block w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-slate-100 dark:hover:bg-white/5"
                   >
                     Sign Out
                   </button>
                   <button
                     type="button"
                     onClick={() => handleLogout(true)}
-                    className="block w-full rounded-lg px-3 py-2 text-left text-xs text-rose-400 hover:bg-rose-500/10"
+                    className="block w-full rounded-lg px-3 py-2 text-left text-xs text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
                   >
                     Sign Out Everywhere ({context.activeSessionsCount})
                   </button>

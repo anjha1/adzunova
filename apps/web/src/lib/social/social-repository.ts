@@ -1,6 +1,7 @@
 import { Pool } from 'pg';
 import crypto from 'crypto';
 import type { Db, MongoClient } from 'mongodb';
+import { mirrorSocialAvatarToR2 } from './social-avatar-mirror';
 
 export interface SocialAccount {
   id: string;
@@ -308,9 +309,14 @@ export async function saveSocialAccountAndCredentials(
     );
   }
 
+  const mirroredAvatarUrl = await mirrorSocialAvatarToR2({
+    sourceUrl: account.profile_picture_url,
+  });
+
   const accountId = existing ? existing.id : account.id || crypto.randomUUID();
   const fullAccount: SocialAccount = {
     ...account,
+    profile_picture_url: mirroredAvatarUrl,
     id: accountId,
     status: account.status || 'ACTIVE',
     sync_tier: account.sync_tier || 'WARM',
