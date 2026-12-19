@@ -885,4 +885,137 @@ describe('Operations Portal RBAC, Brand, Creator & Staff Governance', () => {
     expect(validApprove.json.status).toBe('APPROVED');
     expect(validApprove.json.version).toBe(2);
   });
+
+  it('Phase 8A: dispute lifecycle enforces maker-checker, optimistic concurrency, and idempotent finance handoff', async () => {
+    const officerToken = superAdminToken1;
+    const leadToken = superAdminToken2;
+
+    // Open dispute from existing booking
+    const opened = await postInternal('/internal/ops/disputes/open', {
+      sessionToken: officerToken,
+      bookingId: 'bkg_captured_no_route',
+      category: 'DELIVERABLE_DISPUTE',
+      reason: 'Deliverable incomplete',
+      description: 'Creator missed agreed deliverable checklist.',
+    });
+    expect(opened.status).toBe(201);
+    const disputeId = opened.json.disputeId;
+    expect(opened.json.version).toBe(1);
+
+    // Propose financial refund decision (version 1 -> 2)
+    const proposed = await postInternal('/internal/ops/disputes/action', {
+      sessionToken: officerToken,
+      disputeId,
+      action: 'PROPOSE_DECISION',
+      proposedOutcome: 'RESOLVED_REFUND',
+      proposedAmountPaise: '247800',
+      reason: 'Deliverable not delivered within deadline',
+      expectedVersion: 1,
+    });
+    expect(proposed.status).toBe(200);
+    expect(proposed.json.version).toBe(2);
+    expect(proposed.json.proposedOutcome).toBe('RESOLVED_REFUND');
+
+    // Maker-checker: same officer cannot approve own proposal (403)
+    const selfApprove = await postInternal('/internal/ops/disputes/action', {
+      sessionToken: officerToken,
+      disputeId,
+      action: 'APPROVE_DECISION',
+      reason: 'Attempting self approval',
+      expectedVersion: 2,
+    });
+    expect(selfApprove.status).toBe(403);
+
+    // Stale version check (409)
+    const stale = await postInternal('/internal/ops/disputes/action', {
+      sessionToken: leadToken,
+      disputeId,
+      action: 'APPROVE_DECISION',
+      reason: 'Stale version test',
+      expectedVersion: 1,
+    });
+    expect(stale.status).toBe(409);
+
+    // Independent lead approves (version 2 -> 3) and creates Finance Approval request
+    const approved = await postInternal('/internal/ops/disputes/action', {
+      sessionToken: leadToken,
+      disputeId,
+      action: 'APPROVE_DECISION',
+      reason: 'Verified evidence supports full refund',
+      expectedVersion: 2,
+    });
+    expect(approved.status).toBe(200);
+    expect(approved.json.status).toBe('RESOLVED_REFUND');
+    expect(approved.json.financeApprovalRequestId).toBe(`fin_dsp_${disputeId}_v3`);
+    expect(opsStore.financeApprovals.has(`fin_dsp_${disputeId}_v3`)).toBe(true);
+  });
+
+  it('Phase 8B/8C/8D: support escalation deduplicates, audit redacts secrets, and health probes report timestamps', async () => {
+    const supportToken = supportAgentToken;
+    const superToken = superAdminToken1;
+
+    // Repeated ESCALATE_SUPPORT on same booking deduplicates to one open ticket
+    const esc1 = await postInternal('/internal/ops/bookings/action', {
+      sessionToken: superToken,
+      bookingId: 'bkg_captured_no_route',
+      action: 'ESCALATE_SUPPORT',
+      reason: 'Brand asked about hold status',
+    });
+    expect(esc1.status).toBe(200);
+    const esc2 = await postInternal('/internal/ops/bookings/action', {
+      sessionToken: superToken,
+      bookingId: 'bkg_captured_no_route',
+      action: 'ESCALATE_SUPPORT',
+      reason: 'Duplicate escalation click',
+    });
+    expect(esc2.status).toBe(200);
+
+    const listTkt = await postInternal('/internal/ops/support/tickets', {
+      sessionToken: supportToken,
+      q: 'bkg_captured_no_route',
+    });
+    expect(listTkt.status).toBe(200);
+    expect(listTkt.json.items.length).toBe(1);
+
+    const ticketId = listTkt.json.items[0].ticketId;
+    const replyRes = await postInternal('/internal/ops/support/tickets/action', {
+      sessionToken: supportToken,
+      ticketId,
+      action: 'REPLY',
+      replyText: 'We are reviewing your funds hold.',
+    });
+    expect(replyRes.status).toBe(200);
+    expect(replyRes.json.replies[0].deliveryStatus).toBe('DELIVERY_UNAVAILABLE');
+
+    // SUPPORT_AGENT denied access to Audit Log (403)
+    const deniedAudit = await postInternal('/internal/ops/audit', {
+      sessionToken: supportToken,
+    });
+    expect(deniedAudit.status).toBe(403);
+
+    // SUPER_ADMIN reads Audit Log with redacted secret metadata
+    await store.appendAuditLog({
+      actorStaffId: 'sa_ops_1',
+      action: 'SECRET_TEST',
+      targetType: 'pay_booking',
+      targetId: 'bkg_captured_no_route',
+      metadata: { token: 'raw-secret-token', bookingStatus: 'CAPTURED_NO_ROUTE' },
+    });
+    const auditRes = await postInternal('/internal/ops/audit', {
+      sessionToken: superToken,
+      action: 'SECRET_TEST',
+    });
+    expect(auditRes.status).toBe(200);
+    expect(auditRes.json.items[0].metadata.token).toBe('[REDACTED]');
+    expect(auditRes.json.items[0].href).toBe('/marketplace/bookings/bkg_captured_no_route');
+
+    // System Health probes
+    const healthRes = await postInternal('/internal/ops/system/health', {
+      sessionToken: superToken,
+    });
+    expect(healthRes.status).toBe(200);
+    expect(typeof healthRes.json.checkedAt).toBe('string');
+    expect(Array.isArray(healthRes.json.probes)).toBe(true);
+    expect(healthRes.json.probes.length).toBeGreaterThanOrEqual(4);
+  });
 });

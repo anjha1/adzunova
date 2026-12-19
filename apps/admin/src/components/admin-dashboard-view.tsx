@@ -71,7 +71,7 @@ export function AdminDashboardView({
     {
       label: 'Open Disputes',
       value: data.counts.openDisputes,
-      href: '#disputes',
+      href: '/trust/disputes',
       visible: context.permissions.includes('disputes:read'),
       accent: 'text-rose-600 dark:text-rose-300',
     },

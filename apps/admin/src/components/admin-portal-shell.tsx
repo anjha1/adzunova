@@ -3,8 +3,10 @@
 import { startAuthentication } from '@simplewebauthn/browser';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react';
 import type { AuthenticatedAdminContext } from '@/lib/server-auth';
+
+const PortalShellMountedContext = createContext(false);
 
 interface SearchResultItem {
   entityType: 'BRAND' | 'CREATOR' | 'STAFF' | 'BOOKING';
@@ -41,6 +43,7 @@ export function AdminPortalShell({
 }: AdminPortalShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const isMountedInLayout = useContext(PortalShellMountedContext);
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -160,6 +163,52 @@ export function AdminPortalShell({
       body: JSON.stringify({ everywhere }),
     });
     window.location.assign('/login');
+  }
+
+  if (isMountedInLayout) {
+    return (
+      <>
+        {breadcrumbs && breadcrumbs.length > 0 && (
+          <nav
+            aria-label="Page Breadcrumb"
+            className="mb-3 flex items-center gap-1.5 text-xs"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            <Link href="/" className="hover:underline">
+              Portal
+            </Link>
+            {breadcrumbs.map((crumb, idx) => (
+              <span key={`${crumb.label}-${idx}`} className="flex items-center gap-1.5">
+                <span>/</span>
+                {crumb.href ? (
+                  <Link href={crumb.href} className="hover:underline">
+                    {crumb.label}
+                  </Link>
+                ) : (
+                  <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                    {crumb.label}
+                  </span>
+                )}
+              </span>
+            ))}
+          </nav>
+        )}
+        {(title || headerActions) && (
+          <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+            <div>
+              {title && <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>}
+              {subtitle && (
+                <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
+                  {subtitle}
+                </p>
+              )}
+            </div>
+            {headerActions && <div className="flex flex-wrap items-center gap-2">{headerActions}</div>}
+          </div>
+        )}
+        {children}
+      </>
+    );
   }
 
   const isNavItemActive = (href: string) => {
@@ -292,6 +341,7 @@ export function AdminPortalShell({
   );
 
   return (
+    <PortalShellMountedContext.Provider value={true}>
     <div className="flex min-h-screen" style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}>
       {/* Desktop Sidebar */}
       <aside
@@ -540,5 +590,6 @@ export function AdminPortalShell({
         </div>
       )}
     </div>
+    </PortalShellMountedContext.Provider>
   );
 }

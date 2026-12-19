@@ -121,6 +121,40 @@ export function BookingDetailView({
   const [message, setMessage] = useState<string | null>(null);
 
   const canWrite = context.permissions.includes('bookings:write');
+  const canReadDisputes = context.permissions.includes('disputes:read');
+  const canOpenDispute = context.permissions.includes('disputes:propose');
+  const [disputeModalOpen, setDisputeModalOpen] = useState(false);
+  const [disputeCategory, setDisputeCategory] = useState('DELIVERABLE_DISPUTE');
+  const [disputeReason, setDisputeReason] = useState('');
+  const [disputeDescription, setDisputeDescription] = useState('');
+
+  async function handleOpenDisputeSubmit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/ops/disputes/open', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingId: detail.overview.bookingId,
+          category: disputeCategory,
+          reason: disputeReason,
+          description: disputeDescription,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || 'Failed to open dispute.');
+      }
+      setDisputeModalOpen(false);
+      router.push(`/trust/disputes/${encodeURIComponent(json.disputeId)}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to open dispute.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleActionSubmit(e: FormEvent) {
     e.preventDefault();
@@ -188,8 +222,30 @@ export function BookingDetailView({
             </p>
           </div>
 
-          {canWrite && (
-            <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2">
+            {canReadDisputes && (
+              <Link
+                href={`/trust/disputes?bookingId=${encodeURIComponent(detail.overview.bookingId)}`}
+                className="rounded-lg border px-3 py-1.5 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5"
+                style={{ borderColor: 'var(--border-subtle)' }}
+              >
+                Disputes for Booking
+              </Link>
+            )}
+            {canOpenDispute && (
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setDisputeModalOpen(true);
+                }}
+                className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-200"
+              >
+                Open Dispute
+              </button>
+            )}
+            {canWrite && (
+              <>
               <button
                 type="button"
                 onClick={() => {
@@ -221,8 +277,9 @@ export function BookingDetailView({
               >
                 Escalate to Finance
               </button>
-            </div>
-          )}
+              </>
+            )}
+          </div>
         </div>
 
         {/* Inferred Current Blocker / Next Action */}
@@ -500,6 +557,81 @@ export function BookingDetailView({
           </ul>
         )}
       </section>
+
+      {disputeModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+          <form
+            onSubmit={handleOpenDisputeSubmit}
+            className="w-full max-w-md rounded-2xl border p-5 space-y-4"
+            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+          >
+            <h3 className="text-base font-semibold">Open Dispute on Booking</h3>
+            <div className="space-y-1">
+              <label className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                Category
+              </label>
+              <select
+                value={disputeCategory}
+                onChange={(e) => setDisputeCategory(e.target.value)}
+                className="w-full rounded-lg border p-2 text-sm outline-none"
+                style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-subtle)' }}
+              >
+                <option value="DELIVERABLE_DISPUTE">Deliverable Quality / Non-Delivery</option>
+                <option value="PAYMENT_DISPUTE">Payment / Hold / Refund Dispute</option>
+                <option value="TIMELINE_BREACH">Timeline Breach</option>
+                <option value="SCOPE_DISAGREEMENT">Scope Disagreement</option>
+              </select>
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                Summary Reason
+              </label>
+              <input
+                required
+                minLength={3}
+                value={disputeReason}
+                onChange={(e) => setDisputeReason(e.target.value)}
+                placeholder="Short summary of the dispute…"
+                className="w-full rounded-lg border p-2 text-sm outline-none"
+                style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-subtle)' }}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                Detailed Description
+              </label>
+              <textarea
+                required
+                minLength={5}
+                rows={3}
+                value={disputeDescription}
+                onChange={(e) => setDisputeDescription(e.target.value)}
+                placeholder="Context, evidence references, and requested resolution…"
+                className="w-full rounded-lg border p-2 text-sm outline-none"
+                style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-subtle)' }}
+              />
+            </div>
+            {error && <p className="text-xs text-rose-500">{error}</p>}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDisputeModalOpen(false)}
+                className="rounded-lg border px-3 py-1.5 text-xs"
+                style={{ borderColor: 'var(--border-subtle)' }}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={busy}
+                className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+              >
+                {busy ? 'Opening…' : 'Open Dispute'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {modalAction && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">

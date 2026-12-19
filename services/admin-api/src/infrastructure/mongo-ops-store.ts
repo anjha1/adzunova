@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import type { MongoClient } from 'mongodb';
 import { hasPermission } from '../auth/rbac';
 import type {
+  AuditLogQueryItem,
   BookingDetailRecord,
   BookingDirectoryItem,
   BrandDetailRecord,
@@ -9,6 +10,8 @@ import type {
   CreatorDetailRecord,
   CreatorDirectoryItem,
   DashboardSummary,
+  DisputeDetailRecord,
+  DisputeQueueItem,
   FinanceApprovalRecord,
   GlobalSearchResultItem,
   LedgerEntryRecord,
@@ -18,11 +21,19 @@ import type {
   ReceiptDocumentRecord,
   ReconciliationItemRecord,
   StaffDirectoryResponse,
+  SupportTicketDetail,
+  SupportTicketItem,
+  SystemHealthProbe,
   VerificationCaseDetail,
   VerificationQueueItem,
   VerificationQueueView,
   VerificationReviewState,
 } from '../domain/ops-store';
+import {
+  deriveFinanceHandoffState,
+  redactAuditMetadata,
+  resolveAuditTargetHref,
+} from '../domain/phase8-helpers';
 import { deriveBookingBlockerSummary, parseQuotePaise } from '../domain/booking-helpers';
 import {
   buildBrandVerificationSignals,
@@ -1642,6 +1653,20 @@ export class MongoOpsStore implements OpsStore {
   }) {
     const b = await this.paymentsDb.collection('pay_bookings').findOne({ bookingId: input.bookingId });
     if (!b) return { ok: false as const, code: 'NOT_FOUND' as const };
+    if (input.action === 'ESCALATE_SUPPORT') {
+      const staff = await this.adminDb.collection<StaffAccount>('staff_accounts').findOne({ id: input.actorStaffId });
+      await this.createOrGetSupportTicket({
+        bookingId: input.bookingId,
+        brandId: b.brandId ? String(b.brandId) : undefined,
+        creatorId: b.creatorId ? String(b.creatorId) : undefined,
+        subject: `Support escalation for booking ${b.bookingReference ?? input.bookingId}`,
+        category: 'BOOKING_ESCALATION',
+        priority: 'HIGH',
+        reason: input.reason,
+        actorStaffId: input.actorStaffId,
+        actorName: staff?.displayName ?? input.actorStaffId,
+      });
+    }
     await this.appendAdminAudit({
       actorStaffId: input.actorStaffId,
       action: `BOOKING_${input.action}`,
@@ -2277,5 +2302,913 @@ export class MongoOpsStore implements OpsStore {
     });
 
     return { ok: true as const, request: updated };
+  }
+
+  private async ensureDisputeCaseState(disputeDoc: Record<string, unknown>) {
+    const disputeId = String(disputeDoc.disputeId);
+    const col = this.adminDb.collection<Record<string, unknown>>('dispute_cases');
+    const existing = await col.findOne({ disputeId });
+    if (existing) return existing;
+
+    const now = new Date().toISOString();
+    const created: Record<string, unknown> = {
+      disputeId,
+      bookingId: String(disputeDoc.bookingId ?? ''),
+      category: String(disputeDoc.category ?? disputeDoc.reason ?? 'DELIVERABLE_DISPUTE'),
+      version: 1,
+      assignedToStaffId: null,
+      assignedToName: null,
+      proposedOutcome: null,
+      proposedAmountPaise: null,
+      proposedReason: null,
+      proposedByStaffId: null,
+      proposedByName: null,
+      approvedByStaffId: null,
+      approvedByName: null,
+      financeApprovalRequestId: null,
+      internalNotes: [],
+      participantMessages: [],
+      history: [
+        {
+          id: `dhist_${crypto.randomUUID().slice(0, 8)}`,
+          action: 'DISPUTE_OPENED',
+          actorStaffId: null,
+          actorName: null,
+          fromStatus: null,
+          toStatus: String(disputeDoc.status ?? 'OPEN'),
+          reason: disputeDoc.reason ? String(disputeDoc.reason) : null,
+          createdAt: String(disputeDoc.createdAt ?? now),
+        },
+      ],
+      createdAt: String(disputeDoc.createdAt ?? now),
+      updatedAt: String(disputeDoc.updatedAt ?? now),
+    };
+    await col.insertOne(created);
+    return created;
+  }
+
+  async listDisputes(params: {
+    q?: string;
+    status?: string;
+    category?: string;
+    assignee?: string;
+    bookingId?: string;
+    page: number;
+    limit: number;
+  }): Promise<{ items: DisputeQueueItem[]; total: number; page: number; limit: number }> {
+    const filter: Record<string, unknown> = {};
+    if (params.status) filter.status = params.status;
+    if (params.bookingId) filter.bookingId = params.bookingId;
+
+    const rawDisputes = await this.paymentsDb
+      .collection('pay_disputes')
+      .find(filter)
+      .sort({ updatedAt: -1 })
+      .limit(200)
+      .toArray();
+
+    const disputeIds = rawDisputes.map((d) => String(d.disputeId));
+    const bookingIds = [...new Set(rawDisputes.map((d) => String(d.bookingId)).filter(Boolean))];
+    const brandIds = [...new Set(rawDisputes.map((d) => String(d.brandId)).filter(Boolean))];
+    const creatorIds = [...new Set(rawDisputes.map((d) => String(d.creatorId)).filter(Boolean))];
+
+    const [caseDocs, bookingDocs, brandDocs, creatorDocs] = await Promise.all([
+      disputeIds.length > 0
+        ? this.adminDb.collection('dispute_cases').find({ disputeId: { $in: disputeIds } }).toArray()
+        : Promise.resolve([]),
+      bookingIds.length > 0
+        ? this.paymentsDb.collection('pay_bookings').find({ bookingId: { $in: bookingIds } }).toArray()
+        : Promise.resolve([]),
+      brandIds.length > 0
+        ? this.identityDb.collection('brand_profiles').find({ userId: { $in: brandIds } }).toArray()
+        : Promise.resolve([]),
+      creatorIds.length > 0
+        ? this.identityDb.collection('creator_profiles').find({ userId: { $in: creatorIds } }).toArray()
+        : Promise.resolve([]),
+    ]);
+
+    const caseMap = new Map(caseDocs.map((c) => [String(c.disputeId), c]));
+    const bookingMap = new Map(bookingDocs.map((b) => [String(b.bookingId), b]));
+    const brandMap = new Map(brandDocs.map((b) => [String(b.userId), b]));
+    const creatorMap = new Map(creatorDocs.map((c) => [String(c.userId), c]));
+
+    let mapped: DisputeQueueItem[] = rawDisputes.map((d) => {
+      const c = caseMap.get(String(d.disputeId));
+      const brand = brandMap.get(String(d.brandId));
+      const creator = creatorMap.get(String(d.creatorId));
+      const status = String(d.status ?? 'OPEN');
+      const category = String(c?.category ?? d.reason ?? 'DISPUTE');
+      const assignedToStaffId = c?.assignedToStaffId ? String(c.assignedToStaffId) : null;
+      const assignedToName = c?.assignedToName ? String(c.assignedToName) : null;
+
+      return {
+        disputeId: String(d.disputeId),
+        bookingId: String(d.bookingId),
+        brandId: String(d.brandId),
+        brandName: brand?.companyName ? String(brand.companyName) : String(d.brandId),
+        creatorId: String(d.creatorId),
+        creatorName: creator?.displayName ? String(creator.displayName) : String(d.creatorId),
+        category,
+        status,
+        assignedToStaffId,
+        assignedToName,
+        proposedOutcome: c?.proposedOutcome ? String(c.proposedOutcome) : null,
+        financeApprovalRequestId: c?.financeApprovalRequestId ? String(c.financeApprovalRequestId) : null,
+        lastActivityAt: String(c?.updatedAt ?? d.updatedAt ?? d.createdAt ?? new Date().toISOString()),
+        createdAt: String(d.createdAt ?? new Date().toISOString()),
+      };
+    });
+
+    if (params.category) {
+      mapped = mapped.filter((m) => m.category === params.category);
+    }
+    if (params.assignee) {
+      if (params.assignee === 'UNASSIGNED') {
+        mapped = mapped.filter((m) => !m.assignedToStaffId);
+      } else {
+        mapped = mapped.filter((m) => m.assignedToStaffId === params.assignee);
+      }
+    }
+    if (params.q?.trim()) {
+      const q = params.q.trim().toLowerCase();
+      mapped = mapped.filter(
+        (m) =>
+          m.disputeId.toLowerCase().includes(q) ||
+          m.bookingId.toLowerCase().includes(q) ||
+          m.brandName.toLowerCase().includes(q) ||
+          m.creatorName.toLowerCase().includes(q) ||
+          m.category.toLowerCase().includes(q)
+      );
+    }
+
+    const total = mapped.length;
+    const start = (params.page - 1) * params.limit;
+    return {
+      items: mapped.slice(start, start + params.limit),
+      total,
+      page: params.page,
+      limit: params.limit,
+    };
+  }
+
+  async getDisputeDetail(disputeId: string): Promise<DisputeDetailRecord | null> {
+    const d = await this.paymentsDb.collection('pay_disputes').findOne({ disputeId });
+    if (!d) return null;
+
+    const c = await this.ensureDisputeCaseState(d as unknown as Record<string, unknown>);
+    const [brand, creator, bookingSummary, finReq] = await Promise.all([
+      this.identityDb.collection('brand_profiles').findOne({ userId: String(d.brandId) }),
+      this.identityDb.collection('creator_profiles').findOne({ userId: String(d.creatorId) }),
+      this.getBookingDetail(String(d.bookingId)),
+      c.financeApprovalRequestId
+        ? this.adminDb
+            .collection<FinanceApprovalRecord>('finance_approval_requests')
+            .findOne({ requestId: String(c.financeApprovalRequestId) })
+        : Promise.resolve(null),
+    ]);
+
+    const evidenceAssetIds = Array.isArray(d.evidenceAssetIds) ? d.evidenceAssetIds.map(String) : [];
+    const status = String(d.status ?? 'OPEN');
+
+    return {
+      disputeId: String(d.disputeId),
+      bookingId: String(d.bookingId),
+      brandId: String(d.brandId),
+      brandName: brand?.companyName ? String(brand.companyName) : String(d.brandId),
+      creatorId: String(d.creatorId),
+      creatorName: creator?.displayName ? String(creator.displayName) : String(d.creatorId),
+      category: String(c.category ?? d.reason ?? 'DISPUTE'),
+      reason: String(d.reason ?? ''),
+      description: String(d.description ?? ''),
+      status,
+      version: Number(c.version ?? 1),
+      assignedToStaffId: c.assignedToStaffId ? String(c.assignedToStaffId) : null,
+      assignedToName: c.assignedToName ? String(c.assignedToName) : null,
+      proposedOutcome: (c.proposedOutcome as DisputeDetailRecord['proposedOutcome']) ?? null,
+      proposedAmountPaise: c.proposedAmountPaise ? String(c.proposedAmountPaise) : null,
+      proposedReason: c.proposedReason ? String(c.proposedReason) : null,
+      proposedByStaffId: c.proposedByStaffId ? String(c.proposedByStaffId) : null,
+      proposedByName: c.proposedByName ? String(c.proposedByName) : null,
+      approvedByStaffId: c.approvedByStaffId ? String(c.approvedByStaffId) : null,
+      approvedByName: c.approvedByName ? String(c.approvedByName) : null,
+      financeApprovalRequestId: c.financeApprovalRequestId ? String(c.financeApprovalRequestId) : null,
+      financeHandoffState: deriveFinanceHandoffState({
+        status,
+        proposedOutcome: c.proposedOutcome ? String(c.proposedOutcome) : null,
+        financeApprovalStatus: finReq?.status ?? null,
+        capabilityStatus: finReq?.capabilityStatus ?? null,
+      }),
+      evidenceAssets: evidenceAssetIds.map((assetId, idx) => ({
+        assetId,
+        label: `Evidence #${idx + 1} (${assetId})`,
+        accessMode: 'PRIVATE_SCOPED' as const,
+      })),
+      internalNotes: Array.isArray(c.internalNotes) ? (c.internalNotes as DisputeDetailRecord['internalNotes']) : [],
+      participantMessages: Array.isArray(c.participantMessages)
+        ? (c.participantMessages as DisputeDetailRecord['participantMessages'])
+        : [],
+      history: Array.isArray(c.history) ? (c.history as DisputeDetailRecord['history']) : [],
+      bookingSummary,
+      createdAt: String(c.createdAt ?? d.createdAt ?? new Date().toISOString()),
+      updatedAt: String(c.updatedAt ?? d.updatedAt ?? new Date().toISOString()),
+    };
+  }
+
+  async openDisputeFromBooking(input: {
+    bookingId: string;
+    category: string;
+    reason: string;
+    description: string;
+    actorStaffId: string;
+    actorName: string;
+  }) {
+    const b = await this.paymentsDb.collection('pay_bookings').findOne({ bookingId: input.bookingId });
+    if (!b) {
+      return { ok: false as const, code: 'NOT_FOUND' as const, detail: 'Booking not found.' };
+    }
+    const now = new Date().toISOString();
+    const disputeId = `dsp_${crypto.randomUUID().slice(0, 12)}`;
+    await this.paymentsDb.collection('pay_disputes').insertOne({
+      disputeId,
+      bookingId: input.bookingId,
+      brandId: String(b.brandId ?? ''),
+      creatorId: String(b.creatorId ?? ''),
+      openedByUserId: input.actorStaffId,
+      openedByRole: 'ADMIN',
+      reason: input.reason,
+      description: input.description,
+      evidenceAssetIds: [],
+      status: 'OPEN',
+      makerAdminId: null,
+      checkerAdminId: null,
+      resolutionNotes: null,
+      resolvedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await this.adminDb.collection('dispute_cases').insertOne({
+      disputeId,
+      bookingId: input.bookingId,
+      category: input.category,
+      version: 1,
+      assignedToStaffId: input.actorStaffId,
+      assignedToName: input.actorName,
+      proposedOutcome: null,
+      proposedAmountPaise: null,
+      proposedReason: null,
+      proposedByStaffId: null,
+      proposedByName: null,
+      approvedByStaffId: null,
+      approvedByName: null,
+      financeApprovalRequestId: null,
+      internalNotes: [],
+      participantMessages: [],
+      history: [
+        {
+          id: `dhist_${crypto.randomUUID().slice(0, 8)}`,
+          action: 'DISPUTE_OPENED',
+          actorStaffId: input.actorStaffId,
+          actorName: input.actorName,
+          fromStatus: null,
+          toStatus: 'OPEN',
+          reason: input.reason,
+          createdAt: now,
+        },
+      ],
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await this.appendAdminAudit({
+      actorStaffId: input.actorStaffId,
+      action: 'DISPUTE_OPENED',
+      targetType: 'pay_dispute',
+      targetId: disputeId,
+      reason: input.reason,
+      metadata: { bookingId: input.bookingId, category: input.category },
+    });
+
+    const detail = await this.getDisputeDetail(disputeId);
+    return { ok: true as const, dispute: detail! };
+  }
+
+  async applyDisputeAction(input: {
+    disputeId: string;
+    action:
+      | 'CLAIM'
+      | 'ASSIGN'
+      | 'REQUEST_EVIDENCE'
+      | 'ADD_NOTE'
+      | 'ESCALATE'
+      | 'PROPOSE_DECISION'
+      | 'APPROVE_DECISION'
+      | 'REJECT_PROPOSAL';
+    actorStaffId: string;
+    actorName: string;
+    assignToStaffId?: string;
+    proposedOutcome?: 'RESOLVED_RELEASE' | 'RESOLVED_REFUND' | 'RESOLVED_PARTIAL_REFUND' | 'DISMISSED';
+    proposedAmountPaise?: string;
+    reason?: string;
+    note?: string;
+    expectedVersion?: number;
+  }) {
+    const d = await this.paymentsDb.collection('pay_disputes').findOne({ disputeId: input.disputeId });
+    if (!d) {
+      return { ok: false as const, code: 'NOT_FOUND' as const, detail: 'Dispute not found.' };
+    }
+    const c = await this.ensureDisputeCaseState(d as unknown as Record<string, unknown>);
+    const currentVersion = Number(c.version ?? 1);
+    if (input.expectedVersion !== undefined && input.expectedVersion !== currentVersion) {
+      const latest = await this.getDisputeDetail(input.disputeId);
+      return {
+        ok: false as const,
+        code: 'STALE_STATE' as const,
+        detail: `Dispute version mismatch (expected ${input.expectedVersion}, actual ${currentVersion}).`,
+        latest: latest ?? undefined,
+      };
+    }
+
+    const now = new Date().toISOString();
+    let nextStatus = String(d.status ?? 'OPEN');
+    const caseUpdates: Record<string, unknown> = {
+      version: currentVersion + 1,
+      updatedAt: now,
+    };
+
+    if (input.action === 'CLAIM') {
+      caseUpdates.assignedToStaffId = input.actorStaffId;
+      caseUpdates.assignedToName = input.actorName;
+      if (nextStatus === 'OPEN') nextStatus = 'UNDER_REVIEW';
+    } else if (input.action === 'ASSIGN') {
+      if (!input.assignToStaffId?.trim()) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Assignee is required.' };
+      }
+      const target = await this.adminDb
+        .collection<StaffAccount>('staff_accounts')
+        .findOne({ id: input.assignToStaffId.trim() });
+      caseUpdates.assignedToStaffId = input.assignToStaffId.trim();
+      caseUpdates.assignedToName = target?.displayName ?? input.assignToStaffId.trim();
+      if (nextStatus === 'OPEN') nextStatus = 'UNDER_REVIEW';
+    } else if (input.action === 'ADD_NOTE') {
+      if (!input.note?.trim()) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Internal note text is required.' };
+      }
+      const notes = Array.isArray(c.internalNotes) ? [...c.internalNotes] : [];
+      notes.push({
+        id: `dnote_${crypto.randomUUID().slice(0, 8)}`,
+        actorStaffId: input.actorStaffId,
+        actorName: input.actorName,
+        note: input.note.trim(),
+        createdAt: now,
+      });
+      caseUpdates.internalNotes = notes;
+    } else if (input.action === 'REQUEST_EVIDENCE' || input.action === 'ESCALATE') {
+      if (!input.reason?.trim()) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Reason is required.' };
+      }
+      if (nextStatus === 'OPEN') nextStatus = 'UNDER_REVIEW';
+    } else if (input.action === 'PROPOSE_DECISION') {
+      if (!input.proposedOutcome || !input.reason?.trim()) {
+        return {
+          ok: false as const,
+          code: 'VALIDATION_ERROR' as const,
+          detail: 'Outcome and written reason are required to propose a decision.',
+        };
+      }
+      if (
+        (input.proposedOutcome === 'RESOLVED_REFUND' ||
+          input.proposedOutcome === 'RESOLVED_PARTIAL_REFUND' ||
+          input.proposedOutcome === 'RESOLVED_RELEASE') &&
+        (!input.proposedAmountPaise || Number(input.proposedAmountPaise) <= 0)
+      ) {
+        return {
+          ok: false as const,
+          code: 'VALIDATION_ERROR' as const,
+          detail: 'A positive minor-unit amount is required for financial outcomes.',
+        };
+      }
+      caseUpdates.proposedOutcome = input.proposedOutcome;
+      caseUpdates.proposedAmountPaise = input.proposedAmountPaise ?? null;
+      caseUpdates.proposedReason = input.reason.trim();
+      caseUpdates.proposedByStaffId = input.actorStaffId;
+      caseUpdates.proposedByName = input.actorName;
+      nextStatus = 'UNDER_REVIEW';
+    } else if (input.action === 'APPROVE_DECISION') {
+      if (!c.proposedOutcome || !c.proposedByStaffId) {
+        return {
+          ok: false as const,
+          code: 'VALIDATION_ERROR' as const,
+          detail: 'No proposed decision exists to approve.',
+        };
+      }
+      if (String(c.proposedByStaffId) === input.actorStaffId) {
+        return {
+          ok: false as const,
+          code: 'MAKER_CHECKER_VIOLATION' as const,
+          detail: 'Maker-checker enforcement: the proposer cannot approve their own dispute decision.',
+        };
+      }
+      if (!input.reason?.trim()) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Approval reason is required.' };
+      }
+      nextStatus = String(c.proposedOutcome);
+      caseUpdates.approvedByStaffId = input.actorStaffId;
+      caseUpdates.approvedByName = input.actorName;
+
+      if (
+        nextStatus === 'RESOLVED_REFUND' ||
+        nextStatus === 'RESOLVED_PARTIAL_REFUND' ||
+        nextStatus === 'RESOLVED_RELEASE'
+      ) {
+        const reqId = `fin_dsp_${input.disputeId}_v${currentVersion + 1}`;
+        caseUpdates.financeApprovalRequestId = reqId;
+        const actionType = nextStatus === 'RESOLVED_RELEASE' ? 'RELEASE' : 'REFUND';
+        await this.adminDb.collection('finance_approval_requests').updateOne(
+          { requestId: reqId },
+          {
+            $setOnInsert: {
+              requestId: reqId,
+              bookingId: String(d.bookingId),
+              actionType,
+              status: 'PENDING',
+              amountPaise: String(c.proposedAmountPaise ?? '0'),
+              currency: 'INR',
+              reason: `Dispute ${input.disputeId} approved (${nextStatus}): ${input.reason.trim()}`,
+              requestedByStaffId: String(c.proposedByStaffId),
+              requestedByName: String(c.proposedByName ?? c.proposedByStaffId),
+              capabilityStatus: 'PROVIDER_PENDING',
+              version: 1,
+              history: [
+                {
+                  actorStaffId: input.actorStaffId,
+                  decision: 'CREATED_FROM_DISPUTE',
+                  reason: input.reason.trim(),
+                  createdAt: now,
+                },
+              ],
+              createdAt: now,
+              updatedAt: now,
+            },
+          },
+          { upsert: true }
+        );
+      }
+    } else if (input.action === 'REJECT_PROPOSAL') {
+      if (!c.proposedOutcome || !c.proposedByStaffId) {
+        return {
+          ok: false as const,
+          code: 'VALIDATION_ERROR' as const,
+          detail: 'No proposed decision exists to reject.',
+        };
+      }
+      if (String(c.proposedByStaffId) === input.actorStaffId) {
+        return {
+          ok: false as const,
+          code: 'MAKER_CHECKER_VIOLATION' as const,
+          detail: 'Maker-checker enforcement: the proposer cannot reject their own proposal as reviewer.',
+        };
+      }
+      if (!input.reason?.trim()) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Rejection reason is required.' };
+      }
+      caseUpdates.proposedOutcome = null;
+      caseUpdates.proposedAmountPaise = null;
+      caseUpdates.proposedReason = null;
+      caseUpdates.proposedByStaffId = null;
+      caseUpdates.proposedByName = null;
+      nextStatus = 'UNDER_REVIEW';
+    }
+
+    const history = Array.isArray(c.history) ? [...c.history] : [];
+    history.push({
+      id: `dhist_${crypto.randomUUID().slice(0, 8)}`,
+      action: input.action,
+      actorStaffId: input.actorStaffId,
+      actorName: input.actorName,
+      fromStatus: String(d.status ?? 'OPEN'),
+      toStatus: nextStatus,
+      reason: input.reason?.trim() ?? input.note?.trim() ?? null,
+      createdAt: now,
+    });
+    caseUpdates.history = history;
+
+    const updatedCase = await this.adminDb.collection('dispute_cases').findOneAndUpdate(
+      { disputeId: input.disputeId, version: currentVersion },
+      { $set: caseUpdates },
+      { returnDocument: 'after' }
+    );
+    if (!updatedCase) {
+      const latest = await this.getDisputeDetail(input.disputeId);
+      return {
+        ok: false as const,
+        code: 'STALE_STATE' as const,
+        detail: 'Dispute was updated concurrently.',
+        latest: latest ?? undefined,
+      };
+    }
+
+    const disputeUpdates: Record<string, unknown> = { status: nextStatus, updatedAt: now };
+    if (input.action === 'PROPOSE_DECISION') disputeUpdates.makerAdminId = input.actorStaffId;
+    if (input.action === 'APPROVE_DECISION') {
+      disputeUpdates.checkerAdminId = input.actorStaffId;
+      disputeUpdates.resolutionNotes = input.reason?.trim() ?? null;
+      disputeUpdates.resolvedAt = now;
+    }
+    await this.paymentsDb.collection('pay_disputes').updateOne(
+      { disputeId: input.disputeId },
+      { $set: disputeUpdates }
+    );
+
+    await this.appendAdminAudit({
+      actorStaffId: input.actorStaffId,
+      action: `DISPUTE_${input.action}`,
+      targetType: 'pay_dispute',
+      targetId: input.disputeId,
+      reason: input.reason?.trim() ?? input.note?.trim() ?? null,
+      metadata: {
+        bookingId: String(d.bookingId),
+        fromStatus: String(d.status ?? 'OPEN'),
+        toStatus: nextStatus,
+        financeApprovalRequestId: caseUpdates.financeApprovalRequestId ?? null,
+      },
+    });
+
+    const detail = await this.getDisputeDetail(input.disputeId);
+    return { ok: true as const, dispute: detail! };
+  }
+
+  async listSupportTickets(params: {
+    actorStaffId: string;
+    view?: 'all' | 'assigned' | 'unassigned';
+    status?: string;
+    q?: string;
+    page: number;
+    limit: number;
+  }): Promise<{ items: SupportTicketItem[]; total: number; page: number; limit: number }> {
+    const filter: Record<string, unknown> = {};
+    if (params.view === 'assigned') filter.assignedToStaffId = params.actorStaffId;
+    if (params.view === 'unassigned') filter.assignedToStaffId = null;
+    if (params.status) filter.status = params.status;
+    if (params.q?.trim()) {
+      const regex = new RegExp(params.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [
+        { ticketId: regex },
+        { subject: regex },
+        { linkedBookingId: regex },
+        { category: regex },
+      ];
+    }
+
+    const col = this.adminDb.collection<SupportTicketDetail>('support_tickets');
+    const [total, docs] = await Promise.all([
+      col.countDocuments(filter),
+      col
+        .find(filter)
+        .sort({ lastActivityAt: -1 })
+        .skip((params.page - 1) * params.limit)
+        .limit(params.limit)
+        .toArray(),
+    ]);
+
+    return {
+      items: docs.map((t) => ({
+        ticketId: t.ticketId,
+        category: t.category,
+        priority: t.priority,
+        status: t.status,
+        subject: t.subject,
+        linkedBookingId: t.linkedBookingId,
+        linkedBrandId: t.linkedBrandId,
+        linkedCreatorId: t.linkedCreatorId,
+        linkedDisputeId: t.linkedDisputeId,
+        assignedToStaffId: t.assignedToStaffId,
+        assignedToName: t.assignedToName,
+        lastActivityAt: t.lastActivityAt,
+        createdAt: t.createdAt,
+      })),
+      total,
+      page: params.page,
+      limit: params.limit,
+    };
+  }
+
+  async getSupportTicketDetail(ticketId: string): Promise<SupportTicketDetail | null> {
+    return this.adminDb.collection<SupportTicketDetail>('support_tickets').findOne({ ticketId });
+  }
+
+  async createOrGetSupportTicket(input: {
+    bookingId?: string;
+    brandId?: string;
+    creatorId?: string;
+    disputeId?: string;
+    subject: string;
+    category: string;
+    priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+    reason: string;
+    actorStaffId: string;
+    actorName: string;
+  }): Promise<{ ticket: SupportTicketDetail; deduplicated: boolean }> {
+    const col = this.adminDb.collection<SupportTicketDetail>('support_tickets');
+    if (input.bookingId) {
+      const existing = await col.findOne({
+        linkedBookingId: input.bookingId,
+        status: { $ne: 'RESOLVED' },
+      });
+      if (existing) {
+        return { ticket: existing, deduplicated: true };
+      }
+    }
+
+    const now = new Date().toISOString();
+    const ticket: SupportTicketDetail = {
+      ticketId: `tkt_${crypto.randomUUID().slice(0, 12)}`,
+      category: input.category,
+      priority: input.priority ?? 'MEDIUM',
+      status: 'OPEN',
+      subject: input.subject,
+      linkedBookingId: input.bookingId ?? null,
+      linkedBrandId: input.brandId ?? null,
+      linkedCreatorId: input.creatorId ?? null,
+      linkedDisputeId: input.disputeId ?? null,
+      assignedToStaffId: null,
+      assignedToName: null,
+      lastActivityAt: now,
+      createdAt: now,
+      internalNotes: [
+        {
+          id: `tnote_${crypto.randomUUID().slice(0, 8)}`,
+          actorStaffId: input.actorStaffId,
+          actorName: input.actorName,
+          note: input.reason,
+          createdAt: now,
+        },
+      ],
+      replies: [],
+      history: [
+        {
+          id: `thist_${crypto.randomUUID().slice(0, 8)}`,
+          action: 'TICKET_CREATED',
+          actorStaffId: input.actorStaffId,
+          actorName: input.actorName,
+          reason: input.reason,
+          createdAt: now,
+        },
+      ],
+    };
+    await col.insertOne(ticket);
+    await this.appendAdminAudit({
+      actorStaffId: input.actorStaffId,
+      action: 'SUPPORT_TICKET_CREATED',
+      targetType: 'support_ticket',
+      targetId: ticket.ticketId,
+      reason: input.reason,
+      metadata: { linkedBookingId: ticket.linkedBookingId, category: ticket.category },
+    });
+    return { ticket, deduplicated: false };
+  }
+
+  async applySupportTicketAction(input: {
+    ticketId: string;
+    action: 'CLAIM' | 'ASSIGN' | 'ADD_NOTE' | 'REPLY' | 'ESCALATE' | 'RESOLVE' | 'REOPEN';
+    actorStaffId: string;
+    actorName: string;
+    assignToStaffId?: string;
+    reason?: string;
+    note?: string;
+    replyText?: string;
+  }) {
+    const col = this.adminDb.collection<SupportTicketDetail>('support_tickets');
+    const ticket = await col.findOne({ ticketId: input.ticketId });
+    if (!ticket) {
+      return { ok: false as const, code: 'NOT_FOUND' as const, detail: 'Support ticket not found.' };
+    }
+
+    const now = new Date().toISOString();
+    const updates: Partial<SupportTicketDetail> = { lastActivityAt: now };
+    const nextNotes = [...ticket.internalNotes];
+    const nextReplies = [...ticket.replies];
+    const nextHistory = [...ticket.history];
+
+    if (input.action === 'CLAIM') {
+      updates.assignedToStaffId = input.actorStaffId;
+      updates.assignedToName = input.actorName;
+      if (ticket.status === 'OPEN') updates.status = 'IN_PROGRESS';
+    } else if (input.action === 'ASSIGN') {
+      if (!input.assignToStaffId?.trim()) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Assignee is required.' };
+      }
+      const staff = await this.adminDb
+        .collection<StaffAccount>('staff_accounts')
+        .findOne({ id: input.assignToStaffId.trim() });
+      updates.assignedToStaffId = input.assignToStaffId.trim();
+      updates.assignedToName = staff?.displayName ?? input.assignToStaffId.trim();
+      if (ticket.status === 'OPEN') updates.status = 'IN_PROGRESS';
+    } else if (input.action === 'ADD_NOTE') {
+      if (!input.note?.trim()) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Note is required.' };
+      }
+      nextNotes.push({
+        id: `tnote_${crypto.randomUUID().slice(0, 8)}`,
+        actorStaffId: input.actorStaffId,
+        actorName: input.actorName,
+        note: input.note.trim(),
+        createdAt: now,
+      });
+      updates.internalNotes = nextNotes;
+    } else if (input.action === 'REPLY') {
+      if (!input.replyText?.trim()) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Reply body is required.' };
+      }
+      nextReplies.push({
+        id: `trep_${crypto.randomUUID().slice(0, 8)}`,
+        actorStaffId: input.actorStaffId,
+        actorName: input.actorName,
+        body: input.replyText.trim(),
+        deliveryStatus: 'DELIVERY_UNAVAILABLE',
+        createdAt: now,
+      });
+      updates.replies = nextReplies;
+      if (ticket.status === 'OPEN') updates.status = 'IN_PROGRESS';
+    } else if (input.action === 'ESCALATE') {
+      if (!input.reason?.trim()) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Escalation reason is required.' };
+      }
+      updates.status = 'ESCALATED';
+    } else if (input.action === 'RESOLVE') {
+      if (!input.reason?.trim()) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Resolution summary is required.' };
+      }
+      updates.status = 'RESOLVED';
+    } else if (input.action === 'REOPEN') {
+      if (!input.reason?.trim()) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Reopen reason is required.' };
+      }
+      updates.status = 'OPEN';
+    }
+
+    nextHistory.push({
+      id: `thist_${crypto.randomUUID().slice(0, 8)}`,
+      action: input.action,
+      actorStaffId: input.actorStaffId,
+      actorName: input.actorName,
+      reason: input.reason?.trim() ?? input.note?.trim() ?? null,
+      createdAt: now,
+    });
+    updates.history = nextHistory;
+
+    const updated = await col.findOneAndUpdate(
+      { ticketId: input.ticketId },
+      { $set: updates },
+      { returnDocument: 'after' }
+    );
+
+    await this.appendAdminAudit({
+      actorStaffId: input.actorStaffId,
+      action: `SUPPORT_${input.action}`,
+      targetType: 'support_ticket',
+      targetId: input.ticketId,
+      reason: input.reason?.trim() ?? input.note?.trim() ?? null,
+      metadata: { status: updates.status ?? ticket.status },
+    });
+
+    return { ok: true as const, ticket: updated ?? { ...ticket, ...updates } };
+  }
+
+  async listAuditLogs(params: {
+    actorRole: string;
+    actorStaffId?: string;
+    action?: string;
+    targetType?: string;
+    targetId?: string;
+    outcome?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    page: number;
+    limit: number;
+  }): Promise<{ items: AuditLogQueryItem[]; total: number; page: number; limit: number }> {
+    const filter: Record<string, unknown> = {};
+    if (params.actorStaffId) filter.actorStaffId = params.actorStaffId;
+    if (params.action) {
+      filter.action = new RegExp(params.action.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    }
+    if (params.targetType) filter.targetType = params.targetType;
+    if (params.targetId) filter.targetId = params.targetId;
+    if (params.outcome) filter.outcome = params.outcome;
+    if (params.dateFrom || params.dateTo) {
+      const range: Record<string, Date> = {};
+      if (params.dateFrom) range.$gte = new Date(params.dateFrom);
+      if (params.dateTo) range.$lte = new Date(params.dateTo);
+      filter.createdAt = range;
+    }
+
+    const col = this.adminDb.collection<StaffAuditLogRecord>('staff_audit_logs');
+    const [total, docs] = await Promise.all([
+      col.countDocuments(filter),
+      col
+        .find(filter)
+        .sort({ createdAt: -1 })
+        .skip((params.page - 1) * params.limit)
+        .limit(params.limit)
+        .toArray(),
+    ]);
+
+    return {
+      items: docs.map((l) => {
+        const raw = l as unknown as Record<string, unknown>;
+        return {
+          id: l.id,
+          seq: l.seq ?? null,
+          actorStaffId: l.actorStaffId ?? null,
+          action: l.action,
+          targetType: l.targetType,
+          targetId: l.targetId,
+          outcome: (raw.outcome as AuditLogQueryItem['outcome']) ?? 'SUCCESS',
+          reason: l.reason ?? null,
+          correlationId: raw.correlationId ? String(raw.correlationId) : null,
+          metadata: redactAuditMetadata(l.metadata),
+          href: resolveAuditTargetHref(params.actorRole, l.targetType, l.targetId),
+          createdAt: l.createdAt instanceof Date ? l.createdAt.toISOString() : String(l.createdAt),
+        };
+      }),
+      total,
+      page: params.page,
+      limit: params.limit,
+    };
+  }
+
+  async getSystemHealth(): Promise<{ checkedAt: string; probes: SystemHealthProbe[] }> {
+    const checkedAt = new Date().toISOString();
+    const probeDb = async (key: string, label: string, db: { command: (cmd: Record<string, unknown>) => Promise<unknown> }): Promise<SystemHealthProbe> => {
+      try {
+        await db.command({ ping: 1 });
+        return { key, label, status: 'HEALTHY', detail: 'MongoDB ping succeeded.', lastCheckedAt: checkedAt };
+      } catch (err) {
+        return {
+          key,
+          label,
+          status: 'UNAVAILABLE',
+          detail: err instanceof Error ? err.message : 'Database ping failed.',
+          lastCheckedAt: checkedAt,
+        };
+      }
+    };
+
+    const [idProbe, payProbe, admProbe, openReconCount, lastWebhook] = await Promise.all([
+      probeDb('identity_db', 'Identity DB (adzunova_identity)', this.identityDb),
+      probeDb('payments_db', 'Payments DB (adzunova_payments)', this.paymentsDb),
+      probeDb('admin_db', 'Admin DB (adzunova_admin)', this.adminDb),
+      this.paymentsDb.collection('pay_reconciliation_items').countDocuments({ status: 'OPEN' }).catch(() => -1),
+      this.paymentsDb
+        .collection('pay_webhook_events')
+        .find({})
+        .sort({ receivedAt: -1 })
+        .limit(1)
+        .toArray()
+        .catch(() => []),
+    ]);
+
+    const r2Configured = Boolean(process.env.R2_BUCKET_NAME && process.env.R2_ENDPOINT);
+    const emailConfigured = Boolean(process.env.BREVO_API_KEY || process.env.SMTP_HOST);
+    const webhookConfigured = Boolean(process.env.RAZORPAY_WEBHOOK_SECRET);
+
+    const probes: SystemHealthProbe[] = [
+      idProbe,
+      payProbe,
+      admProbe,
+      {
+        key: 'object_storage',
+        label: 'Object Storage (Cloudflare R2)',
+        status: r2Configured ? 'HEALTHY' : 'UNCONFIGURED',
+        detail: r2Configured ? 'R2 bucket and endpoint configured.' : 'R2_BUCKET_NAME or R2_ENDPOINT missing in admin-api env.',
+        lastCheckedAt: checkedAt,
+      },
+      {
+        key: 'email_delivery',
+        label: 'Transactional Email (Brevo / SMTP)',
+        status: emailConfigured ? 'HEALTHY' : 'UNCONFIGURED',
+        detail: emailConfigured ? 'Email transport configured.' : 'No BREVO_API_KEY or SMTP_HOST configured.',
+        lastCheckedAt: checkedAt,
+      },
+      {
+        key: 'webhooks',
+        label: 'Razorpay Webhooks',
+        status: !webhookConfigured ? 'UNCONFIGURED' : lastWebhook.length > 0 ? 'HEALTHY' : 'DEGRADED',
+        detail: !webhookConfigured
+          ? 'RAZORPAY_WEBHOOK_SECRET not set in admin-api env.'
+          : lastWebhook.length > 0
+            ? `Last event received at ${String(lastWebhook[0].receivedAt ?? checkedAt)}.`
+            : 'Webhook secret set; no recorded events yet.',
+        lastCheckedAt: checkedAt,
+      },
+      {
+        key: 'reconciliation',
+        label: 'Reconciliation Exceptions',
+        status: openReconCount < 0 ? 'UNAVAILABLE' : openReconCount > 0 ? 'DEGRADED' : 'HEALTHY',
+        detail: openReconCount < 0 ? 'Unable to query pay_reconciliation_items.' : `${openReconCount} open exception(s).`,
+        lastCheckedAt: checkedAt,
+      },
+    ];
+
+    return { checkedAt, probes };
   }
 }

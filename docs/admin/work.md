@@ -344,3 +344,55 @@
 1. Commit and push to `master` to deploy `@adzunova/web`, `@adzunova/admin`, and `@adzunova/admin-api` to Render.
 2. Apply the launch fee config in production: `node --env-file=.env scripts/bootstrap-launch-fee-config.mjs --apply`.
 3. Once Razorpay Live merchant activation, Route capability, and live keys/webhook secret are confirmed, record `RAZORPAY_LIVE_MONEY`, set `PAYMENTS_LIVE_PILOT_BOOKING_ID` with `FEATURE_PAYMENTS=false` and `RAZORPAY_MODE=live`, and execute one low-value live booking through capture, ledger posting, receipt issuance, funds protection, and settlement before opening `FEATURE_PAYMENTS=true`.
+
+---
+
+## Phase 8 — Disputes, Support Tickets, Audit Log & System Health (2026-12-19)
+
+### 1. Phase 8A — Disputes (`/trust/disputes`, `/trust/disputes/[disputeId]`)
+- Added `disputes:propose` and `disputes:approve` permissions and enabled `/trust/disputes` in [services/admin-api/src/auth/rbac.ts](file:///d:/Adzunova/services/admin-api/src/auth/rbac.ts).
+- Implemented `listDisputes`, `getDisputeDetail`, `openDisputeFromBooking`, and `applyDisputeAction` across [services/admin-api/src/infrastructure/memory-ops-store.ts](file:///d:/Adzunova/services/admin-api/src/infrastructure/memory-ops-store.ts) and [services/admin-api/src/infrastructure/mongo-ops-store.ts](file:///d:/Adzunova/services/admin-api/src/infrastructure/mongo-ops-store.ts), backed by `pay_disputes` (`adzunova_payments`) and `dispute_cases` (`adzunova_admin`).
+- Enforced optimistic concurrency (`expectedVersion` -> `409 STALE_STATE`), proposer vs approver maker-checker separation (`403 MAKER_CHECKER_VIOLATION`), step-up authentication for proposals/approvals, and idempotent handoff (`fin_dsp_${disputeId}_v${version}`) to `finance_approval_requests`.
+- Built [apps/admin/src/app/trust/disputes/page.tsx](file:///d:/Adzunova/apps/admin/src/app/trust/disputes/page.tsx), [apps/admin/src/app/trust/disputes/[disputeId]/page.tsx](file:///d:/Adzunova/apps/admin/src/app/trust/disputes/%5BdisputeId%5D/page.tsx), and wired **Open Dispute** + **Disputes for Booking** into [apps/admin/src/components/booking-detail-view.tsx](file:///d:/Adzunova/apps/admin/src/components/booking-detail-view.tsx) and the dashboard Open Disputes card.
+
+### 2. Phase 8B — Support Tickets (`/support/tickets`, `/support/tickets/[ticketId]`)
+- Added `support:read` and `support:write` permissions and enabled `/support/tickets` in [services/admin-api/src/auth/rbac.ts](file:///d:/Adzunova/services/admin-api/src/auth/rbac.ts).
+- Wired `BOOKING_ESCALATE_SUPPORT` in `recordBookingAdminAction` to `createOrGetSupportTicket`, deduplicating open tickets per `linkedBookingId`.
+- Separated internal staff notes from participant replies (marked `DELIVERY_UNAVAILABLE` until outbound relay is wired) and built [apps/admin/src/app/support/tickets/page.tsx](file:///d:/Adzunova/apps/admin/src/app/support/tickets/page.tsx) and [apps/admin/src/app/support/tickets/[ticketId]/page.tsx](file:///d:/Adzunova/apps/admin/src/app/support/tickets/%5BticketId%5D/page.tsx).
+
+### 3. Phase 8C — Audit Log (`/audit`) & Phase 8D — System Health (`/system/health`)
+- Added `/internal/ops/audit` and [apps/admin/src/app/audit/page.tsx](file:///d:/Adzunova/apps/admin/src/app/audit/page.tsx) with server-side filters (`actorStaffId`, `action`, `targetType`, `targetId`, `outcome`, date range), metadata redaction (`redactAuditMetadata`), and RBAC-scoped target links (`resolveAuditTargetHref`).
+- Added `/internal/ops/system/health` (`security:read`) and [apps/admin/src/app/system/health/page.tsx](file:///d:/Adzunova/apps/admin/src/app/system/health/page.tsx) reporting live DB ping status, R2/Email/Webhook configuration, reconciliation exception counts, and `lastCheckedAt`.
+
+### 4. Verification Results
+- `pnpm --filter @adzunova/admin-api test`: **33/33 passed** across 9 test files (including Phase 8A maker-checker/concurrency/finance-handoff and Phase 8B/8C/8D tests).
+- `pnpm --filter @adzunova/admin-api typecheck` & `build`: **Passed**.
+- `pnpm --filter @adzunova/admin typecheck` & `build`: **Passed** (76/76 Next.js routes).
+- `pnpm secret-check`: **Passed** (`0 secret/env leaks detected`).
+
+---
+
+## Phase 9 — Admin Reliability & Production Release (2026-12-19)
+
+### 1. Confirmed Navigation & Blank-Screen Root Cause
+- Every authenticated page previously rendered `<AdminPortalShell>` inside a page-level `<Suspense fallback={<div className="flex min-h-screen ...">Loading ...</div>}>` with `partialPrefetching: true` enabled in [apps/admin/next.config.ts](file:///d:/Adzunova/apps/admin/next.config.ts). Navigating between routes unmounted the sidebar and top bar and flashed the prefetched full-screen blank loader.
+- In [apps/admin/src/lib/server-auth.ts](file:///d:/Adzunova/apps/admin/src/lib/server-auth.ts) and [apps/admin/src/lib/admin-api-client.ts](file:///d:/Adzunova/apps/admin/src/lib/admin-api-client.ts), any `8000ms` timeout (`AbortError`) or transient `5xx`/network error during `/internal/auth/session/introspect` returned `null` and triggered `redirect('/login')`, treating API unavailability identically to an expired session.
+
+### 2. Navigation & Reliability Fix
+- Moved all authenticated portal routes into the shared `(portal)` layout group ([apps/admin/src/app/(portal)/layout.tsx](file:///d:/Adzunova/apps/admin/src/app/%28portal%29/layout.tsx)), with in-content [loading.tsx](file:///d:/Adzunova/apps/admin/src/app/%28portal%29/loading.tsx), [error.tsx](file:///d:/Adzunova/apps/admin/src/app/%28portal%29/error.tsx), and [unauthorized/page.tsx](file:///d:/Adzunova/apps/admin/src/app/%28portal%29/unauthorized/page.tsx).
+- Updated [admin-portal-shell.tsx](file:///d:/Adzunova/apps/admin/src/components/admin-portal-shell.tsx) with `PortalShellMountedContext` so the sidebar and top bar remain persistently mounted across route transitions, and replaced full-screen `<Suspense>` fallbacks across all 18 `(portal)` pages with in-content loading containers.
+- Updated `callAdminApi` (`10000ms` bounded timeout, structured `errorKind: 'timeout' | 'network' | 'http'`) and wrapped `getAuthenticatedAdminContext` in React `cache()`, distinguishing `unauthenticated` (`401`/`403`/missing cookie -> `/login`) from `unavailable` (`5xx`/timeout/network -> recoverable `<PortalApiUnavailableCard>` / `<PortalRetryBanner>` with **Retry**, preserving the session cookie).
+
+### 3. Phase 9A Verification Results (Local Production Build)
+- Clean `apps/admin` build (`rm -rf .next && next build`) & `tsc --noEmit`: **Passed** (77/77 routes, 0 errors).
+- `pnpm --filter @adzunova/admin-api test` (**33/33 passed** across 9 test files), `typecheck`, & `build`: **Passed**.
+- `pnpm secret-check`: **Passed** (`0 secret/env leaks detected`).
+- Playwright local production (`next start -p 3011` against in-memory `admin-api` on `:4112`):
+  - Verified sidebar & top bar DOM node (`aside[data-shell-instance="persistent-1"]`) stayed mounted with zero full-screen `"Loading Adzunova Operations Portal…"` flashes across Dashboard → Brands → Creators → Verification Queue → Offers & Bookings → Finance Payments → Disputes → Support Tickets → Audit Log → System Health, plus browser back/forward (`introspectBeforeNav: 1`, `introspectAfterAllNavs: 14`).
+  - Simulated `503` on `/internal/ops/finance/payments`: confirmed in-content `PortalRetryBanner` appeared while sidebar stayed mounted, and clicking **Retry** recovered cleanly once the API responded.
+  - Verified expired/missing session redirects to `/login`, and `SUPPORT_AGENT` accessing `/audit` is denied at `/unauthorized` inside the shell.
+
+### 4. Release & Pending Owner Actions
+- **Deployment status:** Changes are verified in the local working tree and ready to commit and push to `master` to trigger Render builds for `@adzunova/admin-api` and `@adzunova/admin`.
+- **Post-deploy smoke test:** Once Render finishes deploying `master`, sign in to `https://admin.adzunova.tech` and verify sidebar navigation, booking → dispute drill-down, Support Tickets (`DELIVERY_UNAVAILABLE` on replies until outbound delivery is wired), Audit Log, and System Health.
+- **Razorpay Live Pilot:** Tracked separately until live merchant activation, Route capability, and settlement of one low-value live booking are verified.

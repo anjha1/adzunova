@@ -1,5 +1,6 @@
 import { hasPermission } from '../auth/rbac';
 import type {
+  AuditLogQueryItem,
   BookingDetailRecord,
   BookingDirectoryItem,
   BrandDetailRecord,
@@ -7,6 +8,8 @@ import type {
   CreatorDetailRecord,
   CreatorDirectoryItem,
   DashboardSummary,
+  DisputeDetailRecord,
+  DisputeQueueItem,
   FinanceApprovalRecord,
   GlobalSearchResultItem,
   LedgerEntryRecord,
@@ -16,11 +19,19 @@ import type {
   ReceiptDocumentRecord,
   ReconciliationItemRecord,
   StaffDirectoryResponse,
+  SupportTicketDetail,
+  SupportTicketItem,
+  SystemHealthProbe,
   VerificationCaseDetail,
   VerificationQueueItem,
   VerificationQueueView,
   VerificationReviewState,
 } from '../domain/ops-store';
+import {
+  deriveFinanceHandoffState,
+  redactAuditMetadata,
+  resolveAuditTargetHref,
+} from '../domain/phase8-helpers';
 import { deriveBookingBlockerSummary, parseQuotePaise } from '../domain/booking-helpers';
 import {
   buildBrandVerificationSignals,
@@ -166,6 +177,8 @@ export class MemoryOpsStore implements OpsStore {
   public webhookEvents = new Map<string, Array<{ eventId: string; eventType: string; status: string; receivedAt: string }>>();
   public reconciliationItems = new Map<string, ReconciliationItemRecord>();
   public financeApprovals = new Map<string, FinanceApprovalRecord>();
+  public disputes = new Map<string, DisputeDetailRecord>();
+  public supportTickets = new Map<string, SupportTicketDetail>();
   public verificationCases = new Map<string, VerificationCaseStateRecord>();
   public openDisputesCount = 0;
 
@@ -1318,6 +1331,20 @@ export class MemoryOpsStore implements OpsStore {
       reason: input.reason,
       metadata: { bookingStatus: b.status },
     });
+    if (input.action === 'ESCALATE_SUPPORT') {
+      const actor = await this.staffStore.findAccountById(input.actorStaffId);
+      await this.createOrGetSupportTicket({
+        bookingId: b.bookingId,
+        brandId: b.brandId,
+        creatorId: b.creatorId,
+        subject: `Booking Escalation: ${b.itemTitle}`,
+        category: 'BOOKING_ESCALATION',
+        priority: 'HIGH',
+        reason: input.reason,
+        actorStaffId: input.actorStaffId,
+        actorName: actor?.displayName ?? input.actorStaffId,
+      });
+    }
     return { ok: true as const };
   }
 
@@ -1675,5 +1702,585 @@ export class MemoryOpsStore implements OpsStore {
       },
     });
     return { ok: true as const, request: updated };
+  }
+
+  async listDisputes(params: {
+    q?: string;
+    status?: string;
+    category?: string;
+    assignee?: string;
+    bookingId?: string;
+    page: number;
+    limit: number;
+  }) {
+    const q = params.q?.trim().toLowerCase() || '';
+    let rows = Array.from(this.disputes.values()).filter((d) => {
+      if (params.status && d.status !== params.status) return false;
+      if (params.category && d.category !== params.category) return false;
+      if (params.bookingId && d.bookingId !== params.bookingId) return false;
+      if (params.assignee === 'unassigned' && d.assignedToStaffId !== null) return false;
+      if (params.assignee && params.assignee !== 'unassigned' && d.assignedToStaffId !== params.assignee) return false;
+      if (q) {
+        const hay = `${d.disputeId} ${d.bookingId} ${d.brandName} ${d.creatorName} ${d.reason}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    rows = rows.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    const total = rows.length;
+    const start = (params.page - 1) * params.limit;
+    const items: DisputeQueueItem[] = rows.slice(start, start + params.limit).map((d) => ({
+      disputeId: d.disputeId,
+      bookingId: d.bookingId,
+      brandId: d.brandId,
+      brandName: d.brandName,
+      creatorId: d.creatorId,
+      creatorName: d.creatorName,
+      category: d.category,
+      status: d.status,
+      assignedToStaffId: d.assignedToStaffId,
+      assignedToName: d.assignedToName,
+      proposedOutcome: d.proposedOutcome,
+      financeApprovalRequestId: d.financeApprovalRequestId,
+      lastActivityAt: d.updatedAt,
+      createdAt: d.createdAt,
+    }));
+    return { items, total, page: params.page, limit: params.limit };
+  }
+
+  async getDisputeDetail(disputeId: string): Promise<DisputeDetailRecord | null> {
+    const d = this.disputes.get(disputeId);
+    if (!d) return null;
+    const bookingSummary = await this.getBookingDetail(d.bookingId);
+    const finReq = d.financeApprovalRequestId
+      ? this.financeApprovals.get(d.financeApprovalRequestId) ?? null
+      : null;
+    return {
+      ...d,
+      bookingSummary,
+      financeHandoffState: deriveFinanceHandoffState({
+        status: d.status,
+        proposedOutcome: d.proposedOutcome,
+        financeApprovalStatus: finReq?.status ?? null,
+        capabilityStatus: finReq?.capabilityStatus ?? null,
+      }),
+    };
+  }
+
+  async openDisputeFromBooking(input: {
+    bookingId: string;
+    category: string;
+    reason: string;
+    description: string;
+    actorStaffId: string;
+    actorName: string;
+  }) {
+    const b = this.bookings.get(input.bookingId);
+    if (!b) return { ok: false as const, code: 'NOT_FOUND' as const, detail: 'Booking not found.' };
+
+    for (const existing of this.disputes.values()) {
+      if (existing.bookingId === input.bookingId && ['OPEN', 'UNDER_REVIEW'].includes(existing.status)) {
+        return { ok: true as const, dispute: (await this.getDisputeDetail(existing.disputeId))! };
+      }
+    }
+
+    const nowIso = new Date().toISOString();
+    const disputeId = `dsp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    b.isFrozen = true;
+    b.freezeReason = input.reason;
+
+    const record: DisputeDetailRecord = {
+      disputeId,
+      bookingId: b.bookingId,
+      brandId: b.brandId,
+      brandName: b.brandName,
+      creatorId: b.creatorId,
+      creatorName: b.creatorName,
+      category: input.category,
+      reason: input.reason,
+      description: input.description,
+      status: 'OPEN',
+      version: 1,
+      assignedToStaffId: null,
+      assignedToName: null,
+      proposedOutcome: null,
+      proposedAmountPaise: null,
+      proposedReason: null,
+      proposedByStaffId: null,
+      proposedByName: null,
+      approvedByStaffId: null,
+      approvedByName: null,
+      financeApprovalRequestId: null,
+      financeHandoffState: 'DECISION_PENDING',
+      evidenceAssets: [],
+      internalNotes: [],
+      participantMessages: [],
+      history: [
+        {
+          id: `dh_${Date.now()}`,
+          action: 'OPEN_DISPUTE',
+          actorStaffId: input.actorStaffId,
+          actorName: input.actorName,
+          fromStatus: null,
+          toStatus: 'OPEN',
+          reason: input.reason,
+          createdAt: nowIso,
+        },
+      ],
+      bookingSummary: null,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    this.disputes.set(disputeId, record);
+    await this.staffStore.appendAuditLog({
+      actorStaffId: input.actorStaffId,
+      action: 'DISPUTE_OPENED',
+      targetType: 'pay_dispute',
+      targetId: disputeId,
+      reason: input.reason,
+      metadata: { bookingId: b.bookingId },
+    });
+    return { ok: true as const, dispute: (await this.getDisputeDetail(disputeId))! };
+  }
+
+  async applyDisputeAction(input: {
+    disputeId: string;
+    action:
+      | 'CLAIM'
+      | 'ASSIGN'
+      | 'REQUEST_EVIDENCE'
+      | 'ADD_NOTE'
+      | 'ESCALATE'
+      | 'PROPOSE_DECISION'
+      | 'APPROVE_DECISION'
+      | 'REJECT_PROPOSAL';
+    actorStaffId: string;
+    actorName: string;
+    assignToStaffId?: string;
+    proposedOutcome?: 'RESOLVED_RELEASE' | 'RESOLVED_REFUND' | 'RESOLVED_PARTIAL_REFUND' | 'DISMISSED';
+    proposedAmountPaise?: string;
+    reason?: string;
+    note?: string;
+    expectedVersion?: number;
+  }) {
+    const d = this.disputes.get(input.disputeId);
+    if (!d) return { ok: false as const, code: 'NOT_FOUND' as const, detail: 'Dispute not found.' };
+
+    if (input.expectedVersion !== undefined && input.expectedVersion !== d.version) {
+      return {
+        ok: false as const,
+        code: 'STALE_STATE' as const,
+        detail: `Dispute changed concurrently (current status: ${d.status}, v${d.version}).`,
+        latest: (await this.getDisputeDetail(d.disputeId))!,
+      };
+    }
+
+    const nowIso = new Date().toISOString();
+    const updated: DisputeDetailRecord = { ...d, version: d.version + 1, updatedAt: nowIso };
+    const fromStatus = d.status;
+
+    if (input.action === 'CLAIM') {
+      updated.assignedToStaffId = input.actorStaffId;
+      updated.assignedToName = input.actorName;
+      if (updated.status === 'OPEN') updated.status = 'UNDER_REVIEW';
+    } else if (input.action === 'ASSIGN') {
+      if (!input.assignToStaffId) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'assignToStaffId required.' };
+      }
+      const target = await this.staffStore.findAccountById(input.assignToStaffId);
+      updated.assignedToStaffId = input.assignToStaffId;
+      updated.assignedToName = target?.displayName ?? input.assignToStaffId;
+      if (updated.status === 'OPEN') updated.status = 'UNDER_REVIEW';
+    } else if (input.action === 'ADD_NOTE') {
+      if (!input.note?.trim()) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Note is required.' };
+      }
+      updated.internalNotes = [
+        {
+          id: `dn_${Date.now()}`,
+          actorStaffId: input.actorStaffId,
+          actorName: input.actorName,
+          note: input.note.trim(),
+          createdAt: nowIso,
+        },
+        ...updated.internalNotes,
+      ];
+    } else if (input.action === 'REQUEST_EVIDENCE' || input.action === 'ESCALATE') {
+      if (!input.reason?.trim() || input.reason.trim().length < 5) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Reason (min 5 chars) required.' };
+      }
+      updated.status = 'UNDER_REVIEW';
+    } else if (input.action === 'PROPOSE_DECISION') {
+      if (!input.proposedOutcome || !input.reason?.trim() || input.reason.trim().length < 5) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Outcome and reason (min 5 chars) required.' };
+      }
+      const booking = this.bookings.get(d.bookingId);
+      const quote = parseQuotePaise(booking?.quoteSnapshot);
+      const defaultAmt =
+        input.proposedOutcome === 'RESOLVED_RELEASE'
+          ? quote.creatorNetPaise
+          : quote.brandTotalPayablePaise;
+      updated.status = 'UNDER_REVIEW';
+      updated.proposedOutcome = input.proposedOutcome;
+      updated.proposedAmountPaise = input.proposedAmountPaise ?? defaultAmt;
+      updated.proposedReason = input.reason.trim();
+      updated.proposedByStaffId = input.actorStaffId;
+      updated.proposedByName = input.actorName;
+    } else if (input.action === 'REJECT_PROPOSAL') {
+      if (!input.reason?.trim() || input.reason.trim().length < 5) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Reason (min 5 chars) required.' };
+      }
+      updated.proposedOutcome = null;
+      updated.proposedAmountPaise = null;
+      updated.proposedReason = null;
+      updated.proposedByStaffId = null;
+      updated.proposedByName = null;
+    } else if (input.action === 'APPROVE_DECISION') {
+      if (!updated.proposedOutcome || !updated.proposedByStaffId) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'No proposed decision to approve.' };
+      }
+      if (updated.proposedByStaffId === input.actorStaffId) {
+        return {
+          ok: false as const,
+          code: 'MAKER_CHECKER_VIOLATION' as const,
+          detail: 'Dispute maker-checker violation: proposer cannot approve their own decision.',
+        };
+      }
+      updated.status = updated.proposedOutcome;
+      updated.approvedByStaffId = input.actorStaffId;
+      updated.approvedByName = input.actorName;
+
+      if (
+        ['RESOLVED_REFUND', 'RESOLVED_PARTIAL_REFUND', 'RESOLVED_RELEASE'].includes(
+          updated.proposedOutcome
+        )
+      ) {
+        const reqId = `fin_dsp_${updated.disputeId}_v${updated.version}`;
+        if (!updated.financeApprovalRequestId && !this.financeApprovals.has(reqId)) {
+          const booking = this.bookings.get(updated.bookingId);
+          const attempt = booking?.paymentAttempts?.[0];
+          const actionType: 'REFUND' | 'RELEASE' =
+            updated.proposedOutcome === 'RESOLVED_RELEASE' ? 'RELEASE' : 'REFUND';
+          this.financeApprovals.set(reqId, {
+            requestId: reqId,
+            actionType,
+            bookingId: updated.bookingId,
+            paymentId: attempt?.attemptId ?? null,
+            amountPaise: updated.proposedAmountPaise ?? '0',
+            currency: 'INR',
+            requestedByStaffId: updated.proposedByStaffId,
+            requestedByName: updated.proposedByName ?? updated.proposedByStaffId,
+            status: 'PENDING',
+            version: 1,
+            reason: `Dispute ${updated.disputeId} (${updated.proposedOutcome}): ${updated.proposedReason ?? input.reason ?? ''}`,
+            maskedDestination:
+              actionType === 'REFUND' ? 'Original Brand Payment Method' : 'Creator Route/Bank Account',
+            capabilityStatus: attempt?.providerPaymentId ? 'AVAILABLE' : 'CAPABILITY_PENDING',
+            capabilityDetail: attempt?.providerPaymentId
+              ? 'Ready for Finance Approver sign-off'
+              : 'No captured provider payment reference linked.',
+            createdAt: nowIso,
+            history: [],
+          });
+          updated.financeApprovalRequestId = reqId;
+        }
+      }
+    }
+
+    updated.history = [
+      {
+        id: `dh_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        action: input.action,
+        actorStaffId: input.actorStaffId,
+        actorName: input.actorName,
+        fromStatus,
+        toStatus: updated.status,
+        reason: input.reason ?? input.note ?? null,
+        createdAt: nowIso,
+      },
+      ...updated.history,
+    ];
+
+    this.disputes.set(updated.disputeId, updated);
+    await this.staffStore.appendAuditLog({
+      actorStaffId: input.actorStaffId,
+      action: `DISPUTE_${input.action}`,
+      targetType: 'pay_dispute',
+      targetId: updated.disputeId,
+      reason: input.reason ?? input.note ?? null,
+      metadata: {
+        bookingId: updated.bookingId,
+        fromStatus,
+        toStatus: updated.status,
+        financeApprovalRequestId: updated.financeApprovalRequestId,
+      },
+    });
+    return { ok: true as const, dispute: (await this.getDisputeDetail(updated.disputeId))! };
+  }
+
+  async listSupportTickets(params: {
+    actorStaffId: string;
+    view?: 'all' | 'assigned' | 'unassigned';
+    status?: string;
+    q?: string;
+    page: number;
+    limit: number;
+  }) {
+    const q = params.q?.trim().toLowerCase() || '';
+    let rows = Array.from(this.supportTickets.values()).filter((t) => {
+      if (params.view === 'assigned' && t.assignedToStaffId !== params.actorStaffId) return false;
+      if (params.view === 'unassigned' && t.assignedToStaffId !== null) return false;
+      if (params.status && t.status !== params.status) return false;
+      if (q) {
+        const hay = `${t.ticketId} ${t.subject} ${t.linkedBookingId ?? ''} ${t.category}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    rows = rows.sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt));
+    const total = rows.length;
+    const start = (params.page - 1) * params.limit;
+    return { items: rows.slice(start, start + params.limit), total, page: params.page, limit: params.limit };
+  }
+
+  async getSupportTicketDetail(ticketId: string): Promise<SupportTicketDetail | null> {
+    return this.supportTickets.get(ticketId) ?? null;
+  }
+
+  async createOrGetSupportTicket(input: {
+    bookingId?: string;
+    brandId?: string;
+    creatorId?: string;
+    disputeId?: string;
+    subject: string;
+    category: string;
+    priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+    reason: string;
+    actorStaffId: string;
+    actorName: string;
+  }) {
+    if (input.bookingId) {
+      for (const t of this.supportTickets.values()) {
+        if (t.linkedBookingId === input.bookingId && t.status !== 'RESOLVED') {
+          return { ticket: t, deduplicated: true };
+        }
+      }
+    }
+    const nowIso = new Date().toISOString();
+    const ticketId = `tkt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const ticket: SupportTicketDetail = {
+      ticketId,
+      category: input.category,
+      priority: input.priority ?? 'HIGH',
+      status: 'OPEN',
+      subject: input.subject,
+      linkedBookingId: input.bookingId ?? null,
+      linkedBrandId: input.brandId ?? null,
+      linkedCreatorId: input.creatorId ?? null,
+      linkedDisputeId: input.disputeId ?? null,
+      assignedToStaffId: null,
+      assignedToName: null,
+      lastActivityAt: nowIso,
+      createdAt: nowIso,
+      internalNotes: [
+        {
+          id: `tn_${Date.now()}`,
+          actorStaffId: input.actorStaffId,
+          actorName: input.actorName,
+          note: input.reason,
+          createdAt: nowIso,
+        },
+      ],
+      replies: [],
+      history: [
+        {
+          id: `th_${Date.now()}`,
+          action: 'CREATED',
+          actorStaffId: input.actorStaffId,
+          actorName: input.actorName,
+          reason: input.reason,
+          createdAt: nowIso,
+        },
+      ],
+    };
+    this.supportTickets.set(ticketId, ticket);
+    await this.staffStore.appendAuditLog({
+      actorStaffId: input.actorStaffId,
+      action: 'SUPPORT_TICKET_CREATED',
+      targetType: 'support_ticket',
+      targetId: ticketId,
+      reason: input.reason,
+      metadata: { bookingId: input.bookingId ?? null },
+    });
+    return { ticket, deduplicated: false };
+  }
+
+  async applySupportTicketAction(input: {
+    ticketId: string;
+    action: 'CLAIM' | 'ASSIGN' | 'ADD_NOTE' | 'REPLY' | 'ESCALATE' | 'RESOLVE' | 'REOPEN';
+    actorStaffId: string;
+    actorName: string;
+    assignToStaffId?: string;
+    reason?: string;
+    note?: string;
+    replyText?: string;
+  }) {
+    const t = this.supportTickets.get(input.ticketId);
+    if (!t) return { ok: false as const, code: 'NOT_FOUND' as const, detail: 'Ticket not found.' };
+
+    const nowIso = new Date().toISOString();
+    const updated: SupportTicketDetail = { ...t, lastActivityAt: nowIso };
+    if (input.action === 'CLAIM') {
+      updated.assignedToStaffId = input.actorStaffId;
+      updated.assignedToName = input.actorName;
+      if (updated.status === 'OPEN') updated.status = 'IN_PROGRESS';
+    } else if (input.action === 'ASSIGN') {
+      if (!input.assignToStaffId) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'assignToStaffId required.' };
+      }
+      const target = await this.staffStore.findAccountById(input.assignToStaffId);
+      updated.assignedToStaffId = input.assignToStaffId;
+      updated.assignedToName = target?.displayName ?? input.assignToStaffId;
+      if (updated.status === 'OPEN') updated.status = 'IN_PROGRESS';
+    } else if (input.action === 'ADD_NOTE') {
+      if (!input.note?.trim()) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Note required.' };
+      }
+      updated.internalNotes = [
+        {
+          id: `tn_${Date.now()}`,
+          actorStaffId: input.actorStaffId,
+          actorName: input.actorName,
+          note: input.note.trim(),
+          createdAt: nowIso,
+        },
+        ...updated.internalNotes,
+      ];
+    } else if (input.action === 'REPLY') {
+      if (!input.replyText?.trim()) {
+        return { ok: false as const, code: 'VALIDATION_ERROR' as const, detail: 'Reply text required.' };
+      }
+      updated.replies = [
+        {
+          id: `tr_${Date.now()}`,
+          actorStaffId: input.actorStaffId,
+          actorName: input.actorName,
+          body: input.replyText.trim(),
+          deliveryStatus: 'DELIVERY_UNAVAILABLE',
+          createdAt: nowIso,
+        },
+        ...updated.replies,
+      ];
+    } else if (input.action === 'ESCALATE') {
+      updated.status = 'ESCALATED';
+    } else if (input.action === 'RESOLVE') {
+      updated.status = 'RESOLVED';
+    } else if (input.action === 'REOPEN') {
+      updated.status = 'OPEN';
+    }
+
+    updated.history = [
+      {
+        id: `th_${Date.now()}`,
+        action: input.action,
+        actorStaffId: input.actorStaffId,
+        actorName: input.actorName,
+        reason: input.reason ?? input.note ?? null,
+        createdAt: nowIso,
+      },
+      ...updated.history,
+    ];
+    this.supportTickets.set(updated.ticketId, updated);
+    await this.staffStore.appendAuditLog({
+      actorStaffId: input.actorStaffId,
+      action: `SUPPORT_TICKET_${input.action}`,
+      targetType: 'support_ticket',
+      targetId: updated.ticketId,
+      reason: input.reason ?? input.note ?? null,
+    });
+    return { ok: true as const, ticket: updated };
+  }
+
+  async listAuditLogs(params: {
+    actorRole: string;
+    actorStaffId?: string;
+    action?: string;
+    targetType?: string;
+    targetId?: string;
+    outcome?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    page: number;
+    limit: number;
+  }) {
+    const fromMs = params.dateFrom ? Date.parse(params.dateFrom) : NaN;
+    const toMs = params.dateTo ? Date.parse(params.dateTo) : NaN;
+
+    const rows = this.staffStore.auditLogs
+      .filter((l) => {
+        if (params.actorStaffId && l.actorStaffId !== params.actorStaffId) return false;
+        if (params.action && !l.action.toLowerCase().includes(params.action.toLowerCase())) return false;
+        if (params.targetType && l.targetType !== params.targetType) return false;
+        if (params.targetId && l.targetId !== params.targetId) return false;
+        if (!Number.isNaN(fromMs) && l.createdAt.getTime() < fromMs) return false;
+        if (!Number.isNaN(toMs) && l.createdAt.getTime() > toMs) return false;
+        return true;
+      })
+      .sort((a, b) => b.seq - a.seq);
+
+    const total = rows.length;
+    const start = (params.page - 1) * params.limit;
+    const items: AuditLogQueryItem[] = rows.slice(start, start + params.limit).map((l) => ({
+      id: l.id,
+      seq: l.seq,
+      actorStaffId: l.actorStaffId ?? null,
+      action: l.action,
+      targetType: l.targetType,
+      targetId: l.targetId,
+      outcome: 'SUCCESS',
+      reason: l.reason ?? null,
+      correlationId: l.id,
+      metadata: redactAuditMetadata(l.metadata),
+      href: resolveAuditTargetHref(params.actorRole, l.targetType, l.targetId),
+      createdAt: l.createdAt.toISOString(),
+    }));
+    return { items, total, page: params.page, limit: params.limit };
+  }
+
+  async getSystemHealth() {
+    const nowIso = new Date().toISOString();
+    const probes: SystemHealthProbe[] = [
+      {
+        key: 'admin_db',
+        label: 'Admin Store (In-Memory)',
+        status: 'HEALTHY',
+        detail: `${this.staffStore.auditLogs.length} audit entries`,
+        lastCheckedAt: nowIso,
+      },
+      {
+        key: 'email_otp',
+        label: 'Transactional Email (Brevo / SMTP)',
+        status: process.env.BREVO_API_KEY || process.env.SMTP_HOST ? 'HEALTHY' : 'UNCONFIGURED',
+        detail: process.env.BREVO_API_KEY ? 'Brevo API configured' : 'Email transport not configured in test env',
+        lastCheckedAt: nowIso,
+      },
+      {
+        key: 'r2_storage',
+        label: 'Object Storage (Cloudflare R2)',
+        status: process.env.R2_ENDPOINT ? 'HEALTHY' : 'UNCONFIGURED',
+        detail: process.env.R2_ENDPOINT ? 'R2 endpoint configured' : 'R2 endpoint unconfigured in test env',
+        lastCheckedAt: nowIso,
+      },
+      {
+        key: 'reconciliation',
+        label: 'Reconciliation Exceptions',
+        status: Array.from(this.reconciliationItems.values()).some((r) => r.status === 'OPEN')
+          ? 'DEGRADED'
+          : 'HEALTHY',
+        detail: `${Array.from(this.reconciliationItems.values()).filter((r) => r.status === 'OPEN').length} open exception(s)`,
+        lastCheckedAt: nowIso,
+      },
+    ];
+    return { checkedAt: nowIso, probes };
   }
 }

@@ -497,6 +497,149 @@ export interface FinanceApprovalRecord {
   }>;
 }
 
+export interface DisputeQueueItem {
+  disputeId: string;
+  bookingId: string;
+  brandId: string;
+  brandName: string;
+  creatorId: string;
+  creatorName: string;
+  category: string;
+  status: string;
+  assignedToStaffId: string | null;
+  assignedToName: string | null;
+  proposedOutcome: string | null;
+  financeApprovalRequestId: string | null;
+  lastActivityAt: string;
+  createdAt: string;
+}
+
+export interface DisputeDetailRecord {
+  disputeId: string;
+  bookingId: string;
+  brandId: string;
+  brandName: string;
+  creatorId: string;
+  creatorName: string;
+  category: string;
+  reason: string;
+  description: string;
+  status: string;
+  version: number;
+  assignedToStaffId: string | null;
+  assignedToName: string | null;
+  proposedOutcome: 'RESOLVED_RELEASE' | 'RESOLVED_REFUND' | 'RESOLVED_PARTIAL_REFUND' | 'DISMISSED' | null;
+  proposedAmountPaise: string | null;
+  proposedReason: string | null;
+  proposedByStaffId: string | null;
+  proposedByName: string | null;
+  approvedByStaffId: string | null;
+  approvedByName: string | null;
+  financeApprovalRequestId: string | null;
+  financeHandoffState:
+    | 'NOT_REQUIRED'
+    | 'DECISION_PENDING'
+    | 'FINANCE_REQUEST_PENDING'
+    | 'EXECUTION_BLOCKED'
+    | 'PROVIDER_OUTCOME_VERIFIED';
+  evidenceAssets: Array<{
+    assetId: string;
+    label: string;
+    accessMode: 'PRIVATE_SCOPED';
+  }>;
+  internalNotes: Array<{
+    id: string;
+    actorStaffId: string;
+    actorName: string;
+    note: string;
+    createdAt: string;
+  }>;
+  participantMessages: Array<{
+    id: string;
+    senderRole: 'BRAND' | 'CREATOR' | 'STAFF';
+    body: string;
+    createdAt: string;
+  }>;
+  history: Array<{
+    id: string;
+    action: string;
+    actorStaffId: string | null;
+    actorName: string | null;
+    fromStatus: string | null;
+    toStatus: string | null;
+    reason: string | null;
+    createdAt: string;
+  }>;
+  bookingSummary: BookingDetailRecord | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SupportTicketItem {
+  ticketId: string;
+  category: string;
+  priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+  status: 'OPEN' | 'IN_PROGRESS' | 'ESCALATED' | 'RESOLVED';
+  subject: string;
+  linkedBookingId: string | null;
+  linkedBrandId: string | null;
+  linkedCreatorId: string | null;
+  linkedDisputeId: string | null;
+  assignedToStaffId: string | null;
+  assignedToName: string | null;
+  lastActivityAt: string;
+  createdAt: string;
+}
+
+export interface SupportTicketDetail extends SupportTicketItem {
+  internalNotes: Array<{
+    id: string;
+    actorStaffId: string;
+    actorName: string;
+    note: string;
+    createdAt: string;
+  }>;
+  replies: Array<{
+    id: string;
+    actorStaffId: string;
+    actorName: string;
+    body: string;
+    deliveryStatus: 'SENT' | 'DELIVERY_UNAVAILABLE';
+    createdAt: string;
+  }>;
+  history: Array<{
+    id: string;
+    action: string;
+    actorStaffId: string;
+    actorName: string;
+    reason: string | null;
+    createdAt: string;
+  }>;
+}
+
+export interface AuditLogQueryItem {
+  id: string;
+  seq: number | null;
+  actorStaffId: string | null;
+  action: string;
+  targetType: string;
+  targetId: string;
+  outcome: 'SUCCESS' | 'DENIED' | 'FAILED';
+  reason: string | null;
+  correlationId: string | null;
+  metadata: Record<string, unknown>;
+  href: string | null;
+  createdAt: string;
+}
+
+export interface SystemHealthProbe {
+  key: string;
+  label: string;
+  status: 'HEALTHY' | 'DEGRADED' | 'UNAVAILABLE' | 'STALE' | 'UNCONFIGURED';
+  detail: string;
+  lastCheckedAt: string;
+}
+
 export interface OpsStore {
   getDashboardSummary(role: string): Promise<DashboardSummary>;
   globalSearch(query: string, role: string): Promise<GlobalSearchResultItem[]>;
@@ -734,4 +877,108 @@ export interface OpsStore {
         latest?: FinanceApprovalRecord;
       }
   >;
+
+  listDisputes(params: {
+    q?: string;
+    status?: string;
+    category?: string;
+    assignee?: string;
+    bookingId?: string;
+    page: number;
+    limit: number;
+  }): Promise<{ items: DisputeQueueItem[]; total: number; page: number; limit: number }>;
+
+  getDisputeDetail(disputeId: string): Promise<DisputeDetailRecord | null>;
+
+  openDisputeFromBooking(input: {
+    bookingId: string;
+    category: string;
+    reason: string;
+    description: string;
+    actorStaffId: string;
+    actorName: string;
+  }): Promise<{ ok: true; dispute: DisputeDetailRecord } | { ok: false; code: 'NOT_FOUND'; detail: string }>;
+
+  applyDisputeAction(input: {
+    disputeId: string;
+    action:
+      | 'CLAIM'
+      | 'ASSIGN'
+      | 'REQUEST_EVIDENCE'
+      | 'ADD_NOTE'
+      | 'ESCALATE'
+      | 'PROPOSE_DECISION'
+      | 'APPROVE_DECISION'
+      | 'REJECT_PROPOSAL';
+    actorStaffId: string;
+    actorName: string;
+    assignToStaffId?: string;
+    proposedOutcome?: 'RESOLVED_RELEASE' | 'RESOLVED_REFUND' | 'RESOLVED_PARTIAL_REFUND' | 'DISMISSED';
+    proposedAmountPaise?: string;
+    reason?: string;
+    note?: string;
+    expectedVersion?: number;
+  }): Promise<
+    | { ok: true; dispute: DisputeDetailRecord }
+    | {
+        ok: false;
+        code:
+          | 'NOT_FOUND'
+          | 'STALE_STATE'
+          | 'MAKER_CHECKER_VIOLATION'
+          | 'VALIDATION_ERROR';
+        detail: string;
+        latest?: DisputeDetailRecord;
+      }
+  >;
+
+  listSupportTickets(params: {
+    actorStaffId: string;
+    view?: 'all' | 'assigned' | 'unassigned';
+    status?: string;
+    q?: string;
+    page: number;
+    limit: number;
+  }): Promise<{ items: SupportTicketItem[]; total: number; page: number; limit: number }>;
+
+  getSupportTicketDetail(ticketId: string): Promise<SupportTicketDetail | null>;
+
+  createOrGetSupportTicket(input: {
+    bookingId?: string;
+    brandId?: string;
+    creatorId?: string;
+    disputeId?: string;
+    subject: string;
+    category: string;
+    priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+    reason: string;
+    actorStaffId: string;
+    actorName: string;
+  }): Promise<{ ticket: SupportTicketDetail; deduplicated: boolean }>;
+
+  applySupportTicketAction(input: {
+    ticketId: string;
+    action: 'CLAIM' | 'ASSIGN' | 'ADD_NOTE' | 'REPLY' | 'ESCALATE' | 'RESOLVE' | 'REOPEN';
+    actorStaffId: string;
+    actorName: string;
+    assignToStaffId?: string;
+    reason?: string;
+    note?: string;
+    replyText?: string;
+  }): Promise<{ ok: true; ticket: SupportTicketDetail } | { ok: false; code: 'NOT_FOUND' | 'VALIDATION_ERROR'; detail: string }>;
+
+  listAuditLogs(params: {
+    actorRole: string;
+    actorStaffId?: string;
+    action?: string;
+    targetType?: string;
+    targetId?: string;
+    outcome?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    page: number;
+    limit: number;
+  }): Promise<{ items: AuditLogQueryItem[]; total: number; page: number; limit: number }>;
+
+  getSystemHealth(): Promise<{ checkedAt: string; probes: SystemHealthProbe[] }>;
 }

@@ -1839,6 +1839,234 @@ export function createAdminApp(
     return res.json(result.request);
   });
 
+  app.post('/internal/ops/disputes', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'disputes:read');
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        q: z.string().max(120).optional(),
+        status: z.string().max(40).optional(),
+        category: z.string().max(60).optional(),
+        assignee: z.string().max(120).optional(),
+        bookingId: z.string().max(120).optional(),
+        page: z.number().int().min(1).default(1),
+        limit: z.number().int().min(1).max(50).default(20),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid disputes query.' });
+    }
+    return res.json(await opsStore!.listDisputes(parsed.data));
+  });
+
+  app.post('/internal/ops/disputes/open', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'disputes:propose');
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        bookingId: z.string().min(1).max(120),
+        category: z.string().min(2).max(60),
+        reason: z.string().min(3).max(200),
+        description: z.string().min(5).max(2000),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid dispute creation payload.' });
+    }
+
+    const result = await opsStore!.openDisputeFromBooking({
+      ...parsed.data,
+      actorStaffId: auth.account.id,
+      actorName: auth.account.displayName,
+    });
+    if (!result.ok) {
+      return res.status(404).json({ error: result.detail });
+    }
+    return res.status(201).json(result.dispute);
+  });
+
+  app.post('/internal/ops/disputes/detail', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'disputes:read');
+    if (!auth) return;
+
+    const parsed = z
+      .object({ disputeId: z.string().min(1).max(120) })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'disputeId required.' });
+    }
+
+    const detail = await opsStore!.getDisputeDetail(parsed.data.disputeId);
+    if (!detail) return res.status(404).json({ error: 'Dispute not found.' });
+    return res.json(detail);
+  });
+
+  app.post('/internal/ops/disputes/action', requireInternalSecret, async (req, res) => {
+    const parsed = z
+      .object({
+        disputeId: z.string().min(1).max(120),
+        action: z.enum([
+          'CLAIM',
+          'ASSIGN',
+          'REQUEST_EVIDENCE',
+          'ADD_NOTE',
+          'ESCALATE',
+          'PROPOSE_DECISION',
+          'APPROVE_DECISION',
+          'REJECT_PROPOSAL',
+        ]),
+        assignToStaffId: z.string().max(120).optional(),
+        proposedOutcome: z
+          .enum(['RESOLVED_RELEASE', 'RESOLVED_REFUND', 'RESOLVED_PARTIAL_REFUND', 'DISMISSED'])
+          .optional(),
+        proposedAmountPaise: z.string().max(40).optional(),
+        reason: z.string().max(1000).optional(),
+        note: z.string().max(1000).optional(),
+        expectedVersion: z.number().int().min(1).optional(),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid dispute action payload.' });
+    }
+
+    const isApprovalAction =
+      parsed.data.action === 'APPROVE_DECISION' || parsed.data.action === 'REJECT_PROPOSAL';
+    const requiresStepUp =
+      isApprovalAction || parsed.data.action === 'PROPOSE_DECISION';
+    const permission = isApprovalAction ? 'disputes:approve' : 'disputes:propose';
+
+    const auth = await requireOpsAuth(req, res, permission, requiresStepUp);
+    if (!auth) return;
+
+    const result = await opsStore!.applyDisputeAction({
+      ...parsed.data,
+      actorStaffId: auth.account.id,
+      actorName: auth.account.displayName,
+    });
+    if (!result.ok) {
+      const statusCode =
+        result.code === 'NOT_FOUND'
+          ? 404
+          : result.code === 'MAKER_CHECKER_VIOLATION'
+          ? 403
+          : result.code === 'STALE_STATE'
+          ? 409
+          : 400;
+      return res.status(statusCode).json({
+        errorCode: result.code.toLowerCase(),
+        error: result.detail,
+        latest: result.latest,
+      });
+    }
+    return res.json(result.dispute);
+  });
+
+  app.post('/internal/ops/support/tickets', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'support:read');
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        view: z.enum(['all', 'assigned', 'unassigned']).optional(),
+        status: z.string().max(40).optional(),
+        q: z.string().max(120).optional(),
+        page: z.number().int().min(1).default(1),
+        limit: z.number().int().min(1).max(50).default(20),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid support tickets query.' });
+    }
+    return res.json(
+      await opsStore!.listSupportTickets({
+        ...parsed.data,
+        actorStaffId: auth.account.id,
+      })
+    );
+  });
+
+  app.post('/internal/ops/support/tickets/detail', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'support:read');
+    if (!auth) return;
+
+    const parsed = z
+      .object({ ticketId: z.string().min(1).max(120) })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'ticketId required.' });
+    }
+    const detail = await opsStore!.getSupportTicketDetail(parsed.data.ticketId);
+    if (!detail) return res.status(404).json({ error: 'Support ticket not found.' });
+    return res.json(detail);
+  });
+
+  app.post('/internal/ops/support/tickets/action', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'support:write');
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        ticketId: z.string().min(1).max(120),
+        action: z.enum(['CLAIM', 'ASSIGN', 'ADD_NOTE', 'REPLY', 'ESCALATE', 'RESOLVE', 'REOPEN']),
+        assignToStaffId: z.string().max(120).optional(),
+        reason: z.string().max(1000).optional(),
+        note: z.string().max(1000).optional(),
+        replyText: z.string().max(2000).optional(),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid support ticket action payload.' });
+    }
+
+    const result = await opsStore!.applySupportTicketAction({
+      ...parsed.data,
+      actorStaffId: auth.account.id,
+      actorName: auth.account.displayName,
+    });
+    if (!result.ok) {
+      const statusCode = result.code === 'NOT_FOUND' ? 404 : 400;
+      return res.status(statusCode).json({ error: result.detail });
+    }
+    return res.json(result.ticket);
+  });
+
+  app.post('/internal/ops/audit', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'audit:read');
+    if (!auth) return;
+
+    const parsed = z
+      .object({
+        actorStaffId: z.string().max(120).optional(),
+        action: z.string().max(120).optional(),
+        targetType: z.string().max(80).optional(),
+        targetId: z.string().max(160).optional(),
+        outcome: z.string().max(40).optional(),
+        dateFrom: z.string().max(40).optional(),
+        dateTo: z.string().max(40).optional(),
+        page: z.number().int().min(1).default(1),
+        limit: z.number().int().min(1).max(50).default(25),
+      })
+      .safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid audit query.' });
+    }
+
+    return res.json(
+      await opsStore!.listAuditLogs({
+        ...parsed.data,
+        actorRole: auth.account.primaryRole,
+      })
+    );
+  });
+
+  app.post('/internal/ops/system/health', requireInternalSecret, async (req, res) => {
+    const auth = await requireOpsAuth(req, res, 'security:read');
+    if (!auth) return;
+    return res.json(await opsStore!.getSystemHealth());
+  });
+
   return app;
 }
 

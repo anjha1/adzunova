@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { NextRequest, NextResponse } from 'next/server';
@@ -37,10 +38,26 @@ export interface AuthenticatedAdminContext {
   activeSessionsCount: number;
 }
 
-export async function requireServerAdminContext(): Promise<AuthenticatedAdminContext> {
+export type ServerAdminSessionResult =
+  | { status: 'ok'; context: AuthenticatedAdminContext }
+  | { status: 'unauthenticated' }
+  | { status: 'unavailable'; reason: string; httpStatus: number };
+
+export class AdminApiUnavailableError extends Error {
+  readonly httpStatus: number;
+  constructor(message: string, httpStatus = 503) {
+    super(message);
+    this.name = 'AdminApiUnavailableError';
+    this.httpStatus = httpStatus;
+  }
+}
+
+export const getAuthenticatedAdminContext = cache(async (): Promise<ServerAdminSessionResult> => {
   const cookieStore = await cookies();
   const sessionToken = cookieStore.get(getAdminCookieName('session'))?.value;
-  if (!sessionToken) redirect('/login');
+  if (!sessionToken) {
+    return { status: 'unauthenticated' };
+  }
 
   const res = await callAdminApi<{
     ok?: boolean;
@@ -53,21 +70,47 @@ export async function requireServerAdminContext(): Promise<AuthenticatedAdminCon
   }>('/internal/auth/session/introspect', {
     method: 'POST',
     body: { sessionToken, allowedStates: ['ACTIVE'], touchIdle: true },
-  }).catch(() => null);
+    timeoutMs: 10_000,
+  });
 
-  if (!res || res.status !== 200 || !res.data?.ok || !res.data.staff || !res.data.session) {
-    redirect('/login');
+  if (res.errorKind === 'timeout' || res.errorKind === 'network' || res.status >= 500) {
+    return {
+      status: 'unavailable',
+      reason:
+        res.errorKind === 'timeout'
+          ? 'Operations API timed out while verifying your session.'
+          : 'Operations API is temporarily unreachable.',
+      httpStatus: res.status || 503,
+    };
+  }
+
+  if (res.status !== 200 || !res.data?.ok || !res.data.staff || !res.data.session) {
+    return { status: 'unauthenticated' };
   }
 
   return {
-    sessionToken,
-    staff: res.data.staff,
-    session: res.data.session,
-    permissions: res.data.permissions ?? [],
-    navGroups: res.data.navGroups ?? [],
-    passkeyCount: res.data.passkeyCount ?? 0,
-    activeSessionsCount: res.data.activeSessionsCount ?? 1,
+    status: 'ok',
+    context: {
+      sessionToken,
+      staff: res.data.staff,
+      session: res.data.session,
+      permissions: res.data.permissions ?? [],
+      navGroups: res.data.navGroups ?? [],
+      passkeyCount: res.data.passkeyCount ?? 0,
+      activeSessionsCount: res.data.activeSessionsCount ?? 1,
+    },
   };
+});
+
+export async function requireServerAdminContext(): Promise<AuthenticatedAdminContext> {
+  const result = await getAuthenticatedAdminContext();
+  if (result.status === 'unauthenticated') {
+    redirect('/login');
+  }
+  if (result.status === 'unavailable') {
+    throw new AdminApiUnavailableError(result.reason, result.httpStatus);
+  }
+  return result.context;
 }
 
 export async function proxyOpsRequest(

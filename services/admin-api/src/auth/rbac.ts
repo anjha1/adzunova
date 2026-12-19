@@ -14,6 +14,10 @@ export type AdminPermission =
   | 'finance:reconcile'
   | 'finance:approve'
   | 'disputes:read'
+  | 'disputes:propose'
+  | 'disputes:approve'
+  | 'support:read'
+  | 'support:write'
   | 'audit:read'
   | 't3:reveal'
   | 'security:read';
@@ -52,6 +56,10 @@ export const ROLE_CATALOG: Record<string, RoleDefinition> = {
       'finance:read',
       'finance:reconcile',
       'disputes:read',
+      'disputes:propose',
+      'disputes:approve',
+      'support:read',
+      'support:write',
       'audit:read',
       't3:reveal',
       'security:read',
@@ -74,6 +82,10 @@ export const ROLE_CATALOG: Record<string, RoleDefinition> = {
       'bookings:read',
       'bookings:write',
       'disputes:read',
+      'disputes:propose',
+      'disputes:approve',
+      'support:read',
+      'support:write',
       'audit:read',
       'security:read',
     ],
@@ -135,7 +147,7 @@ export const ROLE_CATALOG: Record<string, RoleDefinition> = {
     privileged: false,
     requiresHardwareKey: false,
     incompatibleWith: [],
-    permissions: ['dashboard:read', 'brands:read', 'creators:read', 'bookings:read', 'bookings:write', 'disputes:read', 'security:read'],
+    permissions: ['dashboard:read', 'brands:read', 'creators:read', 'bookings:read', 'bookings:write', 'disputes:read', 'disputes:propose', 'support:read', 'support:write', 'security:read'],
   },
   BREAK_GLASS: {
     role: 'BREAK_GLASS',
@@ -151,6 +163,7 @@ export const ROLE_CATALOG: Record<string, RoleDefinition> = {
       'creators:read',
       'bookings:read',
       'staff:read',
+      'disputes:read',
       'audit:read',
       'security:read',
     ],
@@ -206,8 +219,8 @@ export function getNavGroupsForRole(role: string) {
     {
       group: 'Trust & Support',
       items: [
-        { label: 'Disputes', href: '/trust/disputes', available: false, visible: perms.has('disputes:read') },
-        { label: 'Support Tickets', href: '/trust/tickets', available: false, visible: perms.has('disputes:read') },
+        { label: 'Disputes', href: '/trust/disputes', available: true, visible: perms.has('disputes:read') },
+        { label: 'Support Tickets', href: '/support/tickets', available: true, visible: perms.has('support:read') },
         { label: 'Risk Flags', href: '/trust/risk', available: false, visible: perms.has('disputes:read') },
         { label: 'Content Moderation', href: '/trust/moderation', available: false, visible: perms.has('creators:write') },
       ],
@@ -218,7 +231,7 @@ export function getNavGroupsForRole(role: string) {
         { label: 'Portal Staff', href: '/staff', available: true, visible: perms.has('staff:read') },
         { label: 'Roles & Permissions', href: '/staff?tab=roles', available: true, visible: perms.has('staff:read') },
         { label: 'Access Reviews', href: '/staff?tab=reviews', available: true, visible: perms.has('staff:read') },
-        { label: 'Audit Log', href: '/audit', available: false, visible: perms.has('audit:read') },
+        { label: 'Audit Log', href: '/audit', available: true, visible: perms.has('audit:read') },
         { label: 'Platform Configuration', href: '/config', available: false, visible: perms.has('staff:manage') },
       ],
     },
@@ -227,7 +240,7 @@ export function getNavGroupsForRole(role: string) {
       items: [
         { label: 'Security Center', href: '/security', available: true, visible: perms.has('security:read') },
         { label: 'Integrations', href: '/system/integrations', available: false, visible: perms.has('staff:manage') },
-        { label: 'System Health', href: '/system/health', available: false, visible: perms.has('dashboard:read') },
+        { label: 'System Health', href: '/system/health', available: true, visible: perms.has('dashboard:read') },
       ],
     },
   ]
