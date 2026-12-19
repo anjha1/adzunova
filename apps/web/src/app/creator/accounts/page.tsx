@@ -55,7 +55,6 @@ export default function ConnectedAccountsPage() {
   const [showYtDisconnectOptions, setShowYtDisconnectOptions] = useState(false);
   const [ytDeleteMetrics, setYtDeleteMetrics] = useState(false);
   const [syncing, setSyncing] = useState(false);
-  const [youtubeAvatarFailed, setYoutubeAvatarFailed] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -545,19 +544,9 @@ export default function ConnectedAccountsPage() {
           <div>
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                {youtubeAccount?.profile_picture_url && !youtubeAvatarFailed ? (
-                  <img
-                    src={youtubeAccount.profile_picture_url}
-                    alt={youtubeAccount.account_type || youtubeAccount.username}
-                    referrerPolicy="no-referrer"
-                    onError={() => setYoutubeAvatarFailed(true)}
-                    className="w-10 h-10 rounded-xl object-cover shrink-0 border border-border"
-                  />
-                ) : (
-                  <div className="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
-                    <SocialPlatformIcon platform="youtube" size={40} />
-                  </div>
-                )}
+                <div className="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
+                  <SocialPlatformIcon platform="youtube" size={40} />
+                </div>
                 <div>
                   <h3 className="font-bold text-sm text-foreground">YouTube</h3>
                   <p className="text-xs text-muted-foreground">Read-only channel stats &amp; viewer analytics</p>
